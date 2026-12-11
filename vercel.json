@@ -8,20 +8,22 @@
     {
       "source": "/terms",
       "destination": "/terms.html"
-    },
-    {
-      "source": "/games/creapz/",
-      "destination": "https://creapz.vercel.app/"
-    },
-    {
-      "source": "/games/creapz/:path+",
-      "destination": "https://creapz.vercel.app/:path+"
     }
   ],
   "redirects": [
     {
       "source": "/games/creapz",
-      "destination": "/games/creapz/",
+      "destination": "https://creapz.com/",
+      "permanent": false
+    },
+    {
+      "source": "/games/creapz/",
+      "destination": "https://creapz.com/",
+      "permanent": false
+    },
+    {
+      "source": "/games/creapz/:path+",
+      "destination": "https://creapz.com/:path+",
       "permanent": false
     },
     {
