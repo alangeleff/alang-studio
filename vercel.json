@@ -8,6 +8,10 @@
     {
       "source": "/terms",
       "destination": "/terms.html"
+    },
+    {
+      "source": "/games/inkwild",
+      "destination": "/games/Inkwild/index.html"
     }
   ],
   "redirects": [
