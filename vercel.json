@@ -12,6 +12,10 @@
     {
       "source": "/games/inkwild",
       "destination": "/games/Inkwild"
+    },
+    {
+      "source": "/games/bellwick",
+      "destination": "/games/Bellwick"
     }
   ],
   "redirects": [
