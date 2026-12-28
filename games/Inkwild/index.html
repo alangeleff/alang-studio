@@ -2589,7 +2589,7 @@ function openMenu(id,index){
  row('Display',['Light','Standard','Fine'][quality],btn('Quality','quality')+btn(fullNow()?'Exit full screen':'Full screen','full'))+
  row('Controls',uiState.mobile?'Touch controls':'Mouse & keys',btn(uiState.mobile?'Desktop':'Touch','mobile')+btn(sound?'Mute':'Sound on','sound'))+
  row('World save',saveStatus,btn('Save','save',true)+btn('Export','export')+btn('Load','load'))+
- '<p class="tag">Export a copy before moving the game or clearing browser data. Use Load to restore it.</p><div class="row spread" style="margin-top:13px">'+btn('Reset valley','reset')+btn('Builder tools','tools')+'</div>';
+ '<p class="tag">Export a copy before moving the game or clearing browser data. Use Load to restore it.</p><div class="row spread" style="margin-top:13px">'+(location.pathname.startsWith('/games/')?btn('All games','hub',true):'')+btn('Reset valley','reset')+btn('Builder tools','tools')+'</div>';
  }else if(id==='guide'){
  sheet.innerHTML='<div class="section"><h2>Make the valley yours</h2><p>Every block is yours to use. Try extending the bridge, renovating the cottage or digging into a moonstone cave. Tap the compass to explore the map.</p>'+
  (uiState.mobile?
@@ -2642,6 +2642,7 @@ function menuAct(a){
  return;
  }
  if(['menu','map','reset','tools','guide','pets'].includes(a)){openMenu(a);return}
+ if(a==='hub'){saveGame();location.href='/games';return}
  if(a==='load'){$('#restore').click();return}
  if(a==='export'){exportSave();return}
  if(a==='yesReset'||a==='yesLoad'){resetWorld(a==='yesLoad'?imported:null);return}
