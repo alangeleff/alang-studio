@@ -221,6 +221,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #close{position:absolute;right:15px;top:15px;width:33px;height:33px;z-index:2}#close svg{width:17px}
 #inner{padding:30px 30px 27px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8b7364 transparent;touch-action:pan-y}
 #inner *{touch-action:pan-y}#inner input{touch-action:pan-x}#inner h2,h1,#loading{font:32px Crown,Georgia,serif;text-align:center;margin:6px auto 19px;line-height:1.13}p{line-height:1.55;margin:10px auto 16px;color:#e5deed}#inner p{text-align:center}#inner .fine{font-size:13px;color:var(--mist)}
+#popup:has(#panel.code){align-items:start}
+#codebox{display:block;width:100%;margin-top:14px;padding:14px;border-radius:16px;border:2px solid #dec1a166;background:#0d0920;color:#ffe3a3;font-size:28px;font-weight:800;letter-spacing:.14em;text-align:center;text-transform:uppercase;outline:none;user-select:text;-webkit-user-select:text}
+#codebox:focus{border-color:#ffc677}#codebox::placeholder{color:#ffffff40;font-size:17px;letter-spacing:.08em}
+#codebox.nope{animation:nope .35s}@keyframes nope{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 .choice,.primary,.tabs button,.row,.card{border:1px solid #dec1a135;background:#ffffff09;border-radius:14px;display:flex;align-items:center;gap:12px;justify-content:center;width:100%;padding:13px 15px;margin-top:8px;font-size:15px}
 @media(hover:hover){.choice:hover,.tabs button:hover,.card:hover{background:#ffffff15;border-color:#ffd38f95}}
 .choice i,.row i{color:var(--gold)}.primary,.tabs button.on{color:#30162b;border-color:#ffdd9e;background:linear-gradient(#ffe3a3,#efad59)}
@@ -16163,11 +16167,20 @@ function roster(group='All',invite=false){
 function menu(){
  let st=settings;panel('settings',heading('Village menu','Dash Blitz')+
  '<div class="row"><label for="sound">Sound effects</label><input type="range" id="sound" min="0" max="1" step=".01" value="'+st.volume+'"></div><button class="row" id="quality">Graphics <b>'+st.quality+' ›</b></button><button class="row" id="weather">Weather <b>'+['Clear','Drizzle','Snow'][st.weather]+' ›</b></button>',
- [[icon('moth')+'Village journal',journal],[icon('map')+'Map & fast travel',mapMenu],...(room?[[icon('door')+'Return outside',leave]]:[]),...(companion?[[icon('person')+'Say goodbye to '+meta(companion.id).name,part]]:[]),...(!room?[[icon('door')+'Go to my cottage',goHome]]:[]),['Controls & tips',help],...(location.pathname.startsWith('/games/')?[['All games',()=>{save();location.href='/games'}]]:[]),['Resume',close]]);
- {const h=$('inner').querySelector('h2');let k;h.style.touchAction='none';h.onpointerdown=()=>k=setTimeout(()=>{try{fullCrew?localStorage.removeItem('bellwick-crew'):localStorage.setItem('bellwick-crew','all')}catch{}save();location.reload()},1500);h.onpointerup=h.onpointerleave=h.onpointercancel=()=>clearTimeout(k);h.oncontextmenu=e=>e.preventDefault()}
- $('sound').oninput=e=>{st.volume=Number(e.target.value);if(vol)vol.gain.value=st.volume;save()};
+ [[icon('moth')+'Village journal',journal],[icon('map')+'Map & fast travel',mapMenu],...(room?[[icon('door')+'Return outside',leave]]:[]),...(companion?[[icon('person')+'Say goodbye to '+meta(companion.id).name,part]]:[]),...(!room?[[icon('door')+'Go to my cottage',goHome]]:[]),[icon('star')+'Secret code',secretCode],['Controls & tips',help],...(location.pathname.startsWith('/games/')?[['All games',()=>{save();location.href='/games'}]]:[]),['Resume',close]]);
+  $('sound').oninput=e=>{st.volume=Number(e.target.value);if(vol)vol.gain.value=st.volume;save()};
  $('quality').onclick=()=>{let q=['Auto','High','Low'];st.quality=q[(q.indexOf(st.quality)+1)%3];dyn=1;save();size();menu()};
  $('weather').onclick=()=>{st.weather=(st.weather+1)%3;save();menu()}
+}
+const codeHash=s=>{let n=2166136261;for(const c of s)n=Math.imul(n^c.charCodeAt(0),16777619)>>>0;return n};
+function setCrew(on){try{on?localStorage.setItem('bellwick-crew','all'):localStorage.removeItem('bellwick-crew');if(on)sessionStorage.setItem('bellwick-hello','1')}catch{}save();setTimeout(()=>{$('fade').style.opacity=1;setTimeout(()=>location.reload(),400)},on?1500:0)}
+function secretCode(){
+ if(fullCrew){panel('code',heading('Everyone is here!','Secret code')+'<p>All '+DB.list.length+' runners are unlocked.</p>',[['Choose a runner',()=>roster()],['Hide the secret runners',()=>setCrew(false)],['Back',menu]]);return}
+ panel('code',heading('Secret code','Bellwick')+'<form id="codeform" autocomplete="off"><input id="codebox" type="text" maxlength="16" aria-label="Secret code" placeholder="TYPE IT HERE" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="primary" id="codego" type="submit">Unlock</button></form><p class="fine" id="codemsg" role="status">Know the magic word?</p>',[['Back',menu]]);
+ const box=$('codebox');box.onkeydown=e=>{if(e.key!=='Escape')e.stopPropagation()};box.focus({preventScroll:true});
+ $('codeform').onsubmit=e=>{e.preventDefault();const word=box.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!word)return;
+  if(codeHash(word)===2861618922){box.blur();box.disabled=$('codego').disabled=true;$('codemsg').textContent='You did it! Here comes everyone…';sound('bell');setCrew(true)}
+  else{sound('moth');$('codemsg').textContent='Not that one. Try again!';box.classList.remove('nope');void box.offsetWidth;box.classList.add('nope');box.select()}}
 }
 function help(){
  panel('help',heading('Exploring Bellwick')+'<p>'+(touch?'Move with the left stick. Drag the view with your other thumb and pinch to zoom. Tap the shoe to toggle running. Tap a gold prompt to interact.':'Move with WASD or the arrow keys. Hold Shift to run. Drag to orbit, scroll to zoom, or turn with Q and R. Press E to interact.')+'</p><p>Choose a runner from the portrait. The map lets you travel to a street or a front door. Inside, explore the far end of the room and return to the entrance to leave.</p><p>Look for the little speech bubbles. Friends can share clues and join your walk. At your cottage hearth, you can invite any runner to join you.</p><p class="fine">'+(touch?'':'C · Runners &nbsp; M · Map &nbsp; P · Photo &nbsp; J · Journal &nbsp; Esc · Menu<br>')+'Progress stays in this browser when local storage is available.</p>',[['Back',menu]])
@@ -16334,6 +16347,7 @@ function boot(){
  $('load').style.opacity=0;setTimeout(()=>$('load').hidden=true,480);
  if(touch)setTimeout(()=>say('Left stick to move  ·  Drag to look around',2900),550);
  
+ try{if(sessionStorage.getItem('bellwick-hello')){sessionStorage.removeItem('bellwick-hello');setTimeout(()=>roster(),900)}}catch{}
  requestAnimationFrame(loop);
 }
 requestAnimationFrame(()=>requestAnimationFrame(boot));
