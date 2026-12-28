@@ -11,7 +11,7 @@
     },
     {
       "source": "/games/inkwild",
-      "destination": "/games/Inkwild/index.html"
+      "destination": "/games/Inkwild"
     }
   ],
   "redirects": [
