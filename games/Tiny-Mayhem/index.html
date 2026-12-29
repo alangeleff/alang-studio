@@ -8423,7 +8423,7 @@ function knock(o,dir,force,g,chain=0){
   disturbance(o,g);
   point(large?110:(t==='gift'?180:55));setStat(t,1);if(g>=0)setStat('gun'+g,1);if(ride?.i===0&&g>=0)setStat('airshot',1);if(g===-1&&ride?.i===1)setStat('ram',1);
   if(t==='balloon')advanceTrial(3);if(t==='target')advanceTrial(2);advanceTrial(5);
-  hitTime=.13;sfx(t==='duck'?'quack':'pop')
+  hitTime=.13;sfx(t==='duck'?'quack':'toy:'+t)
  }
  spark(o.center,t==='gift'||t==='balloon'?29:8,o.color,7);
  if(g===3){
@@ -8612,7 +8612,7 @@ function burstJump(board){
  vel.y=max(vel.y,lift+clamp(vel.y*.125,0,1.55));
  burstLeft=.18;
  let p=player.clone();p.y+=board?.36:.08;
- wave(p,aqua,1.24);spark(p,12,aqua,3.4);sfx('pad')
+ wave(p,aqua,1.24);spark(p,12,aqua,3.4);sfx('jet')
 }
 function selectGun(i,announce=true){if(!guns[i])return;weapon=i;lastWeapon[crewIndex]=i;rearm();updateGear();if(announce){sfx('button');toast(guns[i][0],guns[i][1],0,1.25)}}
 function warp(x=0,y=0,z=29,a=0){
@@ -10640,6 +10640,53 @@ if(titleArt.decode)titleArt.decode().then(startHouse,startHouse);else startHouse
 <script>/* games hub: way back to the grid */
 document.getElementById('overlay').addEventListener('click',e=>{if(e.target.closest('#hub')){e.stopPropagation();location.href='/games'}},true)
 </script>
+<script>/* Tiny Mayhem recorded sounds. Anything without a recording keeps the original chirp. */
+(()=>{
+ if(location.protocol==='file:')return;
+ const MAP={"step":[[0.05,0.12,0.193],[0.22,0.12,0.257],[0.39,0.12,0.271],[0.56,0.12,0.192],[0.73,0.12,0.198],[0.9,0.12,0.195],[1.07,0.12,0.178]],"jump":[[1.24,0.24,0.196]],"jet":[[1.53,0.38,0.346]],"land":[[1.96,0.2,0.277]],"blaster":[[2.21,0.13,0.222]],"balloon":[[2.39,0.2,0.387]],"shield":[[2.64,0.45,0.33]],"star":[[3.14,0.45,0.166]],"win":[[3.64,1.35,0.254]],"crash":[[5.04,0.95,0.301]],"clonk":[[6.04,0.12,0.171],[6.21,0.062,0.432],[6.322,0.08,0.428],[6.452,0.075,0.344],[6.577,0.07,0.336]]},old=sfx;let buf=null,ctx=null,file=null,last={},prev={},streak=0,hits=[],quietUntil=0;
+ addEventListener('load',()=>{file=fetch('/games/Tiny-Mayhem/audio/sounds.wav').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()});file.catch(()=>{})});
+ const wood={block:1,domino:1.14,pencil:1.3,brick:1.38,pin:.9};
+ const log=window.tmPlayed={};
+ function play(n,vol=1,rate=1,gap=0){
+  const c=audioCtx;if(!buf||!c||c.state!=='running'||!soundOn)return false;
+  const t=c.currentTime;if(gap&&t-(last[n]??-9)<gap)return true;last[n]=t;
+  const takes=MAP[n];let i=Math.floor(Math.random()*takes.length);if(takes.length>1&&i===prev[n])i=(i+1)%takes.length;prev[n]=i;
+  const [at,len,g]=takes[i],s=c.createBufferSource(),v=c.createGain();s.buffer=buf;s.playbackRate.value=rate;v.gain.value=g*vol;s.connect(v);v.connect(c.tmOut||c.destination);s.start(t,at,len);log[n]=(log[n]||0)+1;return true
+ }
+ const vary=a=>1+(Math.random()*2-1)*a;
+ function toy(t){
+  if(t==='balloon')return play('balloon',vary(.12),vary(.13),.03);
+  if(!wood[t])return false;
+  const n=audioCtx?.currentTime||0;hits=hits.filter(h=>n-h<.3);hits.push(n);
+  if(hits.length>2&&n-(last.crash??-9)>.7){quietUntil=n+.25;return play('crash',1,vary(.07))}
+  if(n<quietUntil)return true;
+  return play('clonk',vary(.15),wood[t]*vary(.08),.035)
+ }
+ sfx=function(id){
+  if(typeof id==='string'&&id.startsWith('toy:')){if(!toy(id.slice(4)))old('pop');return}
+  if(!paused||id==='win'){
+   if(id==='jump'&&play('jump',1,vary(.06)))return;
+   if(id==='jet'){if(!play('jet',1,vary(.05)))old('pad');return}
+   if(id===0&&play('blaster',vary(.1),vary(.07)))return;
+   if(id==='tag'&&play('shield',1,vary(.05)))return;
+   if(id==='star'&&buf){const n=audioCtx?.currentTime||0;streak=n-(last.star??-9)<1.1?Math.min(7,streak+1):0;if(play('star',1,Math.pow(2,streak/12),.03))return}
+   if(id==='win'&&buf&&!paused){const n=audioCtx?.currentTime||0;if(n-(last.win??-9)<1)return;if(play('win')){window.tmDuck?.(1.15);return}}
+  }
+  old(id==='jet'?'pad':id)
+ };
+ // feet: a step on the frame each foot plants, using the same run cycle the heroes are posed with
+ let foot=0,wasLand=0;
+ (function feet(){
+  requestAnimationFrame(feet);
+  if(!buf&&!ctx&&audioCtx&&file){ctx=audioCtx;file.then(b=>new Promise((y,n)=>{const p=ctx.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)})).then(b=>buf=b).catch(e=>console.warn('Tiny Mayhem sounds could not load',e))}
+  if(paused||!buf)return;
+  const k=Math.floor((time*[13,15.1,14.35][crewIndex]+(crewIndex===2?.3:0)-Math.PI/2)/Math.PI);
+  if(k!==foot){foot=k;if(grounded&&!ride&&walk>.3&&landingPulse<.3)play('step',(.45+.55*walk)*vary(.12),[1,1.12,.94][crewIndex]*vary(.06),.09)}
+  if(landingPulse>wasLand+.2&&!ride)play('land',.45+.75*landingPulse,1.12-.22*landingPulse,.12);
+  wasLand=landingPulse
+ })()
+})();
+</script>
 <script>/* Tiny Mayhem music. Both songs share one beat grid (123.8 BPM) and play in sync; only their volumes trade.
    Beats 0-31 are the intro, beats 31-159 loop. */
 (()=>{
@@ -10652,8 +10699,9 @@ document.getElementById('overlay').addEventListener('click',e=>{if(e.target.clos
  function glide(p,v,at,tau){const n=ctx.currentTime;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.setTargetAtTime(v,Math.max(n,at),tau)}
  function setup(){
   ctx=audioCtx;const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.14;lim.connect(ctx.destination);
-  const fx=ctx.createGain();fx.gain.value=2.2;fx.connect(lim);ctx.tmBus=fx;
-  out=ctx.createGain();out.gain.value=0;tone=ctx.createBiquadFilter();tone.type='lowpass';tone.frequency.value=20000;tone.connect(out);out.connect(lim);
+  const fx=ctx.createGain();fx.gain.value=2.2;fx.connect(lim);ctx.tmBus=fx;ctx.tmOut=lim;
+  out=ctx.createGain();out.gain.value=0;tone=ctx.createBiquadFilter();tone.type='lowpass';tone.frequency.value=20000;const dip=ctx.createGain();tone.connect(dip);dip.connect(out);out.connect(lim);
+  window.tmDuck=t=>{const n=ctx.currentTime;dip.gain.cancelScheduledValues(n);dip.gain.setValueAtTime(dip.gain.value,n);dip.gain.setTargetAtTime(.4,n,.04);dip.gain.setTargetAtTime(1,n+t,.28)};
   const load=files||(files=Promise.all([get('house'),get('chase')]));
   load.then(b=>Promise.all(b.map(x=>decode(ctx,x)))).then(bufs=>{
    t0=ctx.currentTime+.12;
