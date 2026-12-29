@@ -8334,7 +8334,7 @@ function sfx(id){
  function chirp(f,f2,t,vol=.04,type='sine',off=0){
   const src=a.createOscillator(),env=a.createGain(),start=now+off;
   src.type=type;src.frequency.setValueAtTime(f,start);src.frequency.exponentialRampToValueAtTime(f2,start+t);
-  env.gain.setValueAtTime(.0001,start);env.gain.exponentialRampToValueAtTime(vol,start+.008);env.gain.exponentialRampToValueAtTime(.0001,start+t);src.connect(env);env.connect(a.destination);src.start(start);src.stop(start+t+.01)
+  env.gain.setValueAtTime(.0001,start);env.gain.exponentialRampToValueAtTime(vol,start+.008);env.gain.exponentialRampToValueAtTime(.0001,start+t);src.connect(env);env.connect(a.tmBus||a.destination);src.start(start);src.stop(start+t+.01)
  }
  if(typeof id==='string'&&id.startsWith('ivory')){
     const i=Number(id.slice(5)),freq=220*Math.pow(2,([0,2,4,5,7,9,11][i%7]+12*Math.floor(i/7))/12);
@@ -10639,5 +10639,44 @@ if(titleArt.decode)titleArt.decode().then(startHouse,startHouse);else startHouse
 </script><style>#page .pauseFoot{display:grid;grid-template-columns:1fr 1.85fr 1fr}#page .pauseFoot button.less,#page .pauseFoot button.letsGo{width:100%}#page .pauseFoot button#hub{grid-column:1/-1;padding:6px}</style>
 <script>/* games hub: way back to the grid */
 document.getElementById('overlay').addEventListener('click',e=>{if(e.target.closest('#hub')){e.stopPropagation();location.href='/games'}},true)
+</script>
+<script>/* Tiny Mayhem music. Both songs share one beat grid (123.8 BPM) and play in sync; only their volumes trade.
+   Beats 0-31 are the intro, beats 31-159 loop. */
+(()=>{
+ const BEAT=23263/48000,A=31*BEAT,B=159*BEAT,VOL=.4,VOLC=.45;
+ const dir=location.protocol==='file:'?null:'/games/Tiny-Mayhem/audio/';if(!dir)return;
+ const get=n=>fetch(dir+n+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()});
+ let files=null,ctx=null,house,chase,tone,out,t0=0,ready=false,hot=false,calm=0,was='';
+ addEventListener('load',()=>{files=Promise.all([get('house'),get('chase')]);files.catch(()=>{})});
+ const decode=(c,b)=>new Promise((y,n)=>{const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)});
+ function glide(p,v,at,tau){const n=ctx.currentTime;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.setTargetAtTime(v,Math.max(n,at),tau)}
+ function setup(){
+  ctx=audioCtx;const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.14;lim.connect(ctx.destination);
+  const fx=ctx.createGain();fx.gain.value=2.2;fx.connect(lim);ctx.tmBus=fx;
+  out=ctx.createGain();out.gain.value=0;tone=ctx.createBiquadFilter();tone.type='lowpass';tone.frequency.value=20000;tone.connect(out);out.connect(lim);
+  const load=files||(files=Promise.all([get('house'),get('chase')]));
+  load.then(b=>Promise.all(b.map(x=>decode(ctx,x)))).then(bufs=>{
+   t0=ctx.currentTime+.12;
+   [house,chase]=bufs.map((b,i)=>{const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;s.loopStart=A;s.loopEnd=B;g.gain.value=i?0:VOL;s.connect(g);g.connect(tone);s.start(t0);return g.gain});
+   ready=true;was=''
+  }).catch(e=>console.warn('Tiny Mayhem music could not load',e))
+ }
+ const nextBeat=()=>t0+Math.ceil((ctx.currentTime+.04-t0)/BEAT)*BEAT;
+ setInterval(()=>{
+  if(!ctx){if(audioCtx)setup();return}
+  if(!ready||ctx.state!=='running')return;
+  // menu open: tuck the music behind the panel. Sound off: silence.
+  const mode=!soundOn?'off':paused?'menu':'play';
+  if(mode!==was){was=mode;const n=ctx.currentTime;glide(out.gain,mode==='off'?0:mode==='menu'?.5:1,n,mode==='off'?.05:.16);glide(tone.frequency,mode==='menu'?850:20000,n,.12)}
+  if(paused)return;
+  const want=alarm.mode&&alarm.level>0&&!active&&alarm.truce<=0;
+  calm=want?0:calm+.1;
+  if(want&&!hot){hot=true;const b=nextBeat();glide(chase,VOLC,b,.13);glide(house,0,b,.24)}
+  else if(!want&&hot&&(calm>1||alarm.truce>0||active)){hot=false;const b=nextBeat();glide(house,VOL,b,.75);glide(chase,0,b,1.15)}
+ },100);
+ document.addEventListener('visibilitychange',()=>{if(ctx){if(document.hidden)ctx.suspend().catch(()=>{});else if(soundOn)ctx.resume().catch(()=>{})}});
+ for(const e of ['pointerup','touchend','keydown'])addEventListener(e,()=>{if(ctx&&soundOn&&!document.hidden&&ctx.state!=='running')ctx.resume().catch(()=>{})},true);
+ window.tmMusic=()=>({ready,hot,state:ctx?.state,house:house?.value,chase:chase?.value,out:out?.gain.value,tone:tone?.frequency.value,t0,now:ctx?.currentTime,beat:BEAT})
+})();
 </script>
 </body></html>
