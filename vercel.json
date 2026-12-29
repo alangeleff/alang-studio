@@ -16,6 +16,10 @@
     {
       "source": "/games/bellwick",
       "destination": "/games/Bellwick"
+    },
+    {
+      "source": "/games/tiny-mayhem",
+      "destination": "/games/Tiny-Mayhem"
     }
   ],
   "redirects": [
