@@ -64,5 +64,16 @@
       "destination": "https://byimprint.studio",
       "permanent": true
     }
+  ],
+  "headers": [
+    {
+      "source": "/games/Tiny-Mayhem/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
   ]
 }
