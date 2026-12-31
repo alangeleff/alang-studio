@@ -1719,7 +1719,7 @@ function clearQuake22(){
 }
 function onFoot22(){
  return grounded&&!ride&&!frozen18()&&!boostAction&&!railRide&&!hook&&!swimming9&&
-  !jumpQueuePos22()&&time>springUntil&&bonusTime<=0&&player.y<.57&&
+  !jumpQueuePos22()&&time>springUntil&&bonusTime<=0&&(player.y<.57||home26?.bell39&&abs(player.y-52)<.57)&&
   Math.hypot(vel.x,vel.z)>2.2&&!!(keys.KeyW||keys.KeyS||keys.KeyD||keys.KeyA||keys.ArrowUp||keys.ArrowDown||
    keys.ArrowLeft||keys.ArrowRight||abs(pointer.x)+abs(pointer.y)>.12)
 }
@@ -1752,7 +1752,7 @@ function stepImpact22(h,side){
 function countQuake22(dt){
  const q=tremor22;
  if(q.age>.55)return;
- if(!isCourt18()||humansMode18()!=='on'||hide18.grab||quakeMode22()==='off'){clearQuake22();return}
+ if((!isCourt18()&&!home26?.bell39)||humansMode18()!=='on'||hide18.grab||quakeMode22()==='off'){clearQuake22();return}
  q.age+=dt;
  const t=q.age-q.delay;
  if(q.pending){
@@ -1773,7 +1773,7 @@ function react22(){
 }
 function renderStreet22(){
  const q=tremor22;
- if(!q.power||!isCourt18()||q.age<=q.delay||hide18.grab||peek){renderer.render(scene,camera);return}
+ if(!q.power||(!isCourt18()&&!home26?.bell39)||q.age<=q.delay||hide18.grab||peek){renderer.render(scene,camera);return}
  // Apply the camera movement only to the visible frame. The collision probe,
  // crosshair selection and shooting rays always use the player's real aim.
  q.view.copy(camera.quaternion);
@@ -1858,6 +1858,7 @@ function relax18(){
  hide18.play=hide18.grab=hide18.auto=hide18.held=false;hide18.taps=0;hide18.posed=false;
 }
 function humansReset18(){
+ home26?.bell39?.interrupt();
  clearQuake22();
  if(patrol18?.reset)patrol18.reset();
  relax18();Object.assign(human,{near:false,stage:0,distance:Infinity});humanGrace18(3);
@@ -3308,7 +3309,7 @@ function noticeUI18(){
  <button hidden type=button id=hush18><svg viewBox="0 0 48 48" width=33 height=33 stroke="var(--tm-midnight)" stroke-width=4 fill="none" stroke-linecap="round"><circle cx=24 cy=25 r=19 fill="white"/><path d="M10 23q5 5 10 0M28 23q5 5 10 0M21 33h6M29 4h10l-10 10h10" /></svg><span></span></button><div id=night18></div>`);
  const hold=(e,down,key)=>{
    if(!down){hide18.held=false;return}
-   if(paused||!isCourt18()||humansMode18()!=='on'||!human.near&&!hide18.grab)return;
+   if(paused||(!isCourt18()&&!home26?.bell39)||humansMode18()!=='on'||!human.near&&!hide18.grab)return;
    e.preventDefault();e.stopImmediatePropagation();
    if(e.repeat)return;
    if(hide18.grab){hide18.taps++;sfx('button')}
@@ -4239,6 +4240,7 @@ function unload18(id){
  for(let k=paint.length-1;k>=0;k--){const o=paint[k];if(o.position.x>5000&&+(o.position.x>6570)===id){o.removeFromParent();o.material.dispose();paint.splice(k,1)}}
 }
 function endStreet18(){
+ if(home26?.bell39)home26.bell39.detach();
  home26=null;delete stats.residence26;
  job18=afterLoad18=null;waiting18=false;
  for(let id of [0,1,2])unload18(id);
@@ -4295,10 +4297,11 @@ function startLoad18(to,intro=false,visit=null){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(j!==job18)return;
   if(j.leaving||visit){
+    if(home26?.bell39)home26.bell39.detach();
     j.swapping=true;
     for(let id of [0,1,2])unload18(id);
     j.swapping=false;home26=null;court18=false;
-    camera.far=visit?610:1350;camera.updateProjectionMatrix();
+    camera.near=visit?.41:.225;camera.far=visit?610:1350;camera.updateProjectionMatrix();
     if(visit){
      let h=home26=initResidence26(visit);
      j.pool={shapes:new Map()};j.link=null;j.gen=bakeHome26(h);delivery19(5);work18(j);return
@@ -4524,7 +4527,7 @@ function state18(){
   if(lastScore18!==chaos){lastScore18=chaos;showPoints18=time+2.65}
   $('score').classList.toggle('earned18',time<showPoints18)
  }
- if(home26){Object.assign(place,{neighborhood:home26.court?'Buttercup Court':'Finch Lane',type:'house',indoors:true,night:!!night,mood:'cozy',resident:home26.role,humansAllowed:false});return}
+ if(home26){Object.assign(place,{neighborhood:home26.court?'Buttercup Court':'Finch Lane',type:'house',indoors:true,night:!!night,mood:human.stage>1?'wild':human.near?'eerie':'cozy',resident:home26.role,humansAllowed:!!home26.bell39&&player.z>=5874});return}
  const out=underMode===6,z=abs(player.z-6000),street=out&&z<96;
  const i=out?indexLane17(player.x-(court18?7140:6000),player.z-6000):0;
  const lot=(court18?courtLots18:laneLots17)[i],role=lot?.extra?.role;
@@ -4731,7 +4734,7 @@ function decorateMenu13(i,e){
   b.innerHTML=icon('home')+(race13?'Quit':'Save & quit');b.title='Return to title';pauseButtons18(e);save()
  }
  if(i===3){
-  if(!race13)e.insertAdjacentHTML('afterbegin',quakePanel22()+'<h3>Attack chains</h3><p>Hold Fire (R) or tap in rhythm. Kage cuts both ways, then spins to hit all around. Rags alternates a mallet slam with a sweep. Astro twists every other Starburst shot. Pause between attacks to start over.</p><h3>Buttercup Court</h3><p>Go east past the glasshouse on Finch Lane. Use the map to fly back after visiting. Look for a sad face or a stopped train. Shoot cracked objects and follow the pictures. Visit the shelf behind the living room couch to see your souvenirs.</p><h3>Humans</h3><p>Yellow means curious. Orange means run! A purple eye follows a search. They can kneel to look under benches and flower stands. Hold Freeze (Z) to play dead before a hand reaches out. Slip away while they look elsewhere or pop a distant balloon. If picked up, tap Wiggle five times (Z or Space). Three misses send you to the street entrance. Your items are safe. Finish a story to regain a heart. Switch Humans in Pause. Peaceful play keeps humans from chasing.</p><h3>Finch Lane</h3><p>Leave through the double front doors downstairs. On the street, tap the map to find a neighbor or go home. Push beyond the stick ring to sprint, or hold Shift. You can summon your unlocked rides here too.</p><h3>Rumble the T-Rex</h3><p>Call Rumble on open ground. Tap the paw to stomp (R), the tail to sweep (C) or the jaws to roar (X). Tap the exit button to hop off.</p>'+
+  if(!race13)e.insertAdjacentHTML('afterbegin',quakePanel22()+'<h3>Attack chains</h3><p>Hold Fire (R) or tap in rhythm. Kage cuts both ways, then spins to hit all around. Rags alternates a mallet slam with a sweep. Astro twists every other Starburst shot. Pause between attacks to start over.</p><h3>Buttercup Court</h3><p>Go east past the glasshouse on Finch Lane. Use the map to fly back after visiting. Look for a sad face or a stopped train. Shoot cracked objects and follow the pictures. Visit the shelf behind the living room couch to see your souvenirs.</p><h3>Humans</h3><p>Yellow means curious. Orange means run! A purple eye follows a search. They can kneel to look under benches and flower stands. Hold Freeze (Z) to play dead before a hand reaches out. Slip away while they look elsewhere or pop a distant balloon. If picked up, tap Wiggle five times (Z or Space). In Buttercup Court, three misses send you to the street entrance. Your items are safe. Finish a story to regain a heart. Switch Humans in Pause. Peaceful play keeps humans from chasing.</p><h3>Someone’s Home · No. 25</h3><p>Follow the footsteps. The pointer shows where Mrs Bell is. A yellow eye means stop and hold Freeze (Z). If she sees you run, break sight first. Duck into a tipped basket or slip through a toy passage. She checks the last place she saw or heard you. Shoot a faraway toy to draw her over.</p><p>When the hand appears, dodge sideways before it closes. Tap Wiggle five times if she picks you up. Missed it? Pop the clasp inside her mending box. You keep your things. In Free Play tap Humans in Pause to turn visits on. Watch only lets you study her routine.</p><h3>Hide &amp; Seek · Bell’s cupboards</h3><p>Look for the slats and brass pulls. Tap Hide (E) to slip inside. A sprint makes the shutter clatter. Hold Freeze (Z) if she looks inside. If she saw you go in, dodge to the side before her hand reaches in.</p><p>Tap Peek (G) to watch through the slats and Slip out (E) to escape. You can also open or shut the front by hand with G. A shot against a shutter, or a cupboard left open in her path, can lure her into checking the wrong one.</p><h3>Finch Lane</h3><p>Leave through the double front doors downstairs. On the street, tap the map to find a neighbor or go home. Push beyond the stick ring to sprint, or hold Shift. You can summon your unlocked rides here too.</p><h3>Rumble the T-Rex</h3><p>Call Rumble on open ground. Tap the paw to stomp (R), the tail to sweep (C) or the jaws to roar (X). Tap the exit button to hop off.</p>'+
   (story13?'<h3>The Wish Key</h3><p>Tap the star to read June’s journal. Speak to the toys and listen for clues. Your pockets (I) hold things you find and each friend’s latest words. Offer an item when you meet someone who needs it. Turn on Show route for an extra hint and directions. Tap any locked toy to track it. Progress saves automatically. Resume at a nearby checkpoint. Peaceful play lets you solve the lab without a battle.</p>':race13?'<h3>Speed Run</h3><p>Break toys in quick succession to build your multiplier. Every finished goal adds 750 points. The clock stops in menus. Only finished runs count.</p>':''))
  }
  if(i===3){let opt=e.querySelector('.quality25');if(opt)e.prepend(opt)}

@@ -58,6 +58,13 @@
   if(!play('land',(.35+1.75*n*n)*vary(.08),(kid?.62:.46)*vary(.05),.1))return false;
   if(n>.55)play('boom',.75*(n-.45)*(kid?.7:1),(kid?.72:.55)*vary(.05),.1);return true
  }
+ // Mrs Bell indoors: the same deep stomp, softer while she does chores and through the ceiling
+ addEventListener('tinymayhem:footfall',e=>{
+  const f=e.detail;if(!f||f.name!=='Mrs Bell'||paused)return;
+  const n=Math.max(0,Math.min(1,1-(f.distance-4)/96)),st=window.human?.stage||0,rush=st===2||st===3,floor=Math.abs((f.y||0)-player.y)>31?.35:1;
+  play('land',(.12+1.6*n*n)*(rush?1:st?.7:.45)*floor*vary(.08),(rush?.5:.56)*vary(.05),.1);
+  if(rush&&n>.6&&floor===1)play('boom',.7*(n-.5),.58*vary(.05),.1)
+ });
  // the reel loops for exactly as long as the hook (or the banister ride) lasts
  let reel=null;
  function startReel(){
@@ -186,7 +193,8 @@
   if(paused)return;
   // a human running after him (or reaching) gets the chase song too; a search keeps it going only if it was already on
   const human=window.human?.stage||0,hunted=human===2||human===3||hot&&human===4;
-  const guardian=hunted||alarm.mode&&!!(underMode===5?wildFocus11:underMode===6?null:bossHere()),want=guardian||alarm.mode&&alarm.level>0&&!active&&alarm.truce<=0;
+  const tag=!!home26&&['stalk','coil','jump','recover'].includes(window.tmCat); // Inky the cat
+  const guardian=hunted||tag||alarm.mode&&!!(underMode===5?wildFocus11:underMode===6?null:bossHere()),want=guardian||alarm.mode&&alarm.level>0&&!active&&alarm.truce<=0;
   calm=want?0:calm+.1;
   if(want&&!hot){hot=true;const b=nextBeat();glide(chase,VOLC,b,.13);glide(house,0,b,.24)}
   else if(!want&&hot&&(calm>(underMode?1.8:1)||alarm.truce>0||active)){hot=false;const b=nextBeat();glide(house,VOL,b,.75);glide(chase,0,b,1.15)}
