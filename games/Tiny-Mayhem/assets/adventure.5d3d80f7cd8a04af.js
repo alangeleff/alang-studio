@@ -62,7 +62,13 @@ function exitToTitle13(){
 }
 function resumePoint13(){
  if(race13){warp(0,0,23,0);pitch=.12;alarm.grace=3;return}
- if(!story13){if(stats.walked17&&residence26(stats.residence26))goLane17(true);return}
+ if(!story13){
+   if(ticket13.bellTest===43){
+     afterLoad18=()=>{warp(5643,.18,5912,0);pitch=.186;lookTime=7;toast('Out and About','Keep an eye on Bell’s front door.',4,3)};
+     goLane17(true)
+   }else if(stats.walked17&&residence26(stats.residence26))goLane17(true);
+   return
+ }
  const key=stats.checkpoint13;
  if(!stats.escape13||!key||key==='bed'){warp(1.32,0,26,0);pitch=-.072}
  else if(key==='finch'&&stats.walked17)goLane17(true);
@@ -943,7 +949,7 @@ function rexCooldown13(i){return max(0,rumble13.next[i]-time,rumble13.until-time
 function rexAction13(i){
  const r=rumble13;
  if(paused||ride?.i!==3||time<r.next[i]||time<r.until||![0,1,2].includes(i))return false;
- if(isCourt18())noise18(player,i===2?3:1);r.start=time;r.action=i;r.next[i]=time+r.wait[i];r.until=time+r.length[i];r.struck=false;
+ if(home26?.bell39)home26.bell39.hear(player,i===2?3:1,'shot');street43?.hear(player,i===2?3:1,'shot');if(isCourt18())noise18(player,i===2?3:1);r.start=time;r.action=i;r.next[i]=time+r.wait[i];r.until=time+r.length[i];r.struck=false;
  if(i===2){sfx('bigroar');voiceRex13()}
  return true
 }

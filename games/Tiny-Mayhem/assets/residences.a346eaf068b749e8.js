@@ -40,8 +40,9 @@ function enter26(num,hatch=false){
  fresh26();sound18('button');startLoad18(false,true,{...info,hatch})
 }
 function outside26(side=false){
- if(!home26||waiting18)return;
+ if(!home26||waiting18||hide18.grab)return;
  let dest=approach26(home26,side&&!home26.court),court=home26.court;
+ if(!side&&!court&&humansMode18()!=='off')dest[0]+=5.21;
  fresh26();
  afterLoad18=()=>{warp(...dest);pitch=.049;lookTime=3.1;humanGrace18(6);toast(court?'Buttercup Court':'Finch Lane','Back outside',3,1.9)};
  startLoad18(court,true)
@@ -207,7 +208,10 @@ function mice26(h){
    const act=h.action(0,1,100,'Stop '+names[j],tag,4.8,()=>o.alive);
    h.tick((dt,t)=>{
      if(!o.alive)return;
-     let s=t*.57+j*2.09;
+     // The little clockwork mice go rigid under Bell's gaze.
+     if(h.bell39?.enabled&&abs(h.bell39.p.y-(j===2?52:0))<19&&o.center.y>0&&
+       hypot(o.center.x-6000-h.bell39.p.x,o.center.z-6000-h.bell39.p.z)<57)o.still39=(o.still39||0)+dt;
+     t-=o.still39||0;let s=t*.57+j*2.09;
      let x=(j===1?10:-10)+12*sin(s),z=(j===0?83:j===1?49:72)+6*sin(s*2);
      if(j===2&&(h.role==='racer'||h.role==='pilot')){x=-25.11+2.54*sin(s*2);z=h.num===25?52+16*sin(s):64+18*sin(s)}
      m.position.set(x,(j===2?52:0)+.12+.08*abs(sin(12*t)),z);

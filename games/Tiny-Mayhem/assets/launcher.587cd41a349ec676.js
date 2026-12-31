@@ -66,13 +66,16 @@ function clearGame(){
  const f=$('shell').firstChild;if(f){try{f.contentWindow.stop13?.()}catch{}f.remove()}
  $('shell').hidden=true;$('loading').hidden=true;TM13.ticket=null;title()
 }
-function start(mode,slot=0,hero=0,tour31=false){
- const data=tour31?null:mode==='story'?book.slots[slot]:mode==='free'?book.free:null;
- const t=TM13.ticket={mode,slot,tour31,hero:data?.stats?.heroKit?.i??hero,data,duration,best:book.scores[duration][0]?.score||0,audio:book.audio};
+function start(mode,slot=0,hero=0,tour31=false,bellTest=false){
+ const data=bellTest?{stats:{heroKit:{i:0,s:0,c:null},walked17:1,residence26:bellTest>100?bellTest-100:bellTest===43?null:bellTest===28?28:bellTest===26?26:25,humans18:'on'},edition:6}:tour31?null:mode==='story'?book.slots[slot]:mode==='free'?book.free:null;
+ const t=TM13.ticket={mode,slot,tour31,bellTest,hero:data?.stats?.heroKit?.i??hero,data,duration,best:book.scores[duration][0]?.score||0,audio:book.audio};
  view='playing';$('views').hidden=true;$('home').hidden=true;$('home').inert=true;
  const loader=$('loading');loader.classList.remove('open');loader.hidden=false;
  $('mascot').src=faces[t.hero];$('loadtext').textContent=['Astro is checking both rocket boots…','Rags is sewing up a loose button…','Kage is sneaking past the cat…'][t.hero];
- if(tour31){$('loadtext').textContent='Getting the tape measure out…';loader.querySelector('.loadHead').textContent='Scale lab'}else loader.querySelector('.loadHead').textContent='Winding up';
+ if(tour31){$('loadtext').textContent='Getting the tape measure out…';loader.querySelector('.loadHead').textContent='Scale lab'}else if(bellTest){
+   $('loadtext').textContent=bellTest>100?'No. '+(bellTest-100)+' Finch Lane · A practice visit with no saves':bellTest===43?'Finch Lane · A practice walk with no saves':'No. '+(bellTest===28?28:bellTest===26?26:25)+' Finch Lane · A practice visit with no saves';
+   loader.querySelector('.loadHead').textContent=bellTest>100?'Company':bellTest===43?'Out and About':bellTest===28?'Still Frame':bellTest===26?'Second Look':'Someone’s Home'
+ }else loader.querySelector('.loadHead').textContent='Winding up';
  const f=document.createElement('iframe');f.title='Tiny Mayhem';f.allow='fullscreen';
  $('shell').hidden=false;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(TM13.ticket!==t)return;f.src=gamePage;
@@ -84,8 +87,8 @@ function start(mode,slot=0,hero=0,tour31=false){
 }
 const TM13=window.TM13={
  ticket:null,
- audio(on,t){if(t===this.ticket&&!t.tour31&&book.audio!==on){book.audio=on;write()}},
- store(json,t){if(this.ticket!==t||t.tour31||t.mode==='speed')return;const rec=JSON.parse(json);
+ audio(on,t){if(t===this.ticket&&!t.tour31&&!t.bellTest&&book.audio!==on){book.audio=on;write()}},
+ store(json,t){if(this.ticket!==t||t.tour31||t.bellTest||t.mode==='speed')return;const rec=JSON.parse(json);
   book.audio=rec.soundOn!==false;if(t.mode==='story')book.slots[t.slot]=rec;else book.free=rec;write()},
  ready(t){if(this.ticket!==t)return;
   const f=$('shell').firstChild;
@@ -154,5 +157,62 @@ $('mark14').addEventListener('click',e=>{
  if(studioTaps31.length===5){studioTaps31=[];houseTour31()}
 });
 addEventListener('keydown',e=>{if(!e.repeat&&e.shiftKey&&e.code==='KeyH')houseTour31()});
-function tourHash31(){if(location.hash==='#human')houseTour31()}
+function company44(n=25){
+ if(view==='home'&&!TM13.ticket)start('free',0,0,false,100+n)
+}
+function walk43(){
+ if(view==='home'&&!TM13.ticket)start('free',0,0,false,43)
+}
+function visitPilot41(){
+ if(view==='home'&&!TM13.ticket)start('free',0,0,false,26)
+}
+function visitJune42(){
+ if(view==='home'&&!TM13.ticket)start('free',0,0,false,28)
+}
+addEventListener('keydown',e=>{
+ if(!e.repeat&&e.shiftKey){
+   if(e.code==='KeyA')visitPilot41();
+   if(e.code==='KeyV')visitJune42();if(e.code==='KeyL')walk43();if(e.code==='KeyC')company44()
+ }
+});
+{
+ const mark=$('mark14');
+ let begin=null,timer,preview;
+ const hint=document.createElement('div');
+ hint.setAttribute('role','status');
+ hint.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff6d9;color:#101d3b;border:3px solid #101d3b;border-radius:17px;box-shadow:0 4px #101d3b;padding:12px 20px;font:19px/1.3 Lilita,sans-serif;z-index:200;pointer-events:none;white-space:nowrap;text-align:center';
+ hint.hidden=true;document.body.appendChild(hint);
+ function cancel(){clearTimeout(timer);clearTimeout(preview);hint.hidden=true;begin=null}
+ mark.addEventListener('contextmenu',e=>e.preventDefault());
+ mark.addEventListener('pointerdown',e=>{
+   cancel();
+   if(view!=='home'||!e.isPrimary||e.button!==0||TM13.ticket)return;
+   begin=[e.clientX,e.clientY];mark.setPointerCapture(e.pointerId);
+   const rect=mark.getBoundingClientRect(),f=(e.clientX-rect.x)/rect.width;
+   const id=f<.333?0:f>.667?2:1;begin[2]=id;
+   preview=setTimeout(()=>{
+     if(!begin||view!=='home')return;
+     hint.innerHTML=['25 · Bell’s house','26 · The aviator’s house','28 · Velvet House'][id]+'<br><span style="font-size:14px;color:#315479">Swipe up for company · Hold for solo</span><div style="margin-top:6px;background:#101d3b;border-radius:5px"><div style="height:6px;background:#0ddcf3;transform-origin:left;border-radius:5px"></div></div>';
+     hint.hidden=false;
+     if(!matchMedia('(prefers-reduced-motion:reduce)').matches)hint.lastChild.firstChild.animate([{transform:'scaleX(.1)'},{transform:'scaleX(1)'}],{duration:935,fill:'both'})
+   },265);
+   timer=setTimeout(()=>{cancel();studioTaps31=[];[visitBell39,visitPilot41,visitJune42][id]()},1200)
+ });
+ mark.addEventListener('pointermove',e=>{
+   if(!begin)return;
+   let dx=e.clientX-begin[0],dy=e.clientY-begin[1];
+   if(dy>35&&dy>Math.abs(dx)*1.2){cancel();studioTaps31=[];walk43();return}
+   if(dy< -29&&-dy>Math.abs(dx)*1.2){const id=begin[2];cancel();studioTaps31=[];company44([25,26,28][id]);return}
+   if(Math.abs(dx)>36)cancel();
+   else if(Math.abs(dy)>10){clearTimeout(timer);clearTimeout(preview);hint.hidden=true}
+});
+ for(const type of ['pointerup','pointerleave','pointercancel','blur'])mark.addEventListener(type,cancel);
+ window.addEventListener('blur',cancel)
+}
+
+function visitBell39(){
+ if(view==='home'&&!TM13.ticket)start('free',0,0,false,true)
+}
+addEventListener('keydown',e=>{if(!e.repeat&&e.shiftKey&&e.code==='KeyB')visitBell39()});
+function tourHash31(){if(location.hash==='#human')houseTour31();else if(location.hash==='#bell')visitBell39();else if(location.hash==='#aviator')visitPilot41();else if(location.hash==='#velvet')visitJune42();else if(location.hash==='#lane')walk43();else if(/^#company(25|26|28)?$/.test(location.hash))company44(+location.hash.slice(8)||25)}
 addEventListener('hashchange',tourHash31);tourHash31();

@@ -860,6 +860,130 @@ body.caught18 #br,body.caught18 #aim,body.caught18 #hush18 svg,body.caught18 #pa
 #page .book26 button span{display:block;margin-top:3px;font:700 13px/1.24 Nun,sans-serif}
 @media(max-width:590px){.atlas26 main,.book26{grid-template-columns:1fr}.tags26 b{flex-basis:100%}}
 #page .lot17 .lotDoor26{position:absolute;left:4px;top:22px;display:block}#page .lot17 .lotDoor26 svg{width:17px;height:17px;filter:none}
+/* Bell's house. Reuse the game's physical Freeze control and keep thumb travel short. */
+#sight18.bell39{left:50%;top:calc(8px + env(safe-area-inset-top));padding:4px 8px 5px;min-width:77px;max-width:128px;line-height:1;gap:2px;pointer-events:none;box-shadow:0 3px var(--tm-midnight);border-radius:18px;transition:background .15s;z-index:7}
+#sight18.bell39 svg{height:21px;width:36px}
+#sight18.bell39 div{font:14px/1 Lilita,sans-serif;color:var(--tm-midnight);letter-spacing:.05px;white-space:nowrap}
+#sight18.bell39:after{content:"";height:5px;align-self:stretch;border-radius:6px;margin-top:2px;background:linear-gradient(to right,var(--alert39) var(--level39),#101d3b22 var(--level39));border:1px solid #101d3b55}
+#sight18.bell39[data-stage="0"]{color:#009fb9;background:#dcfbff}
+#sight18.bell39[data-stage="1"]{background:#fff1c1}
+#sight18.bell39[data-stage="2"]{background:#ffcf85}
+#sight18.bell39[data-stage="4"]{background:#f8e6ff}
+#bells39{position:absolute;pointer-events:none;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 50%,transparent 49%,rgba(118,16,44,.42) 100%);opacity:0}
+#bearing39{position:absolute;left:50%;top:50%;pointer-events:none;z-index:4;transform-origin:0 0;color:#ffca08;filter:drop-shadow(0 1px 1px #101d3b77)}
+#bearing39 svg{position:absolute;top:-49px;left:-12px;width:24px;height:17px}
+#bearing39[hidden],#bells39[hidden]{display:none}
+@media(max-width:690px){#sight18.bell39{top:calc(63px + env(safe-area-inset-top));min-width:72px;padding:3px 6px 4px}#sight18.bell39 svg{height:15px;width:25px}#sight18.bell39 div{font-size:12px}#sight18.bell39:after{height:3px}}
+#sight18.bell39[data-frame]{background:#331d39;color:#ffc660;border-color:#ffcc66;box-shadow:0 3px 0 #141429,0 0 0 2px #291731}
+#sight18.bell39[data-frame] div{color:#ffedca}
+#sight18.bell39[data-frame=quiet]{color:#96f4e4;border-color:#96f4e4}
+#sight18.bell39[data-frame]:before{content:"";pointer-events:none;position:absolute;top:-2px;left:12%;right:12%;height:5px;background:repeating-linear-gradient(90deg,#331d39 0 4px,transparent 4px 9px)}
+
+/* Company. The eye retains its action and progress meter. The second
+   resident has a matching pair of chevrons on a wider compass ring. */
+#hud[data-company44]{--pair44:53px;--wide44:96px;--top44:calc(8px + env(safe-area-inset-top));--name44:15px;--word44:14px}
+#sight18.bell39[data-pair44],#partner44{
+  position:absolute;top:var(--top44);left:calc(50% - var(--pair44));transform:translateX(-50%);
+  width:var(--wide44);padding:5px 5px 6px;z-index:7;pointer-events:none;
+  display:grid;grid-template-columns:max-content max-content;justify-content:center;align-items:center;
+  gap:3px 4px;line-height:1;border-radius:16px;transition:background .15s
+}
+#partner44{left:calc(50% + var(--pair44));color:var(--ink);border:2px solid var(--ink);
+  background:#dcfbff;box-shadow:0 3px var(--ink)}
+#partner44[data-stage="1"]{background:#fff1c1}
+#partner44[data-stage="2"]{background:#ffcf85}
+#partner44[data-stage="3"]{background:#ffd0c7}
+#partner44[data-stage="4"]{background:#f8e6ff}
+#sight18.bell39[data-pair44]>svg,#partner44>svg{width:26px;height:17px}
+#partner44>svg{width:21px;color:var(--alert39)}
+#name44,#peer44{display:flex;align-items:center;gap:3px;color:var(--ink);font:var(--name44)/1 Lilita,sans-serif}
+#sight18[data-frame] #name44{color:#ffedca}
+#sight18.bell39 #name44 svg,#peer44 svg{width:13px;height:13px;display:none}
+#sight18.bell39 #name44[data-floor] svg,#peer44[data-floor] svg{display:block}
+#name44[data-floor=down] svg,#peer44[data-floor=down] svg{transform:rotate(180deg)}
+#sight18.bell39[data-pair44] div,#partner44 div{grid-column:1/-1;justify-self:center;text-align:center;white-space:nowrap;font:var(--word44)/1 Lilita,sans-serif}
+#sight18.bell39[data-pair44]:after,#partner44:after{grid-column:1/-1;height:5px;width:calc(var(--wide44) - 22px);justify-self:center;margin-top:1px;border-radius:6px}
+#partner44:after{content:"";background:linear-gradient(to right,var(--alert39) var(--level39),#101d3b22 var(--level39));border:1px solid #101d3b55}
+#bearing44{position:absolute;left:50%;top:50%;pointer-events:none;z-index:4;transform-origin:0 0;filter:drop-shadow(0 1px 1px #101d3b77)}
+#bearing44 svg{position:absolute;top:-74px;left:-11px;width:22px;height:21px}
+#sight18[hidden]~:is(#partner44,#bearing44){display:none}
+@media(max-width:790px),(max-height:380px){
+ #hud[data-company44]{--pair44:46px;--wide44:84px;--name44:14px;--word44:12px}
+ #sight18.bell39[data-pair44],#partner44{padding:4px 3px;gap:2px 3px;border-radius:14px}
+ #sight18.bell39[data-pair44]>svg{width:23px;height:15px}
+ #partner44>svg{height:15px;width:18px}
+ #sight18.bell39[data-pair44]:after,#partner44:after{height:4px}
+}
+@media(min-width:520px) and (max-width:930px){
+ #hud[data-company44] #tl #task{max-width:calc(50vw - var(--x) - 2 * var(--pair44) - 3px);min-width:0}
+}
+@media(max-width:550px) and (orientation:landscape){
+ #hud[data-company44] #tr{gap:3px}
+}
+@media(max-width:720px) and (orientation:landscape){
+ #hud[data-company44] #scoreRow{flex-direction:column;align-items:flex-start;gap:5px}
+ #hud[data-company44] #score{order:2}
+ #hud[data-company44] #mapText{max-width:calc(33vw - 57px);overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #hud[data-company44] #toast{top:max(77px,19vh);font-size:clamp(18px,5.1vh,24px);line-height:1.05;-webkit-text-stroke-width:4px}
+ #hud[data-company44] #toast small{font-size:max(13px,70%);margin-top:2px;-webkit-text-stroke-width:3px}
+}
+@media(max-height:380px) and (orientation:landscape){
+ #hud[data-company44] #toast{top:calc(63px + env(safe-area-inset-top));min-width:0;width:max-content;font-size:clamp(13px,4.6vh,18px);max-width:max(34vw,calc(100vw - 2 * var(--x) - 340px))}
+ #hud[data-company44] #toast small{font-size:12px;margin-top:1px}
+}
+@media(max-width:569px) and (orientation:portrait){
+ #hud[data-company44]{--top44:calc(107px + env(safe-area-inset-top))}
+ #hud[data-company44] #toast{top:max(23%,calc(163px + env(safe-area-inset-top)))}
+}
+@media(max-height:365px),(max-width:765px) and (orientation:landscape){
+ #hud[data-company44] #bearing39 svg{top:-39px}
+ #bearing44 svg{top:-62px;height:19px}
+}
+@media(max-width:519px) and (orientation:landscape){
+ #hud[data-company44] #tl #task{max-width:calc(50vw - var(--x) - 95px);min-width:0}
+ #hud[data-company44] #taskNow{display:none}
+ #hud[data-company44] #tr{display:grid;grid-template-columns:repeat(2,36px)}
+}
+@media(max-height:310px) and (orientation:landscape){
+ #hud[data-company44]{--top44:calc(3px + env(safe-area-inset-top))}
+ #hud[data-company44] #toast{top:calc(56px + env(safe-area-inset-top));line-height:1}
+ #hud[data-company44] #bearing39 svg{top:-35px}
+ #bearing44 svg{top:-56px}
+}
+
+@media(prefers-reduced-motion:reduce){#sight18.bell39,body.caught18 #hush18{animation:none!important}}
+
+#shelter40{position:absolute;z-index:7;bottom:calc(10% + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;line-height:1;white-space:nowrap;pointer-events:none}
+#row40{display:flex;align-items:center;justify-content:center;gap:5px}
+#sign40{display:inline-block;margin:0 auto -2px;padding:5px 13px 6px;color:#fff4db;background:var(--tm-midnight);border-radius:12px 12px 0 0;font:15px/1 Lilita,sans-serif}
+#shelter40.threat #sign40{color:#ffcd50}
+#hud #row40 button{touch-action:none;display:flex;align-items:center;justify-content:center;padding:8px 12px;min-height:43px;min-width:95px;gap:4px;background:var(--paper);color:var(--tm-midnight);font:18px/1 Lilita,sans-serif;border:3px solid var(--tm-midnight);border-radius:22px;box-shadow:0 3px var(--tm-midnight),inset 0 3px #ffffff80}
+#hud #row40 #slip40{background:var(--yellow)}
+#hud #row40 button.look40{background:var(--tm-cyan,#14e1f0)}
+#hud #row40 button:active{transform:translateY(3px);box-shadow:none}
+#row40 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#row40 .out40 svg{transform:rotate(180deg)}
+#slats40{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 44%,#19122866 100%)}
+body.cupboard40 :is(#context,#tipbar,#touchHint),body.peering40 :is(#br,#aim,#fuel),body.touch #row40 kbd{display:none!important}
+@media(max-width:765px){#hud #row40 button{padding:6px 8px;min-width:75px;min-height:40px;font-size:15px}#row40 svg{width:17px}#sign40{font-size:13px}#shelter40{bottom:calc(22% + env(safe-area-inset-bottom))}}
+@media(orientation:portrait){#shelter40{bottom:calc(29% + env(safe-area-inset-bottom))}}
+#hud #row40 button:disabled{opacity:.66}
+@media(orientation:landscape){
+ #shelter40{left:59%;bottom:calc(6% + env(safe-area-inset-bottom));transform:none;width:clamp(110px,14vw,138px)}
+ #row40{flex-direction:column;gap:7px}
+ #sign40{white-space:normal;max-width:100%;font-size:clamp(13px,1.6vw,15px);padding-inline:7px}
+ #hud #row40 button{width:100%;padding-inline:5px}
+}
+@media(orientation:landscape) and (max-width:859px){
+ #shelter40{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(orientation:landscape) and (max-width:620px){
+ #shelter40{left:58%;width:clamp(91px,17vw,105px);bottom:calc(6% + env(safe-area-inset-bottom))}
+ #hud #row40 button{font-size:14px;padding-inline:2px}
+}
+
 
 
 body.tour31 #hud>:not(#stick),body.tour31 :is(#lift10,#cross18,#overlay,#story8,#viewer,#panel13){display:none!important}
