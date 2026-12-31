@@ -66,16 +66,14 @@ function clearGame(){
  const f=$('shell').firstChild;if(f){try{f.contentWindow.stop13?.()}catch{}f.remove()}
  $('shell').hidden=true;$('loading').hidden=true;TM13.ticket=null;title()
 }
-function start(mode,slot=0,hero=0,tour31=false,bellTest=false){
- const data=bellTest?{stats:{heroKit:{i:0,s:0,c:null},walked17:1,residence26:25,humans18:'on'},edition:6}:tour31?null:mode==='story'?book.slots[slot]:mode==='free'?book.free:null;
- const t=TM13.ticket={mode,slot,tour31,bellTest,hero:data?.stats?.heroKit?.i??hero,data,duration,best:book.scores[duration][0]?.score||0,audio:book.audio};
+function start(mode,slot=0,hero=0){
+ if(!['story','free','speed'].includes(mode))return;
+ const data=mode==='story'?book.slots[slot]:mode==='free'?book.free:null;
+ const t=TM13.ticket={mode,slot,hero:data?.stats?.heroKit?.i??hero,data,duration,best:book.scores[duration][0]?.score||0,audio:book.audio};
  view='playing';$('views').hidden=true;$('home').hidden=true;$('home').inert=true;
  const loader=$('loading');loader.classList.remove('open');loader.hidden=false;
  $('mascot').src=faces[t.hero];$('loadtext').textContent=['Astro is checking both rocket boots…','Rags is sewing up a loose button…','Kage is sneaking past the cat…'][t.hero];
- if(tour31){$('loadtext').textContent='Getting the tape measure out…';loader.querySelector('.loadHead').textContent='Scale lab'}else if(bellTest){
-   $('loadtext').textContent='No. 25 Finch Lane · A practice visit with no saves';
-   loader.querySelector('.loadHead').textContent='Someone’s Home'
- }else loader.querySelector('.loadHead').textContent='Winding up';
+ loader.querySelector('.loadHead').textContent='Winding up';
  const f=document.createElement('iframe');f.title='Tiny Mayhem';f.allow='fullscreen';
  $('shell').hidden=false;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(TM13.ticket!==t)return;f.src=gamePage;
@@ -87,8 +85,8 @@ function start(mode,slot=0,hero=0,tour31=false,bellTest=false){
 }
 const TM13=window.TM13={
  ticket:null,
- audio(on,t){if(t===this.ticket&&!t.tour31&&!t.bellTest&&book.audio!==on){book.audio=on;write()}},
- store(json,t){if(this.ticket!==t||t.tour31||t.bellTest||t.mode==='speed')return;const rec=JSON.parse(json);
+ audio(on,t){if(t===this.ticket&&book.audio!==on){book.audio=on;write()}},
+ store(json,t){if(this.ticket!==t||t.mode==='speed')return;const rec=JSON.parse(json);
   book.audio=rec.soundOn!==false;if(t.mode==='story')book.slots[t.slot]=rec;else book.free=rec;write()},
  ready(t){if(this.ticket!==t)return;
   const f=$('shell').firstChild;
@@ -144,22 +142,3 @@ $('import').onchange=async()=>{
  }catch{backup('Choose a Tiny Mayhem save backup.')}
 };
 
-// Five quick taps on the title art. A completely separate, disposable Free Play ticket.
-function houseTour31(){
- if(view!=='home'||TM13.ticket)return;
- start('free',0,0,true)
-}
-let studioTaps31=[];
-$('mark14').addEventListener('click',e=>{
- if(view!=='home')return;
- const now=performance.now();
- studioTaps31=studioTaps31.filter(t=>now-t<4000);studioTaps31.push(now);
- if(studioTaps31.length===5){studioTaps31=[];houseTour31()}
-});
-addEventListener('keydown',e=>{if(!e.repeat&&e.shiftKey&&e.code==='KeyH')houseTour31()});
-function visitBell39(){
- if(view==='home'&&!TM13.ticket)start('free',0,0,false,true)
-}
-addEventListener('keydown',e=>{if(!e.repeat&&e.shiftKey&&e.code==='KeyB')visitBell39()});
-function tourHash31(){if(location.hash==='#human')houseTour31();else if(location.hash==='#bell')visitBell39()}
-addEventListener('hashchange',tourHash31);tourHash31();

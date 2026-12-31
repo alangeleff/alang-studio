@@ -58,12 +58,15 @@
   if(!play('land',(.35+1.75*n*n)*vary(.08),(kid?.62:.46)*vary(.05),.1))return false;
   if(n>.55)play('boom',.75*(n-.45)*(kid?.7:1),(kid?.72:.55)*vary(.05),.1);return true
  }
- // Mrs Bell indoors: the same deep stomp, softer while she does chores and through the ceiling
+ // Mrs Bell, Captain Finch, June Marlow and Rory the mailman: the same deep stomp, at home and on the lane.
+ // The game says how hard each step lands, so sneaky steps stay quiet and a chase thunders.
+ const WHO={'Mrs Bell':[1,.52],'Captain Finch':[1.08,.46],'June Marlow':[.95,.58],Rory:[1,.5]};
  addEventListener('tinymayhem:footfall',e=>{
-  const f=e.detail;if(!f||f.name!=='Mrs Bell'||paused)return;
-  const n=Math.max(0,Math.min(1,1-(f.distance-4)/96)),st=window.human?.stage||0,rush=st===2||st===3,floor=Math.abs((f.y||0)-player.y)>31?.35:1;
-  play('land',(.12+1.6*n*n)*(rush?1:st?.7:.45)*floor*vary(.08),(rush?.5:.56)*vary(.05),.1);
-  if(rush&&n>.6&&floor===1)play('boom',.7*(n-.5),.58*vary(.05),.1)
+  const f=e.detail,who=f&&WHO[f.name];if(!who||paused||f.x>6900)return; // Buttercup Court's walkers already thump through human.step
+  const n=Math.max(0,Math.min(1,1-(f.distance-4)/96)),base=Math.pow(Math.max(0,Math.min(1,(68-f.distance)/60)),1.6);
+  const r=base>.02?Math.min(1,f.force/base):.25,rush=r>.9,floor=Math.abs((f.y||0)-player.y)>31?.35:1;
+  play('land',(.12+1.6*n*n)*(rush?1:.15+1.15*r)*floor*who[0]*vary(.08),(rush?who[1]:who[1]*1.1)*vary(.05),.07);
+  if(rush&&n>.6&&floor===1)play('boom',.7*(n-.5),who[1]*1.12*vary(.05),.1)
  });
  // the reel loops for exactly as long as the hook (or the banister ride) lasts
  let reel=null;
@@ -193,7 +196,7 @@
   if(paused)return;
   // a human running after him (or reaching) gets the chase song too; a search keeps it going only if it was already on
   const human=window.human?.stage||0,hunted=human===2||human===3||hot&&human===4;
-  const tag=!!home26&&['stalk','coil','jump','recover'].includes(window.tmCat); // Inky the cat
+  const tag=['sniff','stalk','coil','jump','recover','bark'].includes(home26?.pet47?.state); // Inky the cat and Pip the dog, only once they are really after him
   const guardian=hunted||tag||alarm.mode&&!!(underMode===5?wildFocus11:underMode===6?null:bossHere()),want=guardian||alarm.mode&&alarm.level>0&&!active&&alarm.truce<=0;
   calm=want?0:calm+.1;
   if(want&&!hot){hot=true;const b=nextBeat();glide(chase,VOLC,b,.13);glide(house,0,b,.24)}

@@ -482,8 +482,8 @@ function* shellBell37(h){
    for(let side of [-1,1])b(-94.28+side*49.5,47,z,8.75,1.21,2.72,dark)
   }
   for(let x of [-111,-76])b(x,48.88,69,2.68,2.23,109,stained29);
-  // Leaded light in the porch door and the landing window above.
-  for(let [Y,Z,W,H] of [[25.86,121.38,14.74,12.12],[85.61,123.53,31.82,8.08]]){
+  // Matching leaded glass on the leaf and the landing above it.
+  for(let [Y,Z,W,H] of [[85.61,123.53,31.82,8.08]]){
    for(let u of [-1,1]){
     for(let j=0;j<3;j++){
      const width=W/6,xx=u*(width*(j+.5));
@@ -672,68 +672,10 @@ function* shellBell37(h){
   if(upper){
    if(v36)front.fill(-39,39);else front.windowAt(-39,39,0,37);right.windowAt(-13,13,0,14)
   }else{
-   front.fill(-39,39);
-   const R=front.rect;
-   R(0,18.13,1.6,22,36,1.45,dark);
-   if(!v36)R(0,17.94,2.36,20.2,35.88,.71,air?0xba3641:heroColor);
-   front.door(0);
-   if(v36){
-    for(let d of [-1,1]){
-     R(d*4.99,18,2.44,9.94,35.78,.62,0x285664);
-     R(d*4.99,23.93,2.78,7.31,16.43,.32,brass);
-     R(d*4.99,23.93,2.97,6.73,15.81,.3,0x20334c);
-     R(d*4.99,7.66,2.98,7.21,10.48,.58,0x19404d);R(d*4.99,7.66,3.31,6.04,9.39,.24,0x286074);
-     for(let j of [-1,1])orb(d*4.99,23.93+j*5.2,121.76,.54,.54,.24,glass);
-     R(d*1.53,16.18,3.29,1.52,4.02,.45,bronze);orb(d*1.53,16.14,120.98,.68,.68,.82,brass);
-     front.lamp(d*16.12,25)
-    }
-    R(-4.87,12.91,3.53,6.48,2.02,.27,brass);R(-4.87,12.87,3.74,5.76,1.37,.21,navy)
-   }else{
-   if(bell)for(let a of [3.8,17.96,32.21]){
-    R(-10.64,a,2.81,1.82,1.64,.23,bronze);
-    cylY(10.83,a,122.03,.21,1.94,brass,12)
-   }
-   for(let s of [-1,1]){
-    if(sky34){
-     R(s*3.68,7.69,2.77,6.09,9.78,.35,0x922630);
-     R(s*3.68,7.69,3.04,4.58,8.47,.3,0xd54539);
-     for(let v of [-1,1]){
-      R(s*3.31,25.27+v*2.97,3.37,5.99,5.28,.15,flat(v>0?0xffdf9c:0xffb96e));
-      R(s*3.31,25.27+v*2.97,3.50,1.61,1.61,.19,cream).rotation.z=pi/4
-     }
-     front.lamp(18.12*s,25);continue
-    }
-    R(s*4.52,9.42,2.77,7.83,14.26,.35,air?0x912738:0x195252);
-    R(s*4.52,9.42,3.04,6.77,13.05,.3,air?0xd64646:heroColor);
-    front.lamp(18.12*s,25)
-   }
-   if(sky34){
-    R(0,25.27,2.81,14.6,13,.5,brass);
-    R(0,25.27,3.11,13.21,11.74,.31,navy);
-    R(0,25.27,3.43,13.58,.51,.41,cream);R(0,25.27,3.42,.46,12.12,.41,cream);
-    R(0,1.09,2.82,15.74,1.54,.37,0xa02b33)
-   }else{
-   R(0,25.86,2.81,16,13.52,.5,brass);R(0,25.86,3.1,14.83,12.32,.41,glass);
-   R(0,25.86,3.37,.72,12.4,.36,white);R(0,25.86,3.37,14.8,.71,.36,white);
-   for(let s of [-1,1])R(s*6.15,25.86,3.36,.31,12.4,.35,white);
-   }
+   front.fill(-39,-11);front.fill(11,39);front.fill(-11,11,36);
+   front.door(0);threshold43(h,true,0,0,124.5,36);
+   for(const s of [-1,1])front.lamp(18.12*s,25);
    front.spots(0,25.96,4,26,27,.14);
-   if(sky34){
-    R(7.36,15.88,3.1,2.03,4,.39,brass);
-    cylY(-7.36,15.88,121.38,.66,1.09,bronze,16).rotation.x=pi/2;
-    mesh(g,unit27(16,10),brass,-7.36,15.88,120.82).scale.set(.93,.93,.84)
-   }else{
-   R(8.28,16.6,3.1,2.31,5,.39,brass);
-   b(-8.28,17.5,121.38,1.08,1.09,.77,bronze);
-   orb(-8.28,17.5,120.82,.547,.547,.571,brass);
-   }
-   if(!court){
-    R(0,14.88,3.28,10.8,3.37,.46,bronze);
-    R(0,14.88,3.57,9.86,2.52,.26,navy);
-    R(0,15.57,3.98,10.27,1.96,.46,brass).rotation.x=.22;
-    for(let a of [-1,1])orb(a*4.59,15.74,120.79,.207,.212,.169,cream)
-   }
-   }
    h.box(0,18,122.76,20.68,36,2.51);
    sheet(0,.046,115.8,19.95,9,0,13,true);
    if(court||v36)right.windowAt(-13,13,0,14);
@@ -850,9 +792,12 @@ function* shellBell37(h){
   let xt=(u,d)=>co*u-si*(D+d),zt=(u,d)=>-si*u-co*(D+d);
   const panel=(u,y,d,w,ht,t,c)=>b(xt(u,d),y,zt(u,d),si?t:w,ht,si?w:t,c);
   let grove=[];
-  panel(0,7.5,33,352,17,1,0xd98f55);
-  panel(0,15.86,33,352,1.06,1.24,0xffcd89);
-  for(let j=-8;j<=8;j++)panel(j*22,8.55,33,1.41,18,1.54,0xe9ad72);
+  const gate43=wall===2;
+  for(const sign of gate43?[-1,1]:[0]){
+    panel(sign*106,7.5,33,sign?140:352,17,1,0xd98f55);
+    panel(sign*106,15.86,33,sign?140:352,1.06,1.24,0xffcd89);
+  }
+  for(let j=-8;j<=8;j++)if(!gate43||abs(j)>1)panel(j*22,8.55,33,1.41,18,1.54,0xe9ad72);
   if(wall===2){
    panel(0,-.55,105,480,1,47,0x697587);panel(0,-.27,75,475,.86,13,bone);
    for(let j=-9;j<=9;j++)panel(18*j,.019,105,9,.14,.91,white)
@@ -860,7 +805,10 @@ function* shellBell37(h){
   for(let j=-2;j<=2;j++){
    const u=j*111+14,s=.73+.25*random(),v=wall*211+j,x=xt(u-43,72),z=zt(u-43,72);
    grove.push([x,z,s,.87+.32*random()]);
-   for(let f=0;f<3;f++)orb(xt(u-14+f*11,45),9+random()*7,zt(u-14+f*11,45),13,10+random()*11,13,farLeaf[(f+wall)%4]);
+   for(let f=0;f<3;f++){
+     const dx=gate43&&j===0?(f===0?43:-38-f*7):u-14+f*11;
+     orb(xt(dx,45),9+random()*7,zt(dx,45),13,10+random()*11,13,farLeaf[(f+wall)%4])
+   }
    let clev=60+25*random(),d=189+random()*18;
    panel(u,clev/2,d,91,clev,76,facades[(j+wall+2)%4]);
    for(let k of [-1,1]){
@@ -868,7 +816,8 @@ function* shellBell37(h){
     if(si)roof.rotation.x=-k*si*.42;else roof.rotation.z=-k*co*.42;
     for(let m of [.25,.7]){
      panel(u+k*23,clev*m,d-38.6,21,19,1.6,white);
-     panel(u+k*23,clev*m,d-39.56,18,16,.51,night?glass:0x6591b0);
+     const pane=panel(u+k*23,clev*m,d-39.56,18,16,.51,0x6591b0);
+     if((j*2+k+wall+(m>.5?2:0))%3===0)pane46(g,pane,29);
      panel(u+k*23,clev*m,d-39.86,.87,16,.53,cream);
      panel(u+k*23,clev*m,d-39.86,18,.87,.62,cream)
     }
@@ -1784,7 +1733,7 @@ function* shellBell37(h){
      edgeShadow(37,-73,51,pi/2);edgeShadow(-13,-73,51,pi/2);
      edgeShadow(39,101,46,pi/2)
    }
-   if(!night)for(let [x,base,z,a,width] of sunspots){
+   for(let [x,base,z,a,width] of sunspots){
     if(base!==y)continue;
     ctx.save();ctx.translate(x,z);ctx.rotate(-a);ctx.transform(1,0,-.34,1,0,0);
     let grad=ctx.createLinearGradient(0,6,0,44);
@@ -1796,7 +1745,7 @@ function* shellBell37(h){
    if(y)ctx.clearRect(-36,-100,22,66);
   });
   const patch=mesh(g,new T.PlaneGeometry(300,250),new T.MeshBasicMaterial({transparent:true,depthWrite:false,map}),0,y+.032,0);
-  patch.rotation.x=-pi/2;
+  patch.rotation.x=-pi/2;print46(patch.material);
   yield
  }
  // LIGHTS26
@@ -2606,7 +2555,7 @@ function* bellsRooms26(h){
   },4.2);
   boxes(74,55,1,6);boxes(10,97,3,10);boxes(23,99,2,9);
   shelf(88,102,29,26,3,teal);
-  for(let j=0;j<5;j++)prize(39+j*5,.095,83,j%2?'block':'can',pick());
+  for(let j=0;j<5;j++)prize(24+j*3.65,.095,78.5,j%2?'block':'can',pick());
   prize(15,18.1,33,'gift',gold);prize(90,0,82,'balloon',red);
   yield
  }
@@ -3699,19 +3648,7 @@ function* bellsRooms26(h){
   for(let j=0;j<6;j++)prize(37+j*2.19,.07,36+cos(j*.91),'block',paint[(j+1)%8]);
   prize(32,0,99,'gift',pink);prize(11,0,17,'balloon',gold);
   yield
-  // Use the same, fully posed adult mesh as Finch Lane. Add #scale before
-  // entering Bell's house to inspect the proportions without enabling AI.
-  let reference30=false;
-  try{reference30=location.hash==='#scale'||parent.location.hash==='#scale'}catch{}
-  if(reference30&&!tour31){
-   const rig=walkModel32(live,false,0);
-   // walkModel32 already stands at the approved height.
-   rig.obj.position.set(X(66.72),Y(.022),Z(69.57));
-   rig.obj.rotation.y=.47;
-   const pose={cycle:0,speed:0,stage:0,focus:V(),grab:false,wave:0};
-   rig.pose(pose,0);h.scaleRig30=rig;
-   h.tick((dt,now,p)=>{if(p.y>45&&p.x>35&&p.z>8)rig.pose(pose,now)})
-  }
+
 
  }
 }

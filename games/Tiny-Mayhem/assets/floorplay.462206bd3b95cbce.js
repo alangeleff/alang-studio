@@ -4,7 +4,7 @@ function play38(h){
  let recover=-1;
  const fx=(x,y,z,color=0xffbf28,n=12)=>{spark(h.world(x,y,z),n,color,5);sfx('pop')};
  function bump(dx,dz,power=11,lift=6){
-   if(tour31||ride||active||time<recover||home26!==h)return false;
+   if(ride||active||time<recover||home26!==h)return false;
    const d=hypot(dx,dz);
    recover=time+.84;
    vel.x+=d>.001?dx/d*power:0;vel.z+=d>.001?dz/d*power:power;
@@ -16,7 +16,7 @@ function play38(h){
    const o={obj,part,r,h:cy*2,center:h.world(x,y+cy,z),state:0,alive:true,until:0,out11:true,isBug:true,lane17:true,floor38:true,
     move(x,y,z){obj.position.set(x,y,z);this.center.set(x+6000,y+cy,z+6000)},
     hit(dir,g,damage){
-      if(!this.alive||h!==home26||tour31)return false;
+      if(!this.alive||h!==home26)return false;
       this.alive=false;this.state=2;this.until=time+respawn;obj.visible=false;
       if(points)point(points);
       spark(this.center,12,color,5);sfx('pop');
@@ -27,7 +27,7 @@ function play38(h){
    laneTargets17.push(o);h.targets.push(o);all.push(o);return o
  }
  h.tick((dt,t,p)=>{
-   if(tour31||p.z< -126)return;
+   if(p.z< -126)return;
    for(const o of touch)if(o.alive){
      const c=o.center,x=player.x-c.x,z=player.z-c.z;
      if(abs(x)>o.r+1||abs(z)>o.r+1||abs(player.y+.82-c.y)>o.r+.77)continue;
@@ -324,7 +324,7 @@ function* floorBell38(h,F){
      const near=p.y>51&&p.y<55.3&&p.x<-69&&p.x>-101&&abs(p.z-sz)<5;
      for(let i=0;i<count;i++){
        let a=chain[i];
-       if(!tour31&&near&&(p.x-a.x)**2+(p.z-a.z)**2<1.12)tip(a,t);
+       if(near&&(p.x-a.x)**2+(p.z-a.z)**2<1.12)tip(a,t);
        if(!a.start)continue;
        const u=clamp((t-a.start)/.265,0,1);
        if(a.model.rotation.z<.81&&u*u*1.38>=.81){
@@ -373,7 +373,7 @@ function* floorBell38(h,F){
    for(let j=0;j<3;j++)cyl(g,x,Y+.436+.209*j,zz,1.81+.12*j,.213,j%2?brass:gold,16);
    const plunger=cyl(live,x,Y+1.064,zz,2.266,.428,red,20,2.39);
    const press=()=>{
-     if(start>=0||tour31||!rockets.some(a=>a.rocket.alive))return;
+     if(start>=0||!rockets.some(a=>a.rocket.alive))return;
      start=time;F.fx(x,Y+1,zz,gold);sfx('button')
    };
    h.action(x,Y+1,zz,'Pump the rockets',press,4.1,()=>start<0&&rockets.some(a=>a.rocket.alive));
@@ -566,7 +566,7 @@ function* floorAir38(h,F){
     d.slip.visible=near;
     d.slip.position.set(X,2.364-1.25*f+2.86*sin(f*pi)+.22*sin(5*a)+max(0,a-10)*4,Z);
     d.slip.rotation.set(.31+.23*sin(7*a),a*1.64,.26*cos(a*3));
-    if(!tour31&&abs(p.y+.86-d.slip.position.y)<2.16&&close(p,X,Z,2.57)){
+    if(abs(p.y+.86-d.slip.position.y)<2.16&&close(p,X,Z,2.57)){
       d.slip.visible=false;d.since=-100;fx(X,1,Z,d.k);point(65);
       if(!get('stamp38'+d.i)){
        h.set('stamp38'+d.i);
@@ -777,7 +777,7 @@ function* floorAir38(h,F){
       }
    });
  }
- trail(-132,.048,33,11,false);
+ trail(-116,.048,33,11,false);
  trail(-114,52.045,-40,14,true);
  blockyard(-105,.041,21,4,.49);
  // A small toy grandstand by the sofas, on the side facing the piano.
@@ -964,6 +964,7 @@ function* floorVel38(h,F){
  let start=-50,released=false,ridden=false;
  action(x0,1,84.55,'Snap the clapper',()=>{
    start=time;released=ridden=false;sfx('button');
+   h.marlow42?.hear(h.world(x0,1,84.55),2.3,'slate');
    if(!get('fox38'))toast('Race the dominoes','Jump onto the tin before the fox gets out!')
  },4.1,()=>time-start>6);
  task('fox38','A flying entrance','Snap the striped clapper in the lantern hall. Race the dominoes to the star tin and jump on top before the fox springs out.',x0,1,84.55);
@@ -971,7 +972,7 @@ function* floorVel38(h,F){
  h.box(foxX,1.16,foxZ,4.25,2.32,3.6);
  tick((dt,t,p)=>{
    const a=t-start;
-   if(a>7||tour31)return;
+   if(a>7)return;
    stick.rotation.z=.33*min(1,abs(a-.1)*6);
    for(let j=0;j<cards.length;j++){
      const u=(a-.11-.143*j)*4;
@@ -1014,7 +1015,7 @@ function* floorVel38(h,F){
  }
  task('takes38','Cut! Cut! Cut!','In the storm workshop, shoot all three rolling reels before any rewind. You have sixteen seconds from the first hit.',-84,1,-68);
  tick((dt,t,p)=>{
-   if(tour31||p.y>52||p.z>39||p.x>44||p.z< -126)return;
+   if(p.y>52||p.z>39||p.x>44||p.z< -126)return;
    for(let i=0;i<3;i++){
       const o=reels[i];if(!o.alive)continue;
       let [l,r,z]=strips[i],phase=t*(.68+.11*i)+2.38*i,x=(l+r+(r-l)*sin(phase))*.5;
@@ -1210,7 +1211,7 @@ function* floorVel38(h,F){
  },4.82,()=>time-fired>3.52);
  task('bunny38','Six in one','Behind the cardboard town in Nell’s room, launch the wooden fox when the brass dots line up with the lead rabbit. Topple all six in one run.',bx,53,bz-3.16);
  tick((dt,t,p)=>{
-    if(tour31||p.y<26||p.x<10||p.z< -36)return;
+    if(p.y<26||p.x<10||p.z< -36)return;
     const a=t-fired;
     if(a>3.52)aim=.237*sin(1.76*t);
     rail.rotation.y=aim;
@@ -1269,7 +1270,7 @@ function* floorVel38(h,F){
        ticket(x,104.285,z,.03*j)
     }
     tick((dt,t,p)=>{
-       if(tour31||!o.alive||p.y<61||p.x>52||p.z< -38)return;
+       if(!o.alive||p.y<61||p.x>52||p.z< -38)return;
        let a=kx+t*speed,x=x0+dist*sin(a);
        o.move(x,104.052+.138*abs(sin(2*x)),z);o.obj.rotation.z=.083*sin(2*x);
        if(abs(p.z-z)<1.41&&abs(p.x-x)<2.42&&abs(p.y-105.4)<2.55)bump(cos(a),p.z-z,12,7)
@@ -1296,12 +1297,289 @@ function* floorVel38(h,F){
  yield
 }
 
-// Inky, the picture house cat. A game of tag only begins at her brass bell.
-// The cat has no weapon hitbox, never takes items and never gates the story.
+// Only two named households keep animals. A pet can make a sound at its
+// own position. An adult must still find and identify the toy independently.
+const approach47=()=>['Auto','On','Quiet'].includes(stats.petMode47)?stats.petMode47:'Auto';
+function instincts47(){
+ return !(race13)&& (approach47()==='On'||approach47()==='Auto'&&humansMode18()==='on')
+}
+function hideCue47(){
+ const panel=$('petCue47');if(panel&&!panel.hidden)panel.hidden=true
+}
+function petKit47(h,dog){
+ const name=dog?'Pip':'Inky';
+ let panel=$('petCue47');
+ if(!panel){
+   panel=document.createElement('div');panel.id='petCue47';panel.hidden=true;
+   panel.innerHTML=paw47()+'<span></span><div><i></i></div>';$('hud').appendChild(panel)
+ }
+ const caption=panel.querySelector('span'),bar=panel.querySelector('i');
+ let expired=-1,amount=-1,colour='',last=0;
+ function tell(label,fraction=0,hot=false){
+   if(home26!==h||!label||h.cases40?.blocked||hide18.grab||player.z<5874||abs(player.y-h.pet47.level)>38||race13)return;
+   expired=time+.16;
+   const text=name+' · '+label,ink=hot?'#ff786a':dog?'#ffcd50':'#c5a4ff';
+   if(panel.hidden||caption.textContent!==text){caption.textContent=text;amount=-1;colour=''}
+   if(colour!==ink){panel.style.setProperty('--petHue',ink);colour=ink}
+   const v=Math.round(clamp(fraction,0,1)*45);
+   if(amount!==v){bar.style.transform='scaleX('+(v/45)+')';amount=v}
+   panel.hidden=false
+ }
+ h.tick((dt,t,p)=>{
+   if(!panel.hidden&&(t>expired||abs(p.y-h.pet47.level)>38||p.z< -126||h.cases40?.blocked||hide18.grab))hideCue47()
+ });
+ const noisePos=V();
+ return {
+   live:instincts47,tell,
+   visible(p){
+     return instincts47()&&p.z> -123&&abs(p.y-h.pet47.level)<38&&!ride&&!active&&!h.cases40?.blocked&&!hide18.grab&&!h.bell39?.boxed44&&
+      time>max(smokeUntil,shadowUntil,hide18.safe,h.interval42||0)
+   },
+   alert(x,y,z,strength){
+     if(!instincts47()||time<last||h.cases40?.blocked||hide18.grab||h!==home26)return;
+     last=time+1.35;
+     h.bell39?.hear(noisePos.set(6000+x,y,6000+z),strength,'pet47')
+   },
+   sound(f,hz,d,amount,delay=0){
+     if(!soundOn||!audioCtx||audioCtx.state!=='running'||player.z<5874||abs(player.y-h.pet47.level)>=42||amount<.001)return;
+     const a=audioCtx,t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();
+     o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(hz,t+d);
+     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amount,t+.012);
+     g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.005)
+   },
+   win(){
+     const id=dog?'pawPip47':'pawInky47';
+     if(stats[id]||!instincts47())return;
+     stats[id]=1;dirty=true;point(325,false);spark(player,16,0xffca08,5);sfx('win');save();
+     h.toast(name+'’s paw print',stats.pawPip47&&stats.pawInky47?'Both prints collected. See them in Pause → Clock → Pets.':'A new print in Pause → Clock → Pets.')
+   }
+ }
+}
+// Pip, Mrs Bell's dachshund. The chequered collar and No. 7 medallion
+// are cut from the colours of her little race cars. +Z is forward.
+function dog47(h,bx,bz,face){
+ const root=group(h.live),G=()=>new T.Group(),coat=0xaf4a21,chestnut=0x873215,
+  ear=0x652316, edge=0x361421, tan=0xf39a4d, ivory=0xffe2b0,white=0xfff3da,
+  dark=0x141322,deep=0x291522,gold=0xffb829,bronze=0xbc5822,teal=0x0c989c,sea=0x15495a;
+ const finish=(p,q)=>{const o=batch(q);p.add(o);return o};
+ function ov(q,x,y,z,w,H,d,c,n=12){
+  if(n<=12&&max(w,H,d)<.28)n=min(n,8);
+  const o=mesh(q,unit27(n,Math.ceil(n*.555)),c,x,y,z);o.scale.set(w,H,d);return o
+ }
+ function badge(q,x,y,z,r,thick,c){
+   const o=mesh(q,new T.CylinderGeometry(r,r,thick,24),c,x,y,z);
+   o.rotation.x=pi/2
+ }
+ // A quilted pit-stop mat with an embroidered edge and two racing stripes.
+ const rug=group(h.g,bx,0,bz);rug.rotation.y=face;
+ for(const [r,y,c] of [[1,.028,sea],[.965,.054,teal],[.895,.082,sea],[.879,.107,teal]]){
+   const o=cyl(rug,0,y,0,1,.04,c,44);o.scale.x*=3.75*r;o.scale.z*=5.45*r
+ }
+ for(let i=0;i<35;i++){
+    const a=tau*i/35;
+    cube(rug,3.49*sin(a),.0785,5.07*cos(a),.266,.018,.042,ivory).rotation.y=atan2(5.07*sin(a),3.49*cos(a))
+ }
+ for(let s of [-1,1])for(let i=0;i<2;i++)
+   cube(rug,s*(2.41+.26*i),.133,0,.159,.009,6.08-i*1.03,i?gold:ivory);
+
+ const torso=G();
+ ov(torso,0,.03,-.67,1.263,1.22,3.138,coat,20);
+ ov(torso,0,.119,-2.33,1.224,1.262,1.395,coat,16);
+ ov(torso,0,.073,1.15,1.274,1.446,1.43,coat,20);
+ ov(torso,0,-.135,1.845,.984,1.247,.842,ivory,18);
+ ov(torso,0,.728,1.758,1.211,1.59,1.159,chestnut,18).rotation.x=.45;
+ // A double row of racing checks inset in a turned turquoise binding.
+ const neck=group(torso,0,.81,1.897);neck.rotation.x=.512;
+ cyl(neck,0,0,0,1.30,.68,teal,32);
+ for(const s of [-1,1])cyl(neck,0,s*.306,0,1.326,.089,sea,32);
+ for(let i=0;i<32;i++)for(let k=0;k<2;k++){
+   const a=i*tau/32;
+   cube(neck,1.301*sin(a),.109*(2*k-1),1.301*cos(a),.256,.216,.029,(i+k)%2?dark:ivory).rotation.y=a
+ }
+ const fob=group(torso,0,-.272,3.018);
+ ring(fob,0,.471,0,.124,.049,gold);
+ badge(fob,0,0,0,.446,.112,bronze);badge(fob,0,0,.06,.418,.042,gold);
+ badge(fob,0,0,.089,.321,.022,teal);
+ cube(fob,0,.149,.118,.265,.073,.031,white);
+ cube(fob,.009,-.024,.118,.084,.395,.03,white).rotation.z=-.46;
+ const body=finish(root,torso);
+ const skull=G();
+ ov(skull,0,.02,.06,1.623,1.536,1.458,coat,28);
+ // Paint the brow directly onto the head vertices, leaving a warm rim
+ // around the back of the skull and avoiding a second overlapping shell.
+ const head=finish(root,skull),geom=head.children[0].geometry;
+ const pos=geom.attributes.position,col=geom.attributes.color,shade=new T.Color(deep),base=new T.Color(coat),c=new T.Color();
+ for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    const a=clamp((z+.09)*1.35,0,1)*clamp((.957-abs(y+.084-.141*x*x))*2.19,0,1);
+    c.copy(base).lerp(shade,1-Math.pow(1-a,3));col.setXYZ(i,c.r,c.g,c.b)
+ }
+ const mask=G(),eyes=G(),j=G(),ears=[];
+ ov(mask,0,-.38,1.404,.76,.554,1.003,tan,20).rotation.x=.15;
+ for(const s of [-1,1]){
+   ov(mask,s*.366,-.651,1.78,.614,.486,.694,ivory,18);
+   ov(mask,s*.709,-.566,1.928,.056,.055,.056,chestnut,8);
+   for(let i=0;i<3;i++)ov(mask,s*(.448+i*.137),-.71+.087*(i%2),2.462-.065*i,.035,.036,.041,chestnut,8);
+   ov(mask,s*.77,.547,1.238,.286,.125,.118,tan,12).rotation.z=-.34*s;
+   ov(mask,s*.78,.023,1.339,.262,.046,.062,0x120d1c,10).rotation.y=s*.46;
+   const eye=group(eyes,s*.78,0,1.27);eye.rotation.y=s*.46;
+   ov(eye,0,0,0,.386,.404,.148,dark,16);
+   ov(eye,0,0,.074,.275,.32,.128,0xffad35,16);
+   ov(eye,-.026*s,.039,.161,.198,.266,.097,0x120e20);
+   ov(eye,.067,.184,.241,.082,.075,.037,white,10);
+   ov(eye,-.116,-.048,.237,.038,.038,.024,ivory,8);
+   // Rounded pendulous pinnae. The dark rim turns back on the inside.
+   const flap=G();
+   ov(flap,0,-.783,0,.479,1.234,.787,ear,17);
+   ov(flap,s*.16,-1.64,-.136,.418,1.058,.813,ear,18);
+   ov(flap,s*.16,-2.056,-.31,.379,.731,.632,ear,15);
+   ov(flap,s*.071,-1.65,.286,.329,.907,.483,ear,13);
+   ov(flap,s*.452,-.611,.162,.067,.524,.162,chestnut,11).rotation.x=.094;
+   ov(flap,s*.48,-.972,-.186,.067,.53,.091,chestnut,10);
+   const o=finish(head,flap);o.position.set(s*1.39,.921,-.054);ears.push({o,s})
+ }
+ ov(mask,0,-.305,2.331,.481,.325,.328,dark,21);
+ ov(mask,0,-.468,2.388,.269,.264,.21,dark,15);
+ ov(mask,-.087,-.126,2.551,.168,.06,.055,0x8a8292).rotation.z=.152;
+ for(let s of [-1,1])ov(mask,s*.265,-.339,2.591,.084,.065,.042,0x05060c,10);
+ finish(head,mask);
+ const gaze=finish(head,eyes);gaze.position.y=.046;
+ // A hinged lower jaw and tongue that peek out when panting.
+ ov(j,0,-.208,.44,.704,.31,.837,ivory,16);
+ ov(j,0,-.05,.491,.665,.223,.876,edge,15);
+ ov(j,0,.039,1.102,.427,.158,.482,0xf56a73,15);
+ ov(j,0,.073,1.406,.02,.08,.144,0xc14760,9);
+ const jaw=finish(head,j);jaw.position.set(0,-.821,.809);
+ const legs=[];
+ for(let s of [-1,1])for(let lead of [-1,1]){
+   const leg=G();
+   ov(leg,0,1.843,0,lead>0?.441:.586,1.044,lead>0?.55:.804,coat,14);
+   ov(leg,0,1.112,-.021,.378,.853,.384,tan);
+   ov(leg,0,.573,.019,.389,.493,.396,ivory);
+   ov(leg,0,.349,.134,.471,.336,.536,ivory);
+   ov(leg,0,.072,.156,.268,.072,.249,edge,9);
+   for(let k of [-1,0,1]){
+      ov(leg,k*.244,.267,.53-.103*abs(k),.215,.23,.271,ivory,10);
+      ov(leg,k*.244,.069,.53-.103*abs(k),.112,.069,.14,edge,8)
+   }
+   legs.push({o:finish(root,leg),s,lead})
+ }
+ // The short, tapered brush pivots about the rump.
+ const brush=G(),curve=new T.CatmullRomCurve3([V(),V(0,.303,-.748),V(0,1.102,-1.206),V(0,2.01,-1.375),V(0,2.59,-1.673)]);
+ const tube=new T.TubeGeometry(curve,18,.31,8,false),p=tube.attributes.position;
+ for(let i=0;i<p.count;i++){
+   const u=Math.floor(i/9)/18,pt=curve.getPointAt(u);
+   p.setXYZ(i,mix(p.getX(i),pt.x,.67*u),mix(p.getY(i),pt.y,.67*u),mix(p.getZ(i),pt.z,.67*u))
+ }
+ tube.computeVertexNormals();mesh(brush,tube,ear);
+ ov(brush,0,2.38,-1.565,.182,.513,.165,ivory).rotation.x=-.512;
+ const tail=finish(root,brush);tail.position.set(0,.48,-3.122);tail.scale.set(.90,.921,.89);
+ let scent=0,shout=0,fond=0,last=0;
+ function pose(t,sleep,crouch,stride,speed,hop,state,age){
+   const dt=clamp(t-last,0,.125),k=1-Math.exp(-dt*14);last=t;
+   scent=mix(scent,state==='sniff'||state==='decoy'||state==='roam'&&speed<.22?1:0,k);
+   shout=mix(shout,state==='bark'?1:0,k);
+   fond=mix(fond,state==='owner'||state==='play'?1:0,k);
+   const awake=1-sleep,sniff=awake*awake*scent,co=awake*crouch,run=awake*speed,air=clamp(hop*.63,0,1);
+   // The two short calls start on take-off, .285 seconds apart.
+   const breath=.046*sin(3.2*t),bob=.114*run*abs(sin(stride)),beat=sin(17*t);
+   const bark=state==='jump'?Math.pow(max(0,cos((age-.074)*tau/.285)),2):shout*(.43+.34*sin(age*15-.674));
+   const dip=max(co,sniff),noseWave=sniff*(.061*sin(t*20));
+   body.position.y=2.338+breath+bob-1.18*sleep-.483*dip+.183*bark;
+   body.scale.y=1-.22*sleep+.014*sin(t*3.2);
+   body.rotation.x=.185*dip-.133*shout-.083*air+.029*run*sin(stride*2);
+   head.position.set(-.143*sleep,4.39+breath+bob-2.798*sleep-1.304*co*(1-sniff)-2.054*sniff+.183*shout+.263*bark,2.573+.112*dip);
+   head.rotation.set(.17+.067*sin(2.51*t)*awake-.132*sleep+.421*sniff+noseWave-.354*shout-.224*bark+.067*co-.25*fond-.131*air,
+      -.29*sleep+.092*sin(2*t)*awake+.212*sniff*sin(t*6),-.139*sleep+.071*sin(1.77*t)+.257*fond*sin(2.1*t));
+   gaze.scale.y=max(.014,awake*(1-Math.pow(max(0,cos(2.65*t)),70))*(1-.176*co));
+   gaze.visible=awake>.09;
+   jaw.rotation.x=.018+(.379+.069*beat)*max(run,fond)*(1-sniff)*(1-bark)+bark*.735;
+   for(const {o,s} of ears){
+     o.rotation.set(.083+.163*run+.159*run*sin(2*stride-.97)+.242*air+.34*sleep-.292*sniff,
+       -.11*s,s*(.161+.123*run*(1+sin(stride*2-.49))+.555*air+.306*bark+.661*sleep+.218*sniff));
+   }
+   for(const {o,s,lead} of legs){
+     const a=stride+(s*lead>0?pi:0),lift=max(0,sin(a))*run;
+     o.rotation.x=.133*run*cos(a)-lead*.153*air;
+     o.position.set(s*(lead>0?.792+.242*sleep:.886),.533*lift+.239*air+max(0,sin(o.rotation.x))*.54,lead>0?1.659:-2.376);
+     o.position.z-=.848*run*cos(a)-lead*(.348*dip+.631*air)-sleep*(lead>0?1.519:.752);
+     o.scale.y=1-(lead>0?.488:.436)*sleep-.236*lift-.138*dip
+   }
+   tail.position.y=body.position.y+.487+.51*dip;
+   tail.rotation.set(.211*sleep+.151*co+.069*run*sin(stride),mix(.157*sin(5*t),.526,sleep),mix(.34*sin(4*t)+.253*sin(t*9),2.214,sleep)+(.414*fond+.33*run+.222*co)*beat)
+ }
+ pose(0,1,0,0,0,0,'nap',0);
+ return {root,pose}
+}
+// Pip plays with a hand-repaired race ball. Inky prefers an empty reel.
+// The player sets the rolling object in motion before the animal commits.
+function roller47(h,dog){
+ const ax=dog?-26:66,az=dog?22:20,bx=dog?19:54,bz=dog?34:-6;
+ const ink=0x152641,cream=0xffecc1,gold=0xffba38,red=0xce3949,petrol=0x088781;
+ const body=new T.Group(),frame=group(h.live),L=hypot(bx-ax,bz-az);
+ const y=dog?.96:1.09;
+ const shade=group(h.live);yShade11(shade,0,.058,0,y*3.56,y*2.16,.76);
+ if(dog){
+   const cover=tex(384,192,(c,w,H)=>{
+     c.fillStyle='#f14c39';c.fillRect(0,0,w,H);
+     for(let sx of [0,192]){c.fillStyle='#ffba45';c.fillRect(sx,0,94,192)}
+     c.fillStyle='#fff1cd';c.fillRect(0,60,w,72);
+     for(let i=0;i<24;i++){
+       c.fillStyle='#192b45';c.fillRect(i*16,80+(i%2)*16,16,16)
+     }
+     for(let k of [61,130]){c.fillStyle='#994339';for(let i=0;i<w;i+=9)c.fillRect(i,k,5,2)}
+   });
+   const m=mesh(body,new T.SphereGeometry(y,28,20),new T.MeshLambertMaterial({map:cover}));
+   m.rotation.z=.54;
+   for(let k of [-1,1]){
+     const dot=cyl(body,k*.91,0,0,.34,.094,ink,24);dot.rotation.z=pi/2;
+     cyl(body,k*.975,0,0,.25,.041,cream,24).rotation.z=pi/2
+   }
+ }else{
+   cyl(body,0,0,0,.657,.72,ink,26).rotation.z=pi/2;
+   for(const s of [-1,1]){
+     const side=s*.41;
+     cyl(body,side,0,0,y,.128,0x8b3853,32).rotation.z=pi/2;
+     cyl(body,s*.483,0,0,1.016,.048,gold,32).rotation.z=pi/2;
+     cyl(body,s*.517,0,0,.925,.035,0x974255,32).rotation.z=pi/2;
+     for(let i=0;i<6;i++){
+       const a=tau*i/6;
+       cyl(body,s*.55,.61*sin(a),.61*cos(a),.217,.07,ink,14).rotation.z=pi/2
+     }
+     cyl(body,s*.61,0,0,.256,.21,gold,18).rotation.z=pi/2;
+     cyl(body,s*.731,0,0,.128,.038,ink,12).rotation.z=pi/2
+   }
+ }
+ const spin=dog?body:batch(body);frame.add(spin);
+ frame.rotation.y=atan2(bx-ax,bz-az);frame.position.set(ax,y,az);
+ const jewel=mesh(frame,unit27(9,6),flat(0xffe771),0,2.02,0);
+ let clock=30;
+ const roll={x:ax,z:az,go(){clock=0},get available(){return clock>=14},get moving(){return clock<2.25},get out(){return clock<10}};
+ h.tick((dt,t,p)=>{
+   clock+=dt;
+   const f=clamp(clock/2.2,0,1),u=clock<11?f*(2-f):0;
+   roll.x=mix(ax,bx,u);roll.z=mix(az,bz,u);
+   const visible=p.y<39&&p.z> -126&&hypot(p.x-roll.x,p.z-roll.z)<107;
+   const k=clock<10?1:clock<11?1-(clock-10):clamp((clock-11)*2,0,1);
+   frame.visible=shade.visible=visible&&k>.01;
+   if(!frame.visible)return;
+   shade.position.set(roll.x,0,roll.z);frame.scale.setScalar(k);
+   frame.position.set(roll.x,k*y+(dog?1.13:0)*abs(sin(4.5*pi*f))*(1-f),roll.z);
+   spin.rotation.x=u*L/y;
+   frame.rotation.z=dog?0:.106*sin(u*L*1.41)*(1-f);
+   jewel.visible=roll.available&&instincts47();jewel.position.y=1.98+.14*sin(4*t);jewel.scale.set(.073,.176,.073)
+ });
+ return roll
+}
 function* pet38(h,F){
+ const dog=h.num===25, bx=dog?-35:87,bz=dog?27:6,face=dog?1.12:-1.13;
  const ink=0x191930,fur=0x282843,tip=0x3a3855,white=0xffefcf,wine=0x962143,
    ruby=0xd43750,gold=0xffb635,ear=0xb76572,nose=0xd87978,voidC=0x090c1b;
- const bx=87,bz=6,face=-1.13;
+ let cat;
+ let x=bx,z=bz,level=0,yaw=face,sleep=1,crouch=0,stride=0,speed=0,hop=0,age=0,state='nap',lockedX,lockedZ,until=0,tries=0,dx=0,dz=0;
+ const shadow=new T.Group();h.live.add(shadow);
+ yShade11(shadow,0,.181,0,6.74,9.96,.72);
+ function inky(){
  const G=()=>new T.Group(),mount=(parent,part)=>{let o=batch(part);parent.add(o);return o};
  function ov(q,x,y,z,w,h,d,c,n=16){
    const a=mesh(q,unit27(n,Math.ceil(n*.65)),c,x,y,z);a.scale.set(w,h,d);return a
@@ -1321,7 +1599,7 @@ function* pet38(h,F){
  ov(desk,0,.448,0,.85,.71,.85,gold,24);
  ov(desk,0,.34,0,.39,.061,.912,ink);
  ov(desk,-.54,.74,.56,.093,.18,.072,white,10);
- const cat=G();h.live.add(cat);
+ cat=G();h.live.add(cat);
  // Head and ears are rigidly bound. Eye slits are separate so they can blink.
  const m=G();
  ov(m,0,.06,-.11,2.05,1.79,1.76,fur,26);
@@ -1339,9 +1617,9 @@ function* pet38(h,F){
    ov(m,s*.52,-.85,2.143,.046,.048,.04,0x8d6a6a,8);
    for(let i=0;i<3;i++)rod12(m,[s*.91,-.64-i*.095,1.91],[s*(2.72-.1*i),-.48-i*.35,1.61],.028,0xddbc9e);
    ov(eyes,s*.793,0,1.953,.354,.371,.098,voidC).rotation.y=s*.36;
-   ov(eyes,s*.798,0,1.997,.27,.37,.119,0xffbf5b).rotation.y=.37*s;
+   ov(eyes,s*.798,0,1.997,.27,.37,.119,flat(0xffbf5b)).rotation.y=.37*s;
    ov(eyes,s*.798,-.004,2.099,.061,.336,.08,voidC);
-   ov(eyes,s*.798-.08,.154,2.169,.063,.061,.05,white,9)
+   ov(eyes,s*.798-.08,.154,2.169,.063,.061,.05,flat(white),9)
  }
  ov(m,0,-.991,1.388,.718,.46,.504,white);
  ov(m,0,-.532,2.117,.265,.156,.131,nose);
@@ -1399,10 +1677,7 @@ function* pet38(h,F){
    }
    pos.needsUpdate=norm.needsUpdate=true
  }
- let x=bx,z=bz,yaw=face,sleep=1,crouch=0,stride=0,speed=0,hop=0,age=0,state='nap',lockedX,lockedZ,until=0,tries=0,dx=0,dz=0;
- const shadow=G();h.live.add(shadow);
- yShade11(shadow,0,.181,0,6.74,9.96,.72);
- function pose(t){
+ function frameCat(t){
    const breath=sin(t*2.56)*.076,alert=1-sleep,rise=alert*(1-crouch*.72),bob=.135*abs(sin(stride))*speed,
      low=max(.012,.159*(1-clamp((hypot(x-bx,z-bz)-2)/2,0,1)));
    cat.position.set(x,hop+low,z);cat.rotation.y=yaw;
@@ -1418,15 +1693,31 @@ function* pet38(h,F){
       o.position.set(s*(j>0?.949:1.116),.865*speed*max(0,sin(a)),j*2.14+.947*speed*cos(a)+j*(.735*sleep+.364*crouch)+hop*j*.34);
       o.scale.y=.33+.67*rise
    }
+   if(state==='roam')head.rotation.y+=.56*sin(2.61*t)*(1-speed);
+   if(state==='owner')head.rotation.x-=.6*min(1,age*3);
+   if(state==='play'){head.rotation.x+=.34;head.rotation.y=.38*sin(t*3);legs[1].o.position.y+=max(0,sin(age*6))*.63}
    curl(t,sleep,crouch)
  }
+   return frameCat
+ }
+ let pose;
+ if(dog){
+   const pup=dog47(h,bx,bz,face);cat=pup.root;
+   pose=t=>{
+      const lift=max(.014,.138*(1-clamp((hypot(x-bx,z-bz)-2)/2,0,1)));
+      cat.position.set(x,hop+lift,z);cat.rotation.y=yaw;
+      shadow.position.set(x,lift-.156,z);shadow.rotation.y=yaw;
+      pup.pose(t,sleep,crouch,stride,speed,hop,state,age)
+   }
+ }else pose=inky();
+ const xi=bx-6.7,zi=bz+2.95;
  pose(0);yield;
  // Make a small navigation graph once, when the bell is first rung.
  // Inflate each floor obstacle by the cat's reach so turning cannot put
  // its head through a wall. Chase only what she can see. Retrace to bed.
  let obstacles,nodes,home,route,refresh=0,scan=0,seen=false,stayX=bx,stayZ=bz,departed=0;
  const canStand=(x,z,margin=5.47)=>{
-   if(x< -23||x>94||z< -70||z>107)return false;
+   if(dog?x< -66||x>49||z< -41||z>91:x< -23||x>94||z< -70||z>107)return false;
    for(const o of obstacles)if(inside(o,6000+x,6000+z,margin))return false;
    return true
  };
@@ -1438,7 +1729,7 @@ function* pet38(h,F){
  function map(){
    // The toy spatial index pads by only two units. Filter full ground
    // bounds once so that the larger cat also clears adjoining cells.
-   obstacles=laneWalls17.filter(o=>o.y2>.7&&o.y1<9.8&&o.x2>5971&&o.x1<6100&&o.z2>5924&&o.z1<6113);
+   obstacles=laneWalls17.filter(o=>o.y2>.7&&o.y1<9.8&&o.x2>(dog?5926:5971)&&o.x1<6100&&o.z2>5924&&o.z1<6113);
    home={x:bx,z:bz,links:[],prev:null};
    nodes=[home];
    const g=new Map([[bx+512*bz,home]]);
@@ -1468,24 +1759,306 @@ function* pet38(h,F){
  }
  const change=s=>{state=s;age=0;window.tmCat=s;refresh=scan=0};
  function stop(label,detail){change('home');h.toast(label,detail)}
- h.action(xi,1,zi,'Play tag with Inky',()=>{
-   if(!nodes)map();
-   tries=0;until=time+35;stayX=player.x-6000;stayZ=player.z-6000;departed=0;
-   change('stretch');F.fx(xi,1.6,zi,gold,9);
-   h.toast('Inky is awake','Dodge three pounces. Jump when her paws leave the floor!')
- },5.65,()=>!tour31&&state==='nap');
- h.action(xi,1,zi,'Let Inky sleep',()=>stop('Back to the mat','Inky is ready for a nap.'),4.6,()=>!tour31&&!['nap','home','jump'].includes(state)&&time<until-1);
  const faceTo=(a,b,dt)=>{
    const target=atan2(a-x,b-z),e=target-yaw;
    yaw+=clamp(atan2(sin(e),cos(e)),-dt*7,dt*7)
  };
  // Crouch, flick the white tail and lock a landing spot. No mid-air steering.
  const eye=V(),mark=V(),near=()=>hypot(x-bx,z-bz)<.216;
+ // Their everyday routes have different rhythms. Keep a toy's last
+ // confirmed movement separate from Pip's time-limited trail on the floor.
+ // Pick a little outing from real delights in each house. The bags of
+ // destinations are independent of the toy, so staying hidden doesn't
+ // summon a pet. A fresh trip never immediately retraces the previous one.
+ const routes48=dog?[
+   // Shoes, washer, kitchen crumbs and garden scents.
+   [[-70,0,0],[10,0,-100],[60,0,-70]],
+   [[0,0,100],[80,0,50],[90,0,0]],
+   [[-120,0,70],[-90,0,-50],[-70,0,-80]],
+   [[50,0,-40],[110,0,-30],[60,0,100]],
+   // Follow the trail upstairs to the laundry and the family rooms.
+   [[-60,52,-20],[-90,52,50],[-50,52,80]],
+   [[50,52,20],[110,52,40],[90,52,100]],
+   [[-10,52,90],[40,52,10],[90,52,-80]]
+ ]:[
+   // Warm windows, the projection room, crumbs and the dark stalls.
+   [[80,0,-20],[120,0,-90],[50,0,-90]],
+   [[60,0,50],[110,0,100],[90,0,20]],
+   [[10,0,100],[-50,0,70],[-110,0,30]],
+   [[-10,0,-30],[-70,0,-60],[-30,0,-60]],
+   // Dress circle, organ bench, moonlit bed and the puppets in the attic.
+   [[-90,52,20],[-50,52,80],[-50,52,20]],
+   [[-70,52,-40],[-20,52,-80],[60,52,-60]],
+   [[-50,52,20],[60,52,80],[90,52,50]],
+   [[-30,104,90],[-80,104,100],[-120,104,60]]
+ ];
+ let look48=0,stops=[],lastTrip=-1,lower=[],upper=[],downRuns=0;
+ const rand48=Math.random;
+ function pick48(t){
+   const up=downRuns>=1||lastTrip<0&&rand48()<(dog?.39:.57);
+   downRuns=up?0:downRuns+1;
+   const bag=up?upper:lower;
+   if(!bag.length)for(let i=0;i<routes48.length;i++)if(!!routes48[i][0][1]===up)bag.push(i);
+   let i=Math.floor(rand48()*bag.length);
+   if(bag[i]===lastTrip)i=(i+1)%bag.length;
+   lastTrip=bag.splice(i,1)[0];
+   stops=routes48[lastTrip].slice();
+   if(rand48()<.43)stops.reverse();
+   if(rand48()<.34)stops.splice(1,1);
+   spot=0;rest=0;homeTime=t+(up?110:72);
+   change('roam')
+ }
+ const position48=V(bx,0,bz),target48=V(),probe48=V();
+ let path48=[],leg48=0,rethink48=0,tilt48=0,pose48=0;
+ const onFlight48=()=>level>.01&&level<51.99||level>52.01&&level<103.99;
+ function walkTo(a,b,rate,dt,y=level){
+   const nav=h.bell39?.nav;
+   if(!nav)return false;
+   const here=position48.set(x,level,z);
+   // Both residents and their animals share one walkable map. Use its
+   // connected floor surfaces, clear sill widths and measured stair noses.
+   if(refresh===0||leg48>=path48.length&&time>=rethink48||
+      time>=refresh&&(abs(a-target48.x)+abs(b-target48.z)+abs(y-target48.y)>.4)){
+     target48.set(a,y,b);
+     refresh=time+.39;rethink48=time+.75;
+     path48=nav.path(here,target48);leg48=0
+   }
+   const n=path48[leg48];
+   if(!n)return true;
+   const d=here.distanceTo(n);
+   if(d>.001)faceTo(n.x,n.z,dt);
+   const stretch=n.y!==level;
+   const slope=stretch?Math.atan2(level-n.y,hypot(n.x-x,n.z-z)):0;
+   const k=clamp(.29+.78*cos(yaw-atan2(n.x-x,n.z-z)),.13,1);
+   const step=dt*rate*k*(stretch?.84:1);
+   probe48.copy(here).lerp(n,min(1,step/max(.001,d)));
+   // Approach only the automatic room sliders. Wait at a moving edge
+   // until the actual panel clears the nose. A locked wall is never a path.
+   for(const door of h.slides39||[]){
+     if(abs(door.y-level)>3||door.u===1)continue;
+     const side=door.side,across=side?'z':'x',along=side?'x':'z';
+     const gap=abs(probe48[along]-door[along]);
+     if(gap<5.95&&abs(probe48[across]-door.leaf.position[across])<(door.full||17.96)*.5+5.15&&
+       gap<abs(here[along]-door[along]))return false
+   }
+   here.copy(probe48);
+   tilt48=slope;
+   if(d<=step+.001){here.copy(n);leg48++}
+   x=here.x;level=here.y;z=here.z;
+   return leg48>=path48.length
+ }
+ function clearLeap48(length){
+   // A pounce is horizontal and cannot cut across an open stairwell.
+   if(onFlight48()||!h.bell39?.nav)return false;
+   return h.bell39.nav.clear(position48.set(x,level,z),probe48.set(x+sin(yaw)*length,level,z+cos(yaw)*length))
+ }
+ const kit=petKit47(h,dog),roll=race13?null:roller47(h,dog);
+ let game=false,spot=0,rest=0,retry=0,drift=0,leaveAt=0,pass=0,called48=false;
+ let sx=bx,sz=bz,sy=0,clue=-1,nextTrack=0,track=0,queue=[],announced=false,saw=false,notice=0;
+ let follow=0,homeTime=0,wait=dog?6:9,wakeAfter=0,invited=false;
+ const sight=(a,b,y=1)=>clearLine(eye.set(6000+x,level+(dog?3.72:4.81),6000+z),mark.set(a+6000,y,b+6000));
+ const chasing=()=>['wake','sniff','stalk','coil','jump','bark'].includes(state);
+ function note(a,b){sx=a;sz=b;sy=level;clue=time;refresh=0}
+ function restNow(n=7){
+   notice=0;pass=0;queue.length=0;retry=time+n;
+   change('home')
+ }
+ function alert47(){
+   if(announced)return;
+   announced=true;
+   kit.alert(x,level+(dog?2.9:3.8),z,dog?3:2.38);
+   if(dog){
+     for(let i of [0,.285]){
+       kit.sound(278,510,.095,.105,i);
+       kit.sound(514,178,.19,.085,i+.055);
+       kit.sound(807,410,.152,.03,i+.025)
+     }
+   }else{
+     kit.sound(552,938,.17,.057);kit.sound(902,373,.28,.05,.118)
+   }
+ }
+ function rouse(a,b){
+   note(a,b);announced=false;
+   if(!chasing()){notice=0;leaveAt=time+(dog?14:12);change('wake')}
+ }
+ function hear(local,strength,kind){
+   if(game||!kit.live()||time<retry||kind==='feet'||kind==='pet47'||onFlight48()||abs(local.y-level)>20||local.z< -123||
+     h.cases40?.blocked||hide18.grab||state==='jump'||state==='coil'||state==='recover'||state==='bark'||state==='decoy'||state==='play')return;
+   const d=hypot(local.x-x,local.z-z);
+   if(d>(kind==='land'?27:kind==='shot'?61:43)*clamp(strength,.82,1.8)*(sight(local.x,local.z,local.y+.91)?1:.49))return;
+   if(!chasing())rouse(local.x,local.z);
+   else if(!saw)note(local.x,local.z)
+ }
+ h.pet47={get state(){return state},get playing(){return game},get where(){return [x,z]},get age(){return age},get alert(){return notice},get scent(){return queue.length},
+   get level(){return level},get at(){return position48.set(x,level,z)},get trip(){return lastTrip},
+   hear,roll};
+ if(roll)h.action(roll.x,1,roll.z,dog?'Toss Pip’s ball':'Roll the film reel',()=>{
+    invited=chasing()&&state!=='jump';
+    roll.go();sfx('button');queue.length=0;notice=0;retry=time+9.5;
+    change('decoy')
+ },5.8,()=>roll.available&&kit.live()&&!game&&!['jump','bark','play','decoy'].includes(state)&&
+     level<.01&&hypot(roll.x-x,roll.z-z)<69&&sight(roll.x,roll.z));
+ function habit(dt,t,p){
+   const height=p.y-level,away=p.z< -123||height>34||height< -5||onFlight48();
+   const d=hypot(x-p.x,z-p.z);
+   const motion=hypot(vel.x,vel.z),moving=motion>.95||abs(vel.y)>2.5;
+   const nightOwl=hour46()>=18.4||hour46()<5.65;
+   const awake=dog?!bedHour46(25):nightOwl;
+   const live=kit.live(),open=kit.visible(p)&&!away;
+   const o=h.bell39,home=o?.enabled&&!o.sleep46&&abs(o.p.y-level)<3&&o.stage===0&&!onFlight48();
+   const owner=home&&hypot(o.p.x-x,o.p.z-z)<24&&sight(o.p.x,o.p.z,o.p.y+6);
+   if(!live){notice=0;saw=false;queue.length=0}
+   if(!live&&state!=='nap'&&state!=='home'){hop=0;restNow(1)}
+   const cold=!open||height>7.7;
+   if(!open||t<retry){saw=false;notice=0}
+   if(dog&&open&&t>nextTrack&&abs(height)<.81&&grounded&&moving&&t>=retry){
+     nextTrack=t+.145;
+     const v=queue.at(-1);
+     if(!v||hypot(v.x-p.x,v.z-p.z)>2.4)queue.push({x:p.x,z:p.z,y:level,t});
+   }
+   while(queue.length&&(t-queue[0].t>6.5||queue.length>34||abs(level-queue[0].y)>1))queue.shift();
+   if(t>=scan&&open&&t>=retry){
+     scan=t+.112;
+     const f=(sin(yaw)*(p.x-x)+cos(yaw)*(p.z-z))/max(.1,d);
+     saw=height<13.7&&d<(dog?39:nightOwl?65:46)&&(d<12||f>(chasing()?-.27:.11))&&sight(p.x,p.z,p.y+1.1);
+   }
+   if(state==='decoy'||state==='play'){
+     if(!roll.out||age>8){restNow(3);return}
+     if(state==='decoy'){
+       const space=hypot(x-roll.x,z-roll.z);
+       if(age>.22&&space>4.95)walkTo(roll.x,roll.z,dog?21.3:19,dt);
+       else faceTo(roll.x,roll.z,dt);
+       const near=hypot(x-roll.x,z-roll.z);
+       if(near<6&&!roll.moving){
+         faceTo(roll.x,roll.z,dt);change('play');
+         if(invited)kit.win();invited=false
+       }
+     }else{
+       if(age>5.82)restNow(3);
+       else if(age<4.8)faceTo(roll.x+1.7*sin(3*t),roll.z,dt)
+     }
+     if(!away&&d<78)kit.tell(state==='play'?'Playing':'Distracted',1-age/(state==='play'?6:8));
+     return
+   }
+   if(open&&t>=retry&&!chasing()&&state!=='recover'&&live){
+     const rustle=motion>14.9&&d<(awake?35:23)&&height<9&&(saw||d<13||sight(p.x,p.z,p.y+1));
+     const sniff=dog&&queue.find(v=>hypot(v.x-x,v.z-z)<(awake?19:9));
+     const stare=saw&&moving&&((state!=='nap'||awake)||d<13);
+     if(sniff||stare||rustle){
+       notice=clamp(notice+dt*(d<8?2.7:rustle?2.04:1.2),0,1);
+       if(notice===1){
+         const a=sniff||p;rouse(a.x,a.z);track=sniff?.t||0
+       }
+     }else notice=max(0,notice-dt*1.39);
+     if(notice>.03)kit.tell(dog?'Nose up':'Watching',notice)
+   }
+   if(chasing()&&state!=='jump'&&state!=='bark'&&(!live||t>leaveAt||away||d>114||ride||hide18.grab||o?.boxed44)){restNow();return}
+   if(state==='nap'){
+     if(!live)return;
+     // Inky makes a few daylight rounds too, with longer naps. Pip sleeps
+     // through the night unless a nearby disturbance wakes him.
+     if((awake||!dog)&&age>wait&&t>=retry)pick48(t)
+   }else if(state==='roam'||state==='owner'){
+     if(dog&&!awake||t>homeTime||spot>=stops.length&&t>=rest){change('home');return}
+     if(state==='owner'){
+       if(owner)faceTo(o.p.x,o.p.z,dt);
+       if(age>(dog?2.56:1.65)||!owner)change('roam');
+     }else if(owner&&t>=follow&&hypot(o.p.x-x,o.p.z-z)>11&&o.speed<3){
+       follow=t+23;change('owner')
+     }else if(rest>t){
+       const a=look48+sin((dog?3.4:.87)*t)*(dog?.46:.77);
+       faceTo(x+sin(a),z+cos(a),dt*.37)
+     }else{
+       const [a,y,b]=stops[spot];
+       const v=dog?13.1+1.85*sin(t*2.31):10.9+2.32*sin(t*.9);
+       if(walkTo(a,b,v,dt,y)){
+         spot++;rest=t+(dog?1.3:2.1)+rand48()*(dog?2.8:4.2);
+         look48=yaw+(rand48()-.5)*2;refresh=age=0
+       }
+     }
+   }else if(state==='home'){
+     if(walkTo(bx,bz,14,dt,0)&&level===0&&hypot(x-bx,z-bz)<.25){
+       faceTo(x+sin(face),z+cos(face),dt);
+       if(cos(yaw-face)>.991){x=bx;z=bz;yaw=face;if(called48)retry=t+12;called48=false;wait=(dog?12:awake?15:31)+rand48()*11;change('nap')}
+     }
+   }else if(state==='wake'){
+     faceTo(sx,sz,dt);
+     kit.tell(dog?'Sniffing':'Eyes open',age/1.05);
+     if(age>.93)change(dog?'sniff':'stalk')
+   }else if(state==='stalk'||state==='sniff'){
+     // A motionless toy isn't a new sighting for Inky. Pip can work back
+     // along scuff marks until they run out at a jump or a cupboard.
+     if(dog){
+       while(queue.length&&(queue[0].t<track||hypot(queue[0].x-x,queue[0].z-z)<5.8))queue.shift();
+       const v=queue[0];
+       if(v&&hypot(v.x-x,v.z-z)<32){
+         if(track!==v.t){track=v.t;note(v.x,v.z)}
+       }else if(saw&&(moving||d<13)&&age>.28){if(t-clue>.2)note(p.x,p.z)}
+     }else if(saw&&moving&&t-clue>.13)note(p.x,p.z);
+     const direct=saw&&!cold&&height<4.4&&(dog?d<11.8:d<14.6&&(moving||t-clue<.65));
+     if(direct&&age>.39){
+       lockedX=p.x;lockedZ=p.z;change('coil')
+     }else{
+       const lost=walkTo(sx,sz,dog?16.1:nightOwl?15.2:12.5,dt,sy);
+       if(lost)faceTo(sx,sz,dt*.45);
+       if((lost&&t-clue>(dog?2.25:1.68))||t-clue>4.99){
+         restNow(6);return
+       }
+       kit.tell(dog?'On your trail':moving?'Stalking':'Hold still',max(.05,1-(t-clue)/3.4))
+     }
+   }else if(state==='coil'){
+     const charge=dog?.96:.78;
+     faceTo(lockedX,lockedZ,dt);kit.tell(dog?'Bark coming':'Pounce!',age/charge,true);
+     if(age>=charge){
+       const len=hypot(lockedX-x,lockedZ-z);
+       // Fixed landing even if the toy changes direction after the tell.
+       let run=clamp(len-3.17,0,dog?8.6:11.1);
+       while(run>.01&&!clearLeap48(run))run-=.43;
+       dx=sin(yaw)*max(0,run);dz=cos(yaw)*max(0,run);
+       if(dog&&open&&sight(lockedX,lockedZ))alert47();
+       change('jump')
+     }
+   }else if(state==='jump'){
+     const duration=dog?.39:.445;
+     const k=min(1,age/duration),v=k-max(0,age-dt)/duration;
+     x+=dx*v;z+=dz*v;hop=(dog?1.12:2.16)*4*k*(1-k);
+     kit.tell(dog?'Bounding':'Pounce!',1-k,true);
+     if(k>=1){
+       hop=0;
+       const ax=x+sin(yaw)*3.11,az=z+cos(yaw)*3.11;
+       const caught=open&&height<1.62&&min(hypot(ax-p.x,az-p.z),hypot(x-p.x,z-p.z))<3.25&&sight(p.x,p.z,p.y+1);
+       if(caught){
+         F.bump(p.x-x,p.z-z,13.6,8.2);
+         F.fx(ax,level+.38,az,gold,6);alert47()
+       }
+       pass++;
+       if(dog&&announced)change('bark');else change('recover');
+       if(caught||pass>=2)wakeAfter=t+5.5
+     }
+   }else if(state==='bark'||state==='recover'){
+     if(!away)kit.tell(state==='bark'?'Woof!':wakeAfter>t&&announced?'Tagged':'Missed',1-age/1.4,state==='bark');
+     if(age>1.49){
+       if(!open||wakeAfter>t||pass>=2||!saw||!moving)restNow(7);
+       else {note(p.x,p.z);change(dog?'sniff':'stalk')}
+     }
+   }
+ }
+ if(!dog)h.action(xi,1,zi,'Play tag with Inky',()=>{
+   if(!nodes)map();
+   game=true;notice=0;pass=0;tries=0;until=time+35;stayX=player.x-6000;stayZ=player.z-6000;departed=0;
+   change('stretch');F.fx(xi,1.6,zi,gold,9);
+   h.toast('Inky is awake','Dodge three pounces. Jump when her paws leave the floor!')
+ },5.65,()=>!game&&state==='nap');
+ if(!dog)h.action(xi,1,zi,'Let Inky sleep',()=>stop('Back to the mat','Inky is ready for a nap.'),4.6,()=>game&&!['nap','home','jump'].includes(state)&&time<until-1);
+
+ if(!dog&&roll)h.action(xi,1,zi,'Call Inky back',()=>{called48=true;restNow(Infinity);h.toast('One ring for home','Inky is heading back to her mat. Ring again to play tag.')},5.65,
+   ()=>!game&&!['nap','jump','home'].includes(state));
  h.tick((dt,t,p)=>{
-   const visible=p.y<44&&hypot(x-p.x,z-p.z)<142&&p.z> -126;
+   const visible=hypot(x-p.x,z-p.z,level-p.y)<188&&p.z> -126;
+   tilt48=0;
    cat.visible=shadow.visible=visible;
-   if(state==='nap'&&!visible)return;
-   if(state==='nap'&&visible&&p.y<3.24&&!ride&&!tour31){
+   if(state==='nap'&&!visible&&!kit.live()){age+=dt;return}
+   if(state==='nap'&&visible&&p.y<3.24&&!ride){
      // Soft edge of a sleeping cat. Keep the bell accessible on any side.
      const ux=sin(face),uz=cos(face),d=clamp((p.x-bx)*ux+(p.z-bz)*uz,-2.16,2.87);
      const vx=p.x-bx-d*ux,vz=p.z-bz-d*uz,dist=hypot(vx,vz);
@@ -1495,11 +2068,10 @@ function* pet38(h,F){
      }
    }
    age+=dt;
-   if(state==='nap'&&age<.041)return;
-   const elapsed=state==='nap'?age:dt;
-   if(state==='nap')age=0;
+   const elapsed=dt;
    const distance=hypot(p.x-x,p.z-z);
    let pace=0,prevX=x,prevZ=z;
+   if(!game)habit(dt,t,p);else{
    if(state!=='nap'&&state!=='home'&&state!=='jump'&&(t>until||ride||p.z< -115||p.y>42||distance>105))
      stop('Inky lost your trail','Ring the bell to play again.');
    if(state==='stretch'){
@@ -1557,14 +2129,28 @@ function* pet38(h,F){
        }else{h.toast(tries===1?'One dodge!':'Two dodges!',tries===1?'Two pounces left.':'One last leap.');change('recover')}
      }
    }else if(state==='recover'&&age>1.31)change('stalk');
+   if(state==='nap'){game=false;retry=t+15;wait=19}
+   }
    pace=hypot(x-prevX,z-prevZ);
    stride+=pace*.926;speed=mix(speed,clamp(pace/max(.001,dt*14),0,1),min(1,elapsed*12));
-   crouch=mix(crouch,state==='coil'?1:state==='recover'?.37:0,min(1,elapsed*10));
+   crouch=mix(crouch,state==='coil'?1:state==='recover'?.37:state==='stalk'&&!game?.28:state==='play'?.25:0,min(1,elapsed*10));
    sleep=mix(sleep,state==='nap'?1:0,min(1,elapsed*3.5));
-   if(visible)pose(t)
+   pose48=mix(pose48,tilt48,1-Math.exp(-12*dt));
+   if(visible&&(state!=='nap'||sleep<.995||t>=drift)){
+     pose(t);drift=t+.045;
+     // Keep to the side of the runner, easing back to its middle at
+     // both landings. The adult and pet can safely pass on the flight.
+     const u=level%52,edge=clamp(min(u,52-u)/9,0,1),lane=5.83*edge*edge*(3-2*edge);
+     if(dog||level>52){cat.position.x+=lane;shadow.position.x+=lane}
+     else {cat.position.z-=lane;shadow.position.z-=lane}
+     cat.position.y+=level+.28*abs(pose48);
+     cat.rotation.set(pose48,yaw,0,'YXZ');
+     shadow.position.y+=level;
+     shadow.rotation.set(pose48,yaw,0,'YXZ')
+   }
  });
 }
 
 
 // Bell's five original barn doors roll along their own steel overhead
-// tracks. Nothing happens in a walkthrough or when the resident is away.
+// tracks. Nothing happens when the resident is away.

@@ -54,7 +54,7 @@ function* growLane17(){
  yield;yield* lot17(3,typeof postLot17==='function'?postLot17:null);
  yield;yield* lot17(4,typeof cinema17==='function'?cinema17:null);
  yield;yield* lot17(5,typeof parkLot17==='function'?parkLot17:null);
- yield;flock17();yield;popUp17();yield;const cameo=makeFirst18(laneRoot17);if(cameo)laneSteps17.push(cameo);
+ yield;flock17();yield;popUp17();yield;yield* neighbors43();
  built17=true
 }
 function indexLane17(x,z){return (z>0?3:0)+(x< -158?0:x>158?2:1)}
@@ -106,6 +106,7 @@ function frameLane17(dt){
  sky.color.setHex(dark?0xb2c4ff:0xfffaff);sky.groundColor.setHex(dark?0x9672b6:0xc7c5ab);sky.intensity=dark?1.02:1.61;
  sun.color.setHex(dark?0x7484ff:0xffedc4);sun.intensity=dark?1.32:2.28;
  fill.color.setHex(0x99d4ff);fill.intensity=dark?.46:.75;
+ frameLight46(1);
  if(sky17){sky17.position.copy(player).sub(laneRoot17.position);sky17.material.uniforms.dusk.value=dark?1:0}
  airLife25(laneRoot17);airLife25(courtRoot18);if(sky17?.birds25)sky17.birds25.visible=!dark&&detail25()>0;paintSky18(dark);if(starfield17)starfield17.visible=!!dark;
  for(let r of rides)r.obj.visible=r===ride||ownsRide13(r.i)&&r.obj.position.x>5000&&r.obj.position.distanceToSquared(player)<79000
@@ -531,7 +532,7 @@ function walk25(g,x,z,width,height,d,col,i,zone){
  }
 }
 function windowTrim25(g,x,y,z,w,h,warm=false,fancy=false){
- panel25(g,warm?13:fancy?9:8,x,y,z,w,h,0);
+ pane46(g,panel25(g,warm?13:fancy?9:8,x,y,z,w,h,0),g.userData.lot25?.num);
  const ledge=fancy?0xfed9ae:0xf8dec2;
  for(let s of [-1,1]){
    cube(g,x+s*(w*.5+.72),y,z+.19,.48,h+1.25,.83,ledge);
@@ -1067,7 +1068,7 @@ function* nooks36(g){
 }
 
 function* street17(){
- lamps25(laneRoot17,false);
+ lamps25(laneRoot17,false);porch46(laneRoot17);
  yield;let g=new T.Group(),rng=seed8(1724),cream=0xffedcb,navy=0x263751;
  yield;for(let i=0;i<36;i++){
   yield;let a=tau*i/36,R=550+200*rng(),x=R*cos(a),z=R*sin(a),h=147+159*rng();
@@ -1429,7 +1430,7 @@ function popUp17(){
      if(ride&&b.center.distanceToSquared(player)<(b.r+(ride.i===3?4:2.52))**2){b.hit();continue}
      // A sprint can kick up a drift just like a passing wheel. Walking
      // ordinarily, inspecting with the ruler and walking above it are safe.
-     if(!tour31&&!ride&&grounded&&sprint10>.66&&vel.lengthSq()>164&&kind!=='pot'&&
+     if(!ride&&grounded&&sprint10>.66&&vel.lengthSq()>164&&kind!=='pot'&&
         abs(py-y)<.4&&dd<(b.r+.32)**2){b.hit();continue}
      const s=size*(dd<164*164?1:clamp((217-sqrt(dd))/53,0,1));
      const sway=kind==='clock'?.064*sin(t*1.84+w)+.01*sin(t*4.8+u):0;
@@ -1833,6 +1834,11 @@ function lawnBox17(g,lot,x,z,n,col){
   cube(s,0,19.41,5.55*k-1,4.21,.58,.29,milk);
  }
  cube(s,3.03,20.39,1,.53,5.12,.53,0xf13c33);cube(s,3.03,22.09,-.12,.54,2.11,2.74,0xf13c33);
+ if(n===26||n===27){
+   cube(s,0,20.01,-6.52,4.88,.862,.26,0xe5b45f);
+   cube(s,0,19.97,-6.682,4.49,.466,.123,0x131f3b);
+   cube(s,0,20.345,-6.86,4.85,.163,.664,0xffdc96).rotation.x=.22
+ }
  plaque17(s,0,17.84,-6.66,4.38,1.91,''+n,'#142948');
  lot.box(x,7.87,z,2.34,15.7,2.34);lot.box(x,18.88,z-1,5.68,6,10.74);lot.shade(x,0,z,14,18);
 }
@@ -1954,7 +1960,7 @@ function* homeLot17(l){
  yield;shade(0,0,184,218,36,.54);yield;shade(0,.165,192,65,26,.55);
  yield;for(let s of [-1,1]){yield;elm17(g,125*s,151,1.21,s<0?0:1,true,box);yield;shade(s*30,.16,167,13,9)}
  // The mailbird's outpost at the garden gate. A pull-cord reaches the grass.
- yield;lawnBox17(g,l,-21.5,105,27,0xd74338);
+ yield;lawnBox17(g,l,-21.5,105,27,0xd74338);if(!race13)letter49(l);
  yield;let cord=group(g,-21.5,0,105);
  yield;rod12(cord,[1.96,18,-6.66],[2.86,2.65,-5.96],.113,0xe94938);yield;ring(cord,2.86,1.86,-5.96,.91,.18,0xffcb35);
  yield;let note=group(live,-18.81,3.11,101.22),letter=new T.Group();
@@ -1978,11 +1984,11 @@ function* homeLot17(l){
    const count=laneCount17('story');
    if(count<5){stats.mailbox17=1;save();return talk16('Pipit','I dropped June’s letter when the lab flashed. Five gold scraps sailed away. I keep hearing voices wherever they landed. Can you find out who’s awake? '+count+' of 5 have answered.',{face:'bird',action:'Read the envelope',go:()=>talk16('The envelope','“To whoever’s still awake.” A little map shows a bicycle, a glass flower, a plane, an owl and a kite.',{face:'note'})})}
    talk16('Pipit','Five replies. Same handwriting? No. Same wish. June asked for someone to play with tomorrow. Every single one of them wrote “Me.”',{face:'bird',action:'Send the replies',go:()=>{
-    win('story');night=true;makeRoom.setNight?.(true);stats.night14=true;save();flashPost17();toast('First post','Golden wings • Look up!',6,4.25)
+    win('story');setHour46(21);save();flashPost17();toast('First post','Golden wings • Look up!',6,4.25)
    }})
  },6.12);
  // A rolled-up star chart tucked into a dropped boot by the porch.
- if(sample32){
+ if(approvedLayout32){
 
   const rubber=(p,rows,col)=>{
    const N=24,pos=[],ix=[];
@@ -2029,8 +2035,8 @@ function* homeLot17(l){
    yield;box(37+9*j,2.64,161+3*j,6.85,5.27,12.85);yield;box(37+9*j,9.39,164+3*j,6.73,9.65,6.75);yield;shade(37+9*j,0,161+3*j,16,23);
  }
  }
- yield;let find=group(live,37,sample32?6.505:14.76,164);
- if(sample32){
+ yield;let find=group(live,37,approvedLayout32?6.505:14.76,164);
+ if(approvedLayout32){
    // June's chart folded around a dark blue core.
    const note=group(find,.12,.04,-.09);note.rotation.z=-.323;
    cyl(note,0,0,0,.534,2.307,cream,24);
@@ -2039,7 +2045,7 @@ function* homeLot17(l){
    cyl(note,0,.36,0,.552,.392,aqua,24);
    starStamp(note,0,.36,.556,.313,0xffed5a)
  }else{yield;starStamp(find,0,0,0,1.32,0xffed5a)}
- yield;action(37,sample32?6.35:14.59,164,'Reach into the boot',()=>{
+ yield;action(37,approvedLayout32?6.35:14.59,164,'Reach into the boot',()=>{
    if(!done('secret'))win('secret');
    talk16('June’s star chart','“Pipit taught me to tell our house from the air. Look for the one star that never moves.” I pinned it to the roof for him.',{face:'note'})
  },4);
@@ -2150,6 +2156,178 @@ function gapDoors28(g,box,x,z,s,paint,trim,wood,through){
 }
 // Broad metal rim, pivot, dark throat, screws and folded letter. This sits
 // halfway up a real door. The use prompt stays on the mat below the flap.
+
+// A load boundary stays solid for the camera and for a toy on the mat. Residents
+// use the full opening. The vista is only a few metres deep and never streams
+// the other scene. Positive local Z runs into the house, from either scene.
+const laneDoors43=[];
+function threshold43(lot,inside,x,y,z,H){
+ const n=lot.num,vel=n===28,pilot=n===26,hand=pilot?-1:1;
+ const frame=group(inside?lot.live:lot.root,x,y,z);
+ if(inside)frame.rotation.y=pi;
+ const A=vel?9:9.15,oak=vel?0x77404a:0x824735,dark=0x302437,ivory=0xffebc3,
+       gold=vel?0xe6a051:0xeeb95e,paint=vel?0x285664:pilot?0xd84136:0x146963,
+       inset=vel?0x153d4d:pilot?0xa52d37:0x0b4948;
+ const both=[-1,1],hinges=[];
+ for(const s of vel?both:[-hand]){
+   const pivot=group(frame,s*(A-.26),0,0),tmp=new T.Group(),
+         panel=group(tmp,-s*(vel?A*.5-.262:A-.26),0,0),
+         box=(...a)=>cube(panel,...a),W=vel?A-.04:A*2-.06;
+   box(0,H/2+.09,0,W,H-.33,1.34,paint);
+   for(const side of both){
+     const b=(u,v,t,w,h,d,k)=>box(u,v,side*t,w,h,d,k);
+     const hx=vel?-s*2.83:-s*7.28,hy=vel?16.46:15.88;
+     if(vel){
+       b(0,24.06,.79,6.71,15.79,.33,gold);b(0,24.06,.98,6.21,15.28,.18,0x20334c);
+       b(0,7.05,.78,6.67,9.42,.34,inset);b(0,7.05,.99,5.77,8.66,.21,paint);
+       for(let j of both){
+         const bead=cyl(panel,0,24.06+5.19*j,side*1.13,.52,.2,gold,12);bead.rotation.x=pi/2
+       }
+     }else{
+       const Y=H*(pilot?.68:.709);
+       b(0,Y,.79,14.6,13,.46,side>0?gold:ivory);
+       b(0,Y,1.08,13.23,11.76,.21,dark);
+       for(const j of both){
+         if(!pilot){
+           // Mrs Bell's six panes echo the leaded landing window above.
+           for(let k=0;k<3;k++){
+             const X=j*(k+.5)*2.21;
+             b(X,Y,1.24,2.04,11.55,.17,[0xffdb86,0x97d1be,0xf7b067][k]);
+             for(const t of both)b(X,Y+5*t,1.39,2.06,.97,.16,[0xc96335,0xffdc82,0x387883][k]);
+             b(X,Y,1.37,1.22,1.22,.15,k===0?gold:dark).rotation.z=pi/4;
+             b(X,Y,1.51,.9,.9,.16,k===1?0xff9149:0xffedb7).rotation.z=pi/4
+           }
+           b(0,Y+j*4.47,1.47,13.47,.21,.22,dark)
+         }else for(const k of both){
+           b(j*3.31,Y+k*2.97,1.22,6.02,5.38,.15,k===1?0xffdfa2:0xffbb74);
+           b(j*3.31,Y+k*2.97,1.34,1.61,1.61,.15,ivory).rotation.z=pi/4
+         }
+         b(j*3.68,7.51,.82,6.11,9.39,.36,inset);
+         b(j*3.68,7.51,1.045,5.12,8.45,.21,paint)
+       }
+       if(pilot){b(0,Y,1.29,13.64,.51,.34,ivory);b(0,Y,1.29,.46,12.12,.34,ivory)}
+       b(0,1.17,.79,15.76,1.49,.31,inset)
+     }
+     if(vel?s>0:true){
+       if(!vel&&side<0)letterPlate28(panel,0,H*.407,-.79,pilot);
+       else{
+         const v=vel?13.24:H*.407,w=vel?6.15:10.68;
+         b(0,v,.79,w,2.36,.32,oak);b(0,v,1,w-.58,1.8,.19,dark);
+         b(0,v+.37,1.31,w-.46,1.37,.35,gold).rotation.x=side*.23;
+         if(side<0)b(.11,v-.37,1.47,3.21,.095,1.21,ivory).rotation.x=-.23
+       }
+     }
+     b(hx,hy,vel?1.2:.85,1.62,3.84,.43,gold);
+     b(hx,hy,1.47,.53,.53,.97,oak);
+     mesh(panel,unit27(14,9),gold,hx,hy,side*2).scale.set(.77,.77,.71)
+   }
+   for(const y1 of [4,H*.5,H-4])cyl(panel,s*W*.5,y1,.49,.21,1.87,gold,10);
+   pivot.add(batch(tmp));hinges.push([pivot,s])
+ }
+ const jamb=new T.Group(),B=(...a)=>cube(jamb,...a);
+ if(inside){
+   for(const s of both)B(s*(A+11)/2,18,1,11-A+.04,36,3.97,oak);
+   B(0,36.51,1,2*A,1.05,3.96,oak);
+   B(0,.05,0,2*A,.13,3.22,gold)
+ }else{
+   for(const s of both)B(s*(A+10)/2,H/2,1,10-A+.08,H,3.41,oak);
+   B(0,H+.41,1,2*A,.94,3.4,oak)
+ }
+ frame.add(batch(jamb));
+ const scene43=new T.Group(),behind=(...a)=>cube(scene43,...a);
+ if(inside){
+   // Beyond the jamb: porch, curb, a crown of trees, then the far pavement.
+   const beam=vel?0xffd5a3:ivory,deck=vel?0xad674e:pilot?0xe1c99e:0xdca171;
+   behind(0,-.16,-16,74,.32,31,deck);
+   for(let j=1;j<7;j++)behind(0,.007,-4.5*j,73,.02,.077,oak);
+   behind(0,-.48,-50,75,.55,40,0x8bb94a);
+   behind(vel?22:0,-.17,-50,16,.19,38,0xefc588);
+   behind(0,43,-16,75,1,39,beam);
+   for(const s of both){
+     const X=vel?(s<0?-22:0):s*16;
+     behind(X,21.27,-29,1.8,42.6,1.8,beam);
+     for(const t of [1.48,41])behind(X,t,-29,2.76,2.95,2.7,paint);
+     if(vel){
+       behind(X+11,14,-29,22,.81,1,beam);behind(X+11,2,-29,22,.71,1,beam);
+       for(let j=1;j<=9;j++)behind(X+2.2*j,8,-29,.54,12,.54,beam)
+     }else{
+       const pot=pilot?0x226e85:0xc95330,px=s*13,pz=-24;
+       cyl(scene43,px,2.51,pz,3.23,5,pot,16,2.31);
+       cyl(scene43,px,4.83,pz,3.49,.83,pot,16);
+       for(let j=-1;j<=1;j++){
+         const tx=px+j*1.84,ty=11-j*j*1.8;
+         rod12(scene43,[px,5,pz],[tx,ty,pz],.13,0x355c37,6);
+         for(let k=0;k<5;k++)mesh(scene43,unit27(10,6),pilot?0xffc650:0xfc6a4f,tx+.71*cos(k*tau/5),ty+.71*sin(k*tau/5),pz).scale.set(.48,.51,.38);
+         mesh(scene43,unit27(10,6),ivory,tx,ty,pz+.21).scale.set(.43,.43,.38)
+       }
+     }
+   }
+ }else{
+   // Small, dimly lit return, in the colours of this address.
+   const tone=vel?0x503359:pilot?0x3e6d8c:0x9b643c;
+   behind(0,-.16,19,24,.31,38,oak);behind(0,H+.59,19,24,1,38,tone);
+   for(const s of both){
+     behind(s*10.14,H/2,19,.74,H,37,tone);
+     behind(s*9.64,4.08,19,.34,8.16,37,inset);
+     behind(s*9.41,8.26,19,.38,.43,37,gold);
+     behind(s*9.62,H-1.34,19,.43,1.15,37,oak);
+     behind(s*9.59,H-2.04,19,.51,.27,37,gold);
+     behind(s*9.51,21.5,31,.63,5.1,2.56,oak);
+     behind(s*8.45,20.8,31,2.13,.52,.6,gold);
+     cyl(scene43,s*7.83,22.67,31,1,3.36,0xffdf94,12,1.52);
+     cyl(scene43,s*7.83,21.09,31,1.56,.29,gold,12);
+     behind(s*4.92,.088,18,.26,.055,32,gold)
+   }
+   behind(0,.028,18,11,.066,32,vel?0x92203b:pilot?0x223954:0x156763);
+   behind(0,H*.5,37.53,24,H,1.51,dark);
+   for(const s of both)behind(s*8.52,H/2,36.11,5,H,2,tone);
+   behind(0,H-2,36.23,12,4,2,tone);
+   behind(0,22,36.67,8.9,14,1,oak);behind(0,22,36.01,7.6,12.86,.39,gold);
+   for(const s of both)for(const j of both)behind(s*1.73,22+j*3,35.75,3.22,5.78,.21,s===j?0xffbd6b:0xeb8c41)
+ }
+ const return43=batch(scene43);frame.add(return43);
+ // Only the interior leaf rotates into playable space. Its collider is an
+ // oriented strip, never an axis-aligned box covering the entire swing.
+ const length=(vel?A:2*A)-.26;
+ function slide(){
+   if(!door.open||player.y>H||player.z<6101||abs(player.x-6000)>14||
+      lot.bell39?.grab||lot.guest44?.grab||frozen18())return;
+   const a=door.open*1.57,c=cos(a),sn=sin(a),r=ride?1.68:.44;
+   for(const [,s] of hinges){
+     const u=(player.x-6000)*s+A-.26,v=z+6000-player.z;
+     const along=clamp(u*c+v*sn,0,length);
+     const dx=u-along*c,dz=v-along*sn,d=hypot(dx,dz);
+     if(d>=r+.8||d<.0001)continue;
+     const amp=min(.63,r+.8-d)/d;
+     const x1=player.x+s*amp*dx,z1=player.z-amp*dz;
+     // Never jam the toy against a fixed wall or into the hall furniture.
+     if(nearbySurfaces(x1,z1).some(o=>o.y1<player.y+1.6&&o.y2>player.y+.02&&insideBox43(o,x1,z1,r)))continue;
+     player.x=x1;player.z=z1
+   }
+ }
+ function insideBox43(o,x,z,r){return x>o.x1-r&&x<o.x2+r&&z>o.z1-r&&z<o.z2+r}
+ const door={frame,open:-1,clip(p,d,dist){
+   if(!this.open||p.y>H+dist||p.z<6103-dist||abs(p.x-6000)>12+dist)return dist;
+   const a=this.open*1.57,c=cos(a),sn=sin(a);
+   for(const [,s] of hinges){
+     const u=(p.x-6000)*s+A-.26,v=6000+z-p.z;
+     const normal=u*sn-v*c,speed=d.x*s*sn+d.z*c;
+     if(normal*speed>=0||abs(speed)<1e-5)continue;
+     const t=max(0,(abs(normal)-.93)/abs(speed));
+     const along=(u+t*d.x*s)*c+(v-t*d.z)*sn;
+     if(t<dist&&along>-.41&&along<length+.43&&p.y+t*d.y<=H)dist=max(.12,t-.18)
+   }
+   return dist
+ },set(value){
+   const u=clamp(value,0,1);if(this.open===u)return;
+   this.open=u;return43.visible=u>0;
+   for(const [pivot,side] of hinges)pivot.rotation.y=side*u*(inside?1.57:1.54)
+ }};
+ door.set(0);
+ if(inside){lot.front43=door;lot.tick(slide)}else laneDoors43[n]=door;
+ return door
+}
+
 function letterPlate28(g,x,y,z,air){
  const q=group(g,x,y,z);q.rotation.y=pi;
  const brass=air?0xf3bd55:0xc58639,lit=air?0xffe5a1:0xffce66,metal=0x874936,ink=0x302439;
@@ -2195,8 +2373,11 @@ function* westEnd25(l,air){
  egg=(x,y,z,w,h,d,c)=>oval17(g,X(x),y,Z(z),w,h,d,c,true),
  drop=(x,y,z,w,d)=>yShade11(g,X(x),y+.117,Z(z),w,d,.61),
  rod=(x,y,z,u,v,t,r,c)=>rod12(g,[X(x),y,Z(z)],[X(u),v,Z(t)],r,c,8);
- const corn=air?37.4:sample32?43.67:39.9,vent=air?32:45; // One door per address. Close the outside scenery at the frame.
- b(-3,H/2,D/2,2*W-6,H,D,wall,true);
+ const corn=air?37.4:approvedLayout32?43.67:39.9,vent=air?32:45; // One door per address. Close the outside scenery at the frame.
+ box(-3,H/2,D/2,2*W-6,H,D);
+ for(let [lo,hi] of [[-W,entry-10],[entry+10,W-6]])b((hi+lo)/2,H/2,D/2,hi-lo,H,D,wall);
+ b(entry,(H+corn)/2,D/2,20,H-corn,D,wall);
+ b(entry,y0/2,D/2,20,y0,D,wall);
  for(let [a,e] of [[0,vent-6.5],[vent+6.5,D]])b(W-3,H/2,(a+e)/2,6,H,e-a,wall,true);
  b(W-3,(H+8.7)/2,vent,6,H-8.7,13,wall,true);
  gapDoors28(g,l.box,X(W),Z(vent),side,wall,accent,air,false);
@@ -2204,26 +2385,12 @@ function* westEnd25(l,air){
  for(let j of [-1,1])b(entry+10*j,corn/2,-.53,1.62,corn,3,cream);
  b(entry,corn-.25,-.43,22.45,1.88,3.3,cream);
  const top=corn-y0,doorColor=air?red:accent;
- b(entry,y0+top/2,-.47,19.98,top,1.38,doorColor,true);
- b(entry,y0+top*.68,-1.21,14.6,13,.68,cream);
- b(entry,y0+top*.68,-1.62,13.21,11.74,.21,ink);
- for(let s of [-1,1])for(let u of [-1,1]){
-   b(entry+s*3.31,y0+top*.68+u*2.97,-1.76,5.99,5.28,.17,u>0?0xffdfa2:0xf9b97c);
-   b(entry+s*3.31,y0+top*.68+u*2.97,-1.907,1.61,1.61,.19,cream).rotation.z=.7854
- }
- b(entry,y0+top*.68,-1.73,13.68,.51,.41,cream);
- b(entry,y0+top*.68,-1.73,.46,12.12,.41,cream);
- for(let sign of [-1,1]){
-   b(entry+sign*3.68,y0+top*.207,-1.24,6.09,top*.263,.61,air?0xb72933:0x0c5450);
-   b(entry+sign*3.68,y0+top*.207,-1.59,4.58,top*.228,.15,doorColor);
- }
+ box(entry,y0+top/2,-.47,19.98,top,1.38);
+ threshold43(l,false,X(entry),y0,Z(-.47),top-1.11);
  b(entry,y0+.16,-2.07,22,.42,4.69,oak);
  b(entry,y0+.116,-6,19,.23,6,air?accent:0xb34938);
  for(let s of [-1,1])b(entry+8.33*s,y0+.244,-6,.42,.07,5.9,gold);
- egg(entry+7.36,y0+15.88,-2,.93,.93,.84,gold);
- b(entry,y0+1.09,-1.23,15.74,1.54,.37,air?0xa02b33:0x0d554c);
- letterPlate28(g,X(entry),y0+top*.422,Z(-1.38),air);
- l.action(X(entry),y0+1.26,Z(-4.44),air?'Through the mail slot':'Use Bell’s mail slot',()=>enter26(l.num),6.62);
+ l.action(X(entry),y0+1.26,Z(-4.44),air?'Through the mail slot':'Use Bell’s mail slot',()=>enter26(l.num),8.86);
   // Siding, exposed corner boards, rain chains and drainage shoes.
  for(let s of [-1,1]){
    b((W-1.5)*s,H/2,-.43,3,H,1.9,cream);
@@ -2304,7 +2471,7 @@ function* postLot17(l){
  }
  shade(-26,.097,188,53,32,.61);
  // Retired pilot's corrugated hangar. A large clear opening, lined with tool trunks.
- if(sample32){
+ if(approvedLayout32){
 
   const spruce=0x184669,steel=0x335575,ochre=0xd8841a;
   yield;B(74,23.55,248,82,47.1,4,blue,true);
@@ -2373,7 +2540,7 @@ function* postLot17(l){
  yield;l.pad(62,.21,221,37);
  yield;let atlas=group(g,52,20.61,237);yield;atlas.rotation.y=.29;
  yield;B(52,20.76,237,5.27,.76,4.76,red);yield;starStamp(atlas,0,.63,0,1.18,yellow,true);
- yield;if(!sample32){
+ yield;if(!approvedLayout32){
    for(let s of [-1,1]){yield;rod12(g,[74+13*s,3.6,229],[74+13*s,40,229],.23,cream)}
  }else{
    // A desk-sized glider suspended over the storage crates.
@@ -2582,7 +2749,7 @@ function* garage17(lot){
  yield* westEnd25(lot,false);
  for(let i=0;i<25;i++){
   let y=7.92+i*3.55;
-  if(y<(sample32?44:40)){
+  if(y<(approvedLayout32?44:40)){
    B(12,y,175.72,38,.36,.71,0xb8553c);B(87,y,175.72,72,.36,.71,0xb8553c)
   }else B(58,y,175.72,130,.36,.71,0xb8553c)
  }
@@ -2663,7 +2830,7 @@ function* garage17(lot){
  yield;for(let j=0;j<21;j++)B(2+j*4,5.854,162,3.91,.12,26.96,honey);
  yield;B(42,5.42,148.39,84.74,1.34,.7,plaster);
  yield;shade(42,0,160,135,47,.72);
- if(sample32){
+ if(approvedLayout32){
 
   for(let x of [3,24,57,81]){
    yield;
@@ -2720,7 +2887,7 @@ function* garage17(lot){
  B(41,6.12,148.42,13,.078,.804,green);
  B(41,5.942,150.841,13,.058,4.065,green);
  for(let s of [-1,1])B(41+s*5.81,5.976,150.84,.242,.026,4.04,gold);
- if(sample32){
+ if(approvedLayout32){
 
   yield;B(42,48.302,162,89,2.6,32,green,true);
   B(42,48.56,146,90,1.16,1.32,white);
@@ -3713,12 +3880,17 @@ function* cinema17(lot){
  }
  // Two stories of violet clapboard, a copper turret and the big rose window.
  yield;soft(0,199,292,129,.6);
- yield;B(0,46,225,213,92,52,plum,true);
- for(let i=-1;i<=1;i++)for(let y of [33,71])panel25(g,4,i*71,y,198.94,71,38,0,0x966c9a);
+ yield;box(0,46,225,213,92,52);
+ for(const s of S)B(s*58.25,46,225,96.5,92,52,plum);
+ B(0,71.25,225,20,41.5,52,plum);B(0,7.3,225,20,14.6,52,plum);
+ for(let i=-1;i<=1;i++)for(let y of [33,71]){
+   if(!i&&y===33){for(let s of S)panel25(g,4,s*22.75,y,198.94,25.5,38,0,0x966c9a)}
+   else panel25(g,4,i*71,y,198.94,71,38,0,0x966c9a)
+ }
  for(let i=-1;i<=1;i++)panel25(g,7,i*71,6.5,197.69,71,13,0,0x935e64);
  yield;B(0,6.9,198.38,214,13.8,1.23,dusk);
  yield;B(0,13.73,197.4,218,1.47,3.29,bone);
- yield;for(let k=0;k<22;k++)B(0,15.53+k*3.54,198.79,213.8,.38,.61,k%2?dusk:heather);
+ yield;for(let k=0;k<22;k++)for(const s of k<10?S:[0])B(s*58.45,15.53+k*3.54,198.79,s?96.9:213.8,.38,.61,k%2?dusk:heather);
  yield;for(let x of [-105,-51,47,105]){
   yield;B(x,52.74,197.78,2.96,76.59,2.99,milk);
   yield;for(let y of [17,52,89])B(x,y,197.68,3.96,1.65,3.61,bone)
@@ -3745,7 +3917,7 @@ function* cinema17(lot){
    yield;if(x===0||x===90)continue;
    yield;let a=x===-82?18:14;
    yield;B(x,y,197.44,a+2,25,1.52,bone);yield;B(x,y,196.55,a,23,.59,ink);
-   yield;if(y>55&&x===-28)B(x,y+2,196.12,a-1,17,.41,light);else panel25(g,8,x,y+2,195.98,a-1,17,0,0xa5a3d6);
+   yield;if(y>55&&x===-28)B(x,y+2,196.12,a-1,17,.41,light);else pane46(g,panel25(g,8,x,y+2,195.98,a-1,17,0,0xa5a3d6),28);
    yield;for(let s of S){
     yield;B(x+s*(a*.5+3.8),y,197,5.64,23,1,roof);
     yield;for(let j=0;j<6;j++)B(x+s*(a*.5+3.75),y-9+j*3.6,196.33,5.62,.54,.47,dusk)
@@ -3776,13 +3948,9 @@ function* cinema17(lot){
  yield;C(tx,144,tz,.64,9,iron);yield;bud(g,tx,149,tz,2.09,2.88,2.09,gold);
  // An antique door on the human-scale veranda, stairs offset to the left.
 
- yield;B(0,32.6,196.9,18,36,1.86,0x285664,true);B(0,32.6,195.69,1.28,36,.86,copper);
- for(let s of S){
-  yield;B(10.24*s,32.6,196,2.41,36,3.37,milk);
-  B(4.64*s,38.84,195.7,6.16,16,1.21,navy);
-  for(let y of [33.3,44.4])dot(4.57*s,y,194.86,.54);
-  dot(s*1.9,30.66,194.43,.669,gold)
- }
+ yield;box(0,32.6,196.9,18,36,1.86);
+ threshold43(lot,false,0,14.6,196.9,36);
+ for(const s of S)B(10.24*s,32.6,196,2.41,36,3.37,milk);
  B(0,51.18,195.8,23,1.52,3.46,milk);
  yield;B(0,13.8,170,94,1.6,56,wood,true);
  for(let j=-1;j<=1;j++)panel25(g,11,j*31.2,14.654,170,31.2,55.8,0,0xbb745a,0,true);
@@ -3863,11 +4031,7 @@ function* cinema17(lot){
  }
  // A letter flap on the right-hand leaf. Down in the crawl space
  // a film courier can use the missing board behind Iris's screen.
- B(4.63,27.52,195.13,6.44,2.07,.38,copper);
- B(4.63,27.53,194.89,5.85,1.41,.15,deep);
- B(4.63,27.89,194.64,5.91,1.12,.26,gold).rotation.x=.23;
- B(4.5,27.14,194.52,3.1,.111,1.12,milk).rotation.x=-.23;
- yield;action(2.68,15.55,190.9,'Through the brass flap',()=>enter26(28),6.71);
+ yield;action(2.68,15.55,190.9,'Through the brass flap',()=>enter26(28),8.02);
  B(10,2.04,197.17,5.34,4.13,.74,ink);
  for(let j of S)B(10+j*2.76,2.07,196.54,.52,4.65,.72,oak).rotation.z=j*.16;
  yield;action(10,1,194.12,'Climb the torn lining',()=>enter26(28,true),3.56);
@@ -3877,10 +4041,6 @@ function* cinema17(lot){
  for(let k of S){
     B(k*8.92,14.87,189.28,.174,.053,7.73,bone);
     B(0,14.87,189.28+k*3.78,17.77,.053,.174,bone);
-    B(k*4.7,22.25,195.84,6.31,10.46,.594,0x24425b);
-    B(k*4.7,22.25,195.47,5.25,9.4,.27,0x32697a);
-    B(k*1.92,30.16,195.41,1.41,4.17,.52,ink);
-    disc(g,k*1.9,30.66,194.84,.51,.82,gold,18);
     B(k*16.14,40.86,197.18,1.52,5.08,2.37,ink);
     B(k*16.14,42.34,195.34,.72,.78,3.21,copper);
     C(k*16.14,39.57,193.93,1.27,4.87,light,14);
@@ -3888,7 +4048,8 @@ function* cinema17(lot){
     C(k*16.14,37.09,193.93,1.52,.5,iron,14);
     for(let u of S)B(k*16.14+u*1.24,39.52,193.84,.156,4.64,.34,iron)
  }
- yield;plaque(15.71,32,196.57,6,3.7,(c,w,h)=>{
+ yield;B(13.4,32,197.86,3.64,2.71,2.34,copper);
+ plaque(13.4,32,196.64,3.4,2.47,(c,w,h)=>{
   c.fillStyle='#3a2d46';c.fillRect(0,0,w,h);c.fillStyle='#ffdf8d';c.font='130px Lilita';c.textAlign='center';c.fillText('28',w*.5,h*.78)
  });
  // Ivy hides the little queue. A low board broke away over the lawn.
@@ -4310,7 +4471,7 @@ function frontMat17(){
 function laneAction17(a,j){
  if(!a.startsWith('lane'))return false;
  if(a.startsWith('lanePick')){pick17=j;openMenu(5);return true}
- if(a==='laneNight'){night=!night;makeRoom.setNight?.(night);stats.night14=night;frameLane17(0);save();openMenu(5);return true}
+ if(a==='laneNight'){setHour46(night?11:0);frameLane17(0);save();openMenu(5);return true}
  resume();
  if(a==='laneDoor'){let picked=pick17;goLane17();if(picked>=0&&picked!==1)follow17(picked,false)}
  else if(a==='laneFront')frontMat17();

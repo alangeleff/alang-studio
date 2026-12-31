@@ -325,8 +325,7 @@ function contact(){
    const d=o.r*2.88,runway=home26.num===26&&H===52&&x>=6084&&x<=6108&&z>=6019&&z<=6099;
    blob(x,H+(runway?.215:.157),z,d,d*.84)
  }
- if(visit31)visit31.footprints();
- if(!ride&&!peek&&!tour31){
+ if(!ride&&!peek){
   const {x,y,z}=player,f=walkingFlight10(x,z,y,0);
   let deck=f&&f.across(x,z)<f.run-.18&&f.along(x,z)>.48&&f.along(x,z)<f.len-.48&&abs(f.level(x,z)-y)<.63?f:null;
   let surface=deck?f.slope(x,z)+f.offset:floorAt(x,y,z);
@@ -1150,9 +1149,7 @@ function homeBuild(){
    for(let s of [-1,1])clip(x+s*8.95,17,46.88,1.46,34,1.76);
    clip(x,34.8,46.86,19.8,1.6,1.75)
  }
- buildRails32(()=>{
- // BEGIN ROOM STUDY COLLISION
- if(sample32){
+
    // New handrail top at 17.26 u. Match each stepped section and the turned caps.
    for(const s of [-1,1]){
     clip(s*29,8.63,75.51,32,17.26,1.76);
@@ -1166,19 +1163,11 @@ function homeBuild(){
    for(const k of [-1,1])clip(13.89,-30.25,75.75+8.34*k,1.78,35.5,1.36);
    clip(13.885,-11.675,75.75,1.77,1.65,18.9);
    clip(14.56,-31.93,69.93,1.96,4.22,2.5)
- }else{
- for(let s of [-1,1]){
-   clip(s*29,5.53,75.51,32,11.06,1.66);
-   for(let j=0;j<24;j++)houseSlab(s*12.85,stairY(77.5+j*3)+5.8,77.5+j*3,.63,12.8,3.14,'rail')
- }
- }
- });
- // END ROOM STUDY COLLISION
  for(let j=0;j<23;j++){let top=-2*(j+1);houseSlab(0,(top-48)/2,77.5+3*j,25.6,top+48,3,'step')}
  houseGroups.shell=batch(shell,false,59);
  scene.add(houseGroups.shell);
  for(let [name,fn] of [['foyer',makeFoyer],['east',makeEast],['west',makeWest]]){
-  const root=new T.Group();fn(root);let g=batch(root,false,54);scene.add(g);houseGroups[name]=g;if(tour31&&name==="foyer")for(const a of samples32)g.add(a)
+  const root=new T.Group();fn(root);let g=batch(root,false,54);scene.add(g);houseGroups[name]=g;
  }
  outsideHome(yard,rand);buildWings();
  // The kitchen and laundry windows face a yard below the upper storey.
@@ -1238,6 +1227,7 @@ function outsideHome(dummy,rand){
 }
 const coneMovie=new T.Frustum(),screenView=new T.Matrix4(),paneTest=new T.Box3();
 function houseDraw(t,elapsed){
+ frameLight46(0);
  let p=camera.position;
  coneMovie.setFromProjectionMatrix(screenView.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  const cut=(x,y,z,a,b,c)=>{paneTest.min.set(x,y,z);paneTest.max.set(a,b,c);return coneMovie.intersectsBox(paneTest)};
@@ -1569,12 +1559,12 @@ function makeFoyer(root){
  for(let i=-1;i<=1;i++)frame(root,i*29,-23.17,46.51,22.42,16.81,prints[i+1]);
  // Balconies, fluted newel posts and the walnut stringers of the central stair.
  const rise=2/3,slope=Math.atan(rise),length=Math.hypot(48,72);
- function makeTestStair32(root,sample32){
+ function makeStair32(root){
  function sloped(x,y,z,w,h,len,c){
    const a=B(root,x,y,z,w,h,len,c);a.rotation.x=slope;return a
  }
  function spindle(x,y,z,h){
-   if(sample32)h+=6.2;
+   if(approvedLayout32)h+=6.2;
    B(root,x,y+h*.5,z,.53,h,.53,ivory);
    for(let v of [1.46,h-1.69]){
      B(root,x,y+v,z,.85,.55,.85,warm);
@@ -1583,9 +1573,9 @@ function makeFoyer(root){
    cyl(root,x,y+h*.5,z,.6,1.37,cream,6,.31)
  }
  function post(x,y,z){
-   const lift32=sample32?6.2:0;
+   const lift32=approvedLayout32?6.2:0;
    R(root,x,y+5.68+lift32/2,z,1.69,11.38+lift32,1.69,wood,.16);
-   if(sample32){
+   if(approvedLayout32){
     for(const sign of [-1,1]){
      R(root,x,y+8.76,z+sign*.837,.82,11.34,.084,walnut,.039);
      R(root,x,y+8.76,z+sign*.887,.59,11.04,.059,oak,.027);
@@ -1594,18 +1584,18 @@ function makeFoyer(root){
     }
    }
    for(let [a,w,h,c] of [[.8,2.31,1.6,walnut],[1.67,2.23,.39,gold],[9.61,1.86,.28,brass],[11,2.31,1.04,walnut],[11.54,2.26,.29,gold]])B(root,x,y+a+(a>2?lift32:0),z,w,h,w,c);
-   oval(root,x,y+12.59+lift32,z,1.27,1.4,1.27,oak,sample32?18:12);
+   oval(root,x,y+12.59+lift32,z,1.27,1.4,1.27,oak,approvedLayout32?18:12);
    oval(root,x,y+13.9+lift32,z,.47,.57,.47,gold)
  }
  for(let s of [-1,1]){
    for(let x of [13.05,29.11,44.5])post(s*x,0,75.51);
-   if(sample32){
+   if(approvedLayout32){
     for(const [a,b] of [[13.05,29.11],[29.11,44.5]])for(let i=1;i<7;i++)spindle((a+(b-a)*i/7)*s,.42,75.5,9.92)
    }else for(let i=1;i<12;i++)if(i!==6)spindle((13.08+i*2.66)*s,.42,75.5,9.92);
    B(root,s*29,.44,75.51,31.94,.88,1.46,wood);
-   R(root,s*29,10.44+(sample32?6.2:0),75.51,32,1.24,1.66,walnut,.28);
-   B(root,s*29,9.9+(sample32?6.2:0),75.51,32,.22,1.75,gold);
-   B(root,s*29,10.84+(sample32?6.2:0),75.51,32,.39,1.765,oak);
+   R(root,s*29,10.44+(approvedLayout32?6.2:0),75.51,32,1.24,1.66,walnut,.28);
+   B(root,s*29,9.9+(approvedLayout32?6.2:0),75.51,32,.22,1.75,gold);
+   B(root,s*29,10.84+(approvedLayout32?6.2:0),75.51,32,.39,1.765,oak);
    B(root,s*29,-.64,76,32,1.11,.59,warm);
    B(root,s*29,-2.31,76,32,.64,.48,wood)
  }
@@ -1613,7 +1603,7 @@ function makeFoyer(root){
    const z=77.5+3*i,top=-2*(i+1);
    if(i<23){
      // The new continuous flank carries the plaster, leaving one riser per step.
-     if(sample32)B(root,0,top-1.19,z,25.89,1.98,3,0xfcd8aa);
+     if(approvedLayout32)B(root,0,top-1.19,z,25.89,1.98,3,0xfcd8aa);
      else B(root,0,(-48+top-.38)/2,z,26,48+top-.38,3,0xfcd8aa);
      B(root,0,top-.345,z-.036,26.51,.43,3.04,wood);
      B(root,0,top-.09,z-.015,26.73,.18,3.009,oak)
@@ -1622,7 +1612,7 @@ function makeFoyer(root){
      const x=12.82*s;
      if(i===23)post(x,-48,147.91);
      else if(i!==0&&i%8===0)post(x,top+.94,z);
-     else if(sample32){
+     else if(approvedLayout32){
       // Two balusters per tread, based on the slope of the walnut stringer.
       for(let k of [-1,1])spindle(x,top+1-k*.5,z+k*.75,10.46)
      }else spindle(x,top,z,11.22)
@@ -1630,11 +1620,11 @@ function makeFoyer(root){
  }
  for(let s of [-1,1]){
    sloped(s*12.84,-24.11,112,1.74,1.75,length+.37,wood);
-   sloped(s*12.84,-13.84+(sample32?6.2:0),112,1.63,1.21,length+.89,walnut);
-   sloped(s*12.84,-13.34+(sample32?6.2:0),112.2,1.72,.37,length+.56,oak);
-   sloped(s*12.84,-14.32+(sample32?6.2:0),111.68,1.76,.24,length+.6,gold);
+   sloped(s*12.84,-13.84+(approvedLayout32?6.2:0),112,1.63,1.21,length+.89,walnut);
+   sloped(s*12.84,-13.34+(approvedLayout32?6.2:0),112.2,1.72,.37,length+.56,oak);
+   sloped(s*12.84,-14.32+(approvedLayout32?6.2:0),111.68,1.76,.24,length+.6,gold);
    sloped(s*13.03,-27.35,111.2,.27,.46,length-4.85,brass);
-   if(sample32){
+   if(approvedLayout32){
     // The skirting ends at the casing instead of at the middle of the doorway.
     const strip32=(a,b)=>{
       B(root,s*12.91,-47.11,(a+b)/2,.64,1.76,b-a,wood);
@@ -1655,7 +1645,7 @@ function makeFoyer(root){
    }
  }
  // Riveted cellar door tucked below the stairs.
- if(sample32){
+ if(approvedLayout32){
   // The 35.5-unit planked door moves uphill so the far corner clears the
   // stringer. Carry the plaster under the landing, leaving the rear hall open.
   B(root,0,-25.5,70.125,26,45,11.75,0xfcd8aa);
@@ -1718,14 +1708,7 @@ function makeFoyer(root){
  disc(cellar,0,7.87,.9,.57,dark);B(cellar,0,7.15,.92,.53,1.12,.11,dark);
  }
  }
- if(!tour31)makeTestStair32(root,sample32);
- else for(const sample of [false,true]){
-    const pieces=new T.Group();
-    makeTestStair32(pieces,sample);
-    const variant=batch(pieces);
-    variant.visible=sample===sample32;
-    samples32.push(variant)
- }
+ makeStair32(root);
  // A real pendulum silhouette in a walnut grandfather clock.
  const clock=G(root,-16.4,-48,96,-P/2);
  solid(-16.4,-32.94,96,6.87,30.12,10.6);
@@ -4793,7 +4776,7 @@ function shoot(){if(frozen18())return;
  if(ride?.i===3){rexAction13(0);fireWait=.12;return}
  if(!ownsGun13(weapon)){fireWait=.32;return}
  if(home26?.bell39)home26.bell39.hear(player,weapon===5?3:weapon===4?2:1,'shot');
- if(isCourt18())noise18(player,.7);const g=weapon,def=guns[g],kind=g<10?g:g+3*crewIndex;
+ street43?.hear(player,weapon===5?3:weapon===4?2:1,'shot');if(isCourt18())noise18(player,.7);const g=weapon,def=guns[g],kind=g<10?g:g+3*crewIndex;
  if(!underMode&&!active&&alarm.mode&&alarm.truce<=0)noise(g===5?3.7:g===4?2.8:g===1?1:.42);
  const d=camera.getWorldDirection(V());
  flash=1;fireWait=def[3]*(tweaks.boost?.48:1);beginSwing23(g,fireWait);usedGuns|=1<<kind;
@@ -4860,7 +4843,7 @@ function burstJump(board){
 function selectGun(i,announce=true){if(!guns[i])return;if(!ownsGun13(i)){if(announce)blockedGear13('gun',i);return}weapon=i;lastWeapon[crewIndex]=i;rearm();updateGear();if(announce){sfx('button');toast(guns[i][0],guns[i][1],0,1.25)}}
 function warp(x=0,y=0,z=29,a=0){
  home26?.cases40?.cancel();
- if(home26?.bell39&&frozen18())home26.bell39.interrupt();
+ if(home26?.bell39&&frozen18())home26.bell39.interrupt();if(street43&&frozen18())street43.reset();
  clearQuake22();manualAim23=false;endChain24();
  resetRuns12();
  leaveWater9();
@@ -4868,6 +4851,7 @@ function warp(x=0,y=0,z=29,a=0){
  cancelPower();cancelGadgets();if(ride)leaveRide(true);if(x<500&&underMode)setDepth8(0);launchReset();coyote=.13;player.set(x,y+.03,z);vel.set(0,0,0);grounded=false;camLen=5.5;yaw=playerAngle=a;pitch=-.16;accel=0;bonusTime=0;shake=0;takeoff=0;lookTime=0;freeLook=0;aimTimer=0;nearby=null
 }
 function boardRide(i,summon=false){if(frozen18())return;
+ if(home26?.society){toast('On foot only','These mail runs are too narrow.');return}
  if(home26?.cases40?.where(home26.pos())){toast('No room to ride','Step out of the cupboard first.');return}
  if(!rides[i])return;
  if(!ownsRide13(i)){blockedGear13('ride',i);return}
@@ -4916,12 +4900,12 @@ function rebuild(announce=true){
  mailRun=null;spinLeft=bathTime=sweetPulse=0;cancelTrial();settle(false);alarm.truce=0;resetRides();for(let o of toys){o.home.copy(o.source);resetToy(o)};for(let s of pickups)s.taken=false;
  for(const p of paint){scene.remove(p);p.material.dispose()}paint.length=0;
  for(const s of shots){scene.remove(s.obj);if(s.g!==2)s.obj.material.dispose()}shots.length=0;effects.length=0;party=0;fireworks=0;magnetTime=0;comboTime=0;starRefill=0;
- if(announce){if(night){night=false;makeRoom.setNight(false)}hallSpawn();toast('House rebuilt','Mission progress kept',3);sfx('button')}
+ if(announce){if(night)setHour46(11);hallSpawn();toast('House rebuilt','Mission progress kept',3);sfx('button')}
 }
 function trigger(sw){
  let id=sw.what;setStat(id,1,true);sfx('button');spark(sw.p,16,sw.c);
  switch(id){
- case 'night':night=!night;makeRoom.setNight?.(night);break;
+ case 'night':setHour46(night?11:0);break;
  case 'pop':activity12.popUntil=time+25;for(let o of toys.filter(o=>o.type==='balloon'&&o.source.z<46&&o.state!==7)){resetToy(o);o.home.set(random(-13,15),random(1,22),random(-28,22));o.obj.position.copy(o.home)}break;
  case 'party':party=24;settle(true);alarm.truce=24;break;
  case 'magnet':magnetTime=35;break;
@@ -5089,7 +5073,12 @@ function updatePlayer(dt){if(frozen18())return;
    }else vel.y=max(-32,vel.y-dt*(tweaks.moon||wingAt(player)===0?10.5:board&&jump&&(extended||vel.y<0)?9:27));
  }
  if(alarm.push.lengthSq()>.01){vel.addScaledVector(alarm.push,dt*14);alarm.push.multiplyScalar(Math.exp(-dt*7))}
- powerDrive(dt);roadLimit18();home26?.cases40?.steer(dt);if(!toolMotion(dt))moveAndCollide(dt,vehicle,plane);
+ const drop46=vel.y;powerDrive(dt);roadLimit18();home26?.cases40?.steer(dt);if(!toolMotion(dt))moveAndCollide(dt,vehicle,plane);
+ if(grounded&&drop46< -9.4&&home26){
+   const vol=min(3,-drop46/11);
+   if(home26.bell39?.sleep46)home26.bell39.hear(player,vol,'land');
+   else home26.pet47?.hear(home26.pos(),vol,'land')
+ }
  if(grounded)jet=false;
  let moving=hypot(vel.x,vel.z);
  
@@ -5136,7 +5125,6 @@ function updatePlayer(dt){if(frozen18())return;
 }
 function cameraStep(dt,snap=false){
  if(home26?.cases40?.camera40())return;
- if(visit31){visit31.camera(dt,snap);return}
  let plane=ride?.i===0,car=ride?.i===1,tall=camera.aspect<.83;
  const rex=ride?.i===3;
  let dist=rex?(tall?15.67:13.36):underMode>=5&&!plane&&!car?(swimming9?5.15:6.21)*(tall?1.14:1):swimming9?(swimming9.i===0?3.94:3.27)*(tall?1.10:1):(plane?9.85:car?7.25:5.32)*(tall?1.20:1);
@@ -5150,7 +5138,7 @@ function cameraStep(dt,snap=false){
  let target=player.clone();target.y+=rex?4.78:swimming9?1.47:plane?2.37:car?2.04:ride?2.38:2.015;
  if(home26?.lens36)target.y+=home26.lens36;
  if(home26?.cases40)target.y-=home26.cases40.lower;
- if(home26?.bell39?.grab)dist+=min(1,(time-hide18.started)*1.12)*2.63;
+ if(home26?.bell39?.grab||home26?.guest44?.grab||street43?.lead?.grab)dist+=min(1,(time-hide18.started)*1.12)*2.63;
  if(onRun)target.y+=stairs.slope(player.x,player.z)-player.y;
  let ceil=underMode>=5?166:underMode===1?89:45.8;
  for(let o of nearbySurfaces(player.x,player.z))if(inside(o,player.x,player.z)&&o.y1>=player.y+1.54)ceil=min(ceil,o.y1-.15);
@@ -5161,6 +5149,7 @@ function cameraStep(dt,snap=false){
    if(closing>.001)dist=min(dist,1.68/closing)
  }
  let len=clamp(roomHit(target,offset,dist+.4,null,true)-.38,.12,dist);
+ if(home26?.front43?.open)len=home26.front43.clip(target,offset,len);
  camLen=snap?len:min(len,mix(camLen,len,1-Math.exp(-10*dt)));
  camera.position.copy(target).addScaledVector(offset,camLen);
  if(camLen<(rex?3.6:1.6)){camera.position.y-=min(.53,(1.6-camLen)*.47);hero.visible=false;if(ride)ride.obj.visible=false}
@@ -5219,14 +5208,13 @@ function updateGear(){
  $('aux').innerHTML=icon(ride?'close':'wheel');$('rideBtn').innerHTML=icon(ride?'close':'wheel');
  $('aux').ariaLabel=$('rideBtn').ariaLabel=ride?'Exit ride':'Rides';
  $('jump').ariaLabel=ride?.i===0?'Climb':ride?.i===1?'Jump':hintFlight?'Jump or hold to fly':'Jump or boost in midair';
- $('touchHint').textContent=ride?.i===0?'Steer left · ↑ climb · ↓ dive':ride?.i===1?'Steer left · ↑ jump':'Push past the ring to dash · Right to look · '+(hintFlight?'Hold ↑ to fly':'↑ twice to boost');
+ $('touchHint').textContent=ride?.i===0?'Steer left · ↑ climb · ↓ dive':ride?.i===1?'Steer left · ↑ jump':(window.innerWidth<910?'Past ring to dash · Drag to look · '+(hintFlight?'Hold ↑ to fly':'↑↑ boost'):'Push past the ring to dash · Right to look · '+(hintFlight?'Hold ↑ to fly':'↑ twice to boost'));
  let hints=ride?.i===0?[['A D','Steer'],['Space','Climb'],['Shift','Dive'],['E','Exit']]:ride?.i===1?[['W S','Drive'],['A D','Steer'],['Space','Jump'],['E','Exit']]:[['WASD','Move'],['Shift','Dash'],['Drag','Look'],['Space',hintFlight?'Jump / hold to fly':'Jump / tap again to boost'],['R','Fire'],['C','Power']];
  $('tipbar').innerHTML=hints.map(([k,a])=>'<span><kbd>'+k+'</kbd>'+a+'</span>').join('');
  $('tipbar').style.opacity=1;hideTimer=time+7;mountControls13()
 }
 function updateAudio(){$('audio').innerHTML=icon(soundOn?'audio':'mute');if(host13)host13.audio(soundOn,ticket13)}
 function uiStep(){
- if(tour31)return;
  if(underMode)underHud8();else{patrolHud();$('bugbar').hidden=true}powerHUD();
  const task=missions[focusTask],n=value(task);
  const left12=Math.ceil(taskClock12(task[2])-time);$('taskName').textContent=done(task)?'Missions cleared!':(left12>0?left12+'s · ':'')+task[0];
@@ -5237,7 +5225,10 @@ function uiStep(){
  if(target){
   let v=v1.copy(target);v.y+=active?.idx===0?0:1.5;v.project(camera);
   if(v.z>1){v.x=v.x>0?-3:3;v.y=0}
-  $('way').style.left=clamp((v.x+1)*.5*innerWidth,39,innerWidth-39)+'px';$('way').style.top=clamp((1-v.y)*.5*innerHeight,84,innerHeight-66)+'px';$('way').lastChild.textContent=Math.round(player.distanceTo(target))+'u'
+  const road48=underMode===6&&roadPin18&&!home26;
+  if(road48&&abs(v.x)<.33&&player.distanceToSquared(target)<205*205)$('way').hidden=true;
+  const guideY=(1-v.y)*.5*innerHeight;
+  $('way').style.left=clamp((v.x+1)*.5*innerWidth,39,innerWidth-39)+'px';$('way').style.top=clamp(road48&&abs(v.x)<.27?min(guideY,innerHeight*.31):guideY,84,innerHeight-66)+'px';$('way').lastChild.textContent=Math.round(player.distanceTo(target))+'u'
  }
  $('activeChallenge').hidden=!active;
  if(active)$('activeChallenge').innerHTML='<b>'+Math.ceil(active.ttl)+'s</b> '+active.count+' / '+active.goal+' &nbsp; ×';
@@ -5256,7 +5247,12 @@ function uiStep(){
  $('mapText').textContent=homeArea(player);
  const context=$('context');
  context.hidden=!nearby;
- if(nearby&&nearby.name!==context.dataset.which){context.dataset.which=nearby.name;context.innerHTML='<kbd>E</kbd> '+(nearby.type?'Ride · ':'')+nearby.name}
+ let offer43=nearby?.name;
+ if(street43&&nearby&&/^(Through the mail slot|Use Bell’s mail slot|Through the brass flap)$/.test(offer43)){
+   let door=laneDoors43[offer43.includes('Bell')?25:offer43.includes('brass')?28:26];
+   if(door?.open>.39)offer43='Slip through the door'
+ }
+ if(nearby&&offer43!==context.dataset.which){context.dataset.which=offer43;context.innerHTML='<kbd>E</kbd> '+(nearby.type?'Ride · ':'')+offer43}
  if(toastTime<=0)$('toast').style.opacity=0;
  const pictureOn=!!home26?.lens36;
  if(pictureOn||document.body.classList.contains('screening36'))document.body.classList.toggle('screening36',pictureOn);
@@ -5373,7 +5369,7 @@ async function full(){
 on('full',full);document.addEventListener('fullscreenchange',()=>{$('full').innerHTML=icon(document.fullscreenElement?'small':'full');resize()});
 function markInput(){if(!firstInput)firstInput=time||.001;audioInit()}
 function clearInput(){
- if(home26?.bell39)hide18.held=false;
+ if(home26?.bell39||street43)hide18.held=false;
  for(let k of Object.keys(keys))keys[k]=false;
  Object.assign(pointer,{x:0,y:0,fire:false,jump:false,down:false});jumpQueue=0;pressInfo.clear();stickID=null;aimID=null;pointer.far=false;sprint10=0;$('stick').classList.remove('rush10');fireQueued=false;$('stick').style.opacity=hadStick?0:.72;
  document.querySelectorAll('.down').forEach(el=>el.classList.remove('down'))
@@ -5973,7 +5969,7 @@ function setupAmbience(){
 }
 function updateAmbience(t){
  if(t-clockLast>.31){clockLast=t;makeRoom.tickClock()}
- ambientLights.visible=night||party>0;ambientLights.material.opacity=party?.54+.42*sin(t*7):.58+.08*sin(t*2.7);
+ ambientLights.visible=sample46().lamps.value>.001||party>0;ambientLights.material.opacity=party?.54+.42*sin(t*7):light46.lamps.value*(.58+.08*sin(t*2.7));
  let g=glowDust.geometry.attributes.position;
  for(let j=0;j<g.count;j++){
   const a=j*73.13;
@@ -6460,7 +6456,7 @@ function makePrompts(){
  });
  wingActions(add);
  if(!race13)add(0,-47.87,220.5,'finchDoor','Step onto Finch Lane',9.8,()=>goLane17(),true);
- if(!race13)add(16.7,-48,sample32?75.75:94,'basement','Enter basement',7.6,()=>basement8());
+ if(!race13)add(16.7,-48,approvedLayout32?75.75:94,'basement','Enter basement',7.6,()=>basement8());
  add(17.4,-48,220.8,'bell','Ring doorbell',6.9,()=>{
    for(let o of frontMail)if(o.state!==7)resetToy(o);
    sfx('star');spark(V(17.4,-44,223),34,yellow,9);
@@ -6596,16 +6592,16 @@ function toolMotion(dt){
   const passed=time-railRide.start;
   if(passed>2.37){
    const f=clamp((passed-2.37)/.91,0,1);
-   player.set(railRide.side*(12.84-6.5*f),mix(stairY(146.3)+(sample32?17.38:11.18),-47.91,f)+6.83*sin(f*pi),146.3+18*f);pitch=mix(-.57,-.11,f);
+   player.set(railRide.side*(12.84-6.5*f),mix(stairY(146.3)+(approvedLayout32?17.38:11.18),-47.91,f)+6.83*sin(f*pi),146.3+18*f);pitch=mix(-.57,-.11,f);
    if(f>=1){railRide=null;vel.set(0,-18,8);setStat('grind',1);point(300,false);sfx('star');spark(player,20,yellow)}
    return true
   }
   let p=railRide;let a=clamp((time-p.start)/2.37,0,1);
   if(a<.26){
-   player.copy(p.from).lerp(V(p.side*12.84,sample32?18.42:12.22,78.1),a/.26);player.y+=5*sin(a*pi/.26)
+   player.copy(p.from).lerp(V(p.side*12.84,approvedLayout32?18.42:12.22,78.1),a/.26);player.y+=5*sin(a*pi/.26)
   }else{
    let z=mix(78.1,146.3,(a-.26)/.74);
-   player.set(p.side*12.84,stairY(z)+(sample32?17.38:11.18),z);
+   player.set(p.side*12.84,stairY(z)+(approvedLayout32?17.38:11.18),z);
    if(Math.random()<.7)spark(player,2,yellow,3)
   }
   vel.set(0,0,0);grounded=false;playerAngle=yaw=pi;pitch=-.57;
@@ -6785,7 +6781,7 @@ function shadowDouble(){
   image.matrix.multiplyMatrices(inv,node.matrixWorld);image.matrixAutoUpdate=false
  });
  hero.visible=wasVisible;
- decoy=p;alarm.plan=0;shadowUntil=time+.65;home26?.bell39?.hear(p,3,'echo');
+ decoy=p;alarm.plan=0;shadowUntil=time+.65;home26?.bell39?.hear(p,3,'echo');street43?.hear(p,3,'echo');
  for(const o of citizens)if(o.brain.hunting){o.brain.charge=0;o.brain.dash=0}
  mist(p.clone().addScaledVector(up,.6),2.55,0x564290);
  const root=fxGroup(p,4.2,(g,a)=>{

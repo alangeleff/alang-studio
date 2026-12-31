@@ -1,9 +1,7 @@
 'use strict';
 const host13=window===parent?null:parent.TM13;
-const ticket13=host13?.ticket||window.test13||{mode:'free',slot:0};
-const tour31=ticket13.tour31===true&&ticket13.mode==='free';
-// The approved build is always active during play. The old detail is only available in the lab.
-let sample32=!tour31||ticket13.sample32!==false;
+const ticket13=host13?.ticket||{mode:'free',slot:0};
+const approvedLayout32=true;
 const gameMode13=ticket13.mode,story13=gameMode13==='story',race13=gameMode13==='speed';
 let playing13=false,ended13=false,tracking13=story13,route13='',timeIn13=0,gameReady13=false;
 const ownsGun13=i=>!story13||i>=10||!!(stats.tools13&1<<i);
@@ -29,7 +27,7 @@ function checkpoint13(){
  return ({Kitchen:'kitchen','Dining room':'dining','Living room':'lounge',Bathroom:'wash',Laundry:'laundry'})[a]||'entry'
 }
 function save(){
- if(tour31||!gameReady13||race13||ended13)return;
+ if(!gameReady13||race13||ended13)return;
  if(story13){stats.night14=!!night;stats.chapter13=chapterNum13();stats.checkpoint13=checkpoint13();stats.playTime13=Math.floor(timeIn13)}
  const data={stats,chaos,passed,usedGuns,focusTask,focusKey:missions[focusTask]?.[2],focusNeed:missions[focusTask]?.[3],focusName:missions[focusTask]?.[0],soundOn,edition:6,cleared:missions.filter(done).length};
  if(host13)host13.store(JSON.stringify(data),ticket13);
@@ -38,7 +36,7 @@ function save(){
 }
 function restore(){
  let data=ticket13.data;
- if(!tour31&&!host13&&!race13&&!data)try{data=JSON.parse(localStorage.getItem(story13?'tm-story'+ticket13.slot:saveKey))}catch{}
+ if(!host13&&!race13&&!data)try{data=JSON.parse(localStorage.getItem(story13?'tm-story'+ticket13.slot:saveKey))}catch{}
  soundOn=ticket13.audio!==false;
  if(data?.stats&&!race13){
    stats=data.stats;chaos=data.chaos||0;passed=data.passed||0;usedGuns=data.usedGuns||0;
@@ -62,7 +60,10 @@ function exitToTitle13(){
 }
 function resumePoint13(){
  if(race13){warp(0,0,23,0);pitch=.12;alarm.grace=3;return}
- if(!story13){if(stats.walked17&&residence26(stats.residence26))goLane17(true);return}
+ if(!story13){
+   if(stats.walked17&&residence26(stats.residence26))goLane17(true);
+   return
+ }
  const key=stats.checkpoint13;
  if(!stats.escape13||!key||key==='bed'){warp(1.32,0,26,0);pitch=-.072}
  else if(key==='finch'&&stats.walked17)goLane17(true);
@@ -943,7 +944,7 @@ function rexCooldown13(i){return max(0,rumble13.next[i]-time,rumble13.until-time
 function rexAction13(i){
  const r=rumble13;
  if(paused||ride?.i!==3||time<r.next[i]||time<r.until||![0,1,2].includes(i))return false;
- if(home26?.bell39)home26.bell39.hear(player,i===2?3:1,'shot');if(isCourt18())noise18(player,i===2?3:1);r.start=time;r.action=i;r.next[i]=time+r.wait[i];r.until=time+r.length[i];r.struck=false;
+ if(home26?.bell39)home26.bell39.hear(player,i===2?3:1,'shot');street43?.hear(player,i===2?3:1,'shot');if(isCourt18())noise18(player,i===2?3:1);r.start=time;r.action=i;r.next[i]=time+r.wait[i];r.until=time+r.length[i];r.struck=false;
  if(i===2){sfx('bigroar');voiceRex13()}
  return true
 }
@@ -1518,7 +1519,7 @@ function chapterNum13(){
 }
 function basementPath13(i,local){
  if(underMode===5)return Y11(0,1,183.4);
- if(underMode!==1)return V(16.7,-47,sample32?75.75:94);
+ if(underMode!==1)return V(16.7,-47,approvedLayout32?75.75:94);
  let c=cellarCell(player);
  if(c>=25&&i<25)return c===25?C8(25,0,1,77):doorNext10(c,25);
  if(c<25&&i>=25)return c===2?C8(2,0,1,-28):doorNext10(c,2);
@@ -2303,7 +2304,7 @@ function tickEcho14(idx,onFoot){
 
 // The basement latch. Every part of the combination belongs to the house.
 // Accept a correct deduction without collecting flags for all the clues.
-const home16={at:V(16.7,-47,sample32?75.75:94),rhyme:'Our first house number. The flames I blew. The station that carries my voice back to you.',power:null};
+const home16={at:V(16.7,-47,approvedLayout32?75.75:94),rhyme:'Our first house number. The flames I blew. The station that carries my voice back to you.',power:null};
 items16({
  fuse16:['Moon cell','Bunny’s night-light had a spare. There’s a crescent-shaped socket in the door under the stairs.','moon'],
  rhyme16:['Dad’s rhyme',home16.rhyme,'note'],
@@ -2347,7 +2348,7 @@ function initSignal16(){
  moonCell16(false);
  home16.button=callouts.find(a=>a.key==='basement');
  // Cast metal pad riveted into the teal door. Its status changes when the moon cell is fitted.
- const rig=group(houseGroups.foyer,14.17,-44.83,sample32?75.75:94),g=new T.Group();rig.rotation.y=pi/2;
+ const rig=group(houseGroups.foyer,14.17,-44.83,approvedLayout32?75.75:94),g=new T.Group();rig.rotation.y=pi/2;
  roundBox(g,0,0,0,3.87,5.6,.64,0x473329,.17);
  roundBox(g,0,0,.31,3.73,5.45,.31,0xb87031,.12);
  roundBox(g,0,.04,.49,3.31,4.96,.14,ink,.065);

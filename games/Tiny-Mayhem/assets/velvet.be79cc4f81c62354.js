@@ -658,6 +658,7 @@ function* velvet36(h){
  const scrap=new T.Group();reel(scrap,0,0,0,2,G);const core=show(scrap,-118,4.88,-103.21);
  action(-105,2.98,-94,'Stamp the bellows',()=>{
     lit=time;sfx('floor8');glow(-105,3.2,-94,16,Mint);
+    h.marlow42?.hear(h.world(-105,2.98,-94),3.3,'slate');
     if(!get('pour36'))return h.toast('A dry storm','Try the rain drum by the window first.');
     set('foley36');h.toast('Something came loose','Check the brass spool under the thunder sheet.')
  },5);
@@ -673,7 +674,7 @@ function* velvet36(h){
  // Three surfaces to walk on. The Foley desk records the actual run, then
  // the two little boots retrace it when you turn the playback lever.
  const traces=[[-129,-69,0x886b5c],[-105,-49,0x7ba699],[-73,-41,0xba7943]];
- let trace=0,was=-1,playing=-20;
+ let trace=0,was=-1,playing=-20,beat42=-1;
  const shoe=new T.Group();for(let s of S){
    roundBox(shoe,s*1.04,.35,.15,1.66,.68,3.12,D,.16);
    roundBox(shoe,s*1.04,.94,.24,1.6,.63,2.91,R,.25);cyl(shoe,s*1.04,1.59,-.34,.78,1.47,R,14);cyl(shoe,s*1.04,2.4,-.34,.82,.26,G,18)
@@ -700,12 +701,17 @@ function* velvet36(h){
    const f=(t-playing)*.78;
    if(f>=0&&f<3){
      const a=traces[recorded[Math.floor(f)]];
+     if(beat42!==Math.floor(f)){
+       beat42=Math.floor(f);
+       h.marlow42?.hear(h.world(a[0],.8,a[1]),4.7,'foley');
+       sfx(['click8','shop.winder','pad'][recorded[beat42]])
+     }
      pair.position.set(a[0]-6+12*(f%1),.65+abs(sin(f*pi*4)),a[1]);pair.rotation.y=pi*.5;pair.rotation.z=.16*sin(f*pi*4)
    }else{pair.position.set(-51,.08,-33);pair.rotation.y=pair.rotation.z=0}
  });
  action(-50,1,-33,'Play the footsteps',()=>{
    if(trace!==7)return say('Somebody’s footsteps','“Run over gravel, tiles and floorboards. Push red to hear the invisible man.” Three trays lie across the studio floor. They remember the order you ran.');
-   playing=time;sfx('carousel.wind');win('feet36','The invisible man')
+   playing=time;beat42=-1;sfx('carousel.wind');win('feet36','The invisible man')
  },4.8);
  task('feet36','The invisible man','Cross all three sound trays on foot in one visit. Play them back at the red plunger by the boots.',-50,1,-33);
  yield;
@@ -801,6 +807,10 @@ function* velvet36(h){
  tick((dt,t,p)=>{
    const free=get('lamp36');
    L.visible=!!free;cup.rotation.z=free?0:.042*sin(7*t);
+   const june=h.marlow42;
+   if(june?.enabled&&june.p.y<27&&hypot(june.p.x+122,june.p.z-46)<49){
+     cup.rotation.z=0;wings[0].rotation.y=.28;wings[1].rotation.y=-.28;return
+   }
    if(free){
      L.position.set(-122+.74*sin(1.54*t),2.51+.45*sin(4*t),46.45+.55*cos(1.54*t));
      L.rotation.y=atan2(p.x-L.position.x,p.z-L.position.z);
@@ -843,8 +853,8 @@ function* velvet36(h){
  },4.11);
  const film=picture36(h);let encore=false,viewX=0,watch=false,angle=.432;
  function play(extra){
-   encore=extra;start=time;showing=true;
-   if(!ride&&!visit31){
+   encore=extra;start=time;showing=true;h.screening42?.();
+   if(!ride){
      viewX=camera.aspect<1.29?-78:-102;angle=viewX===-78?.342:.478;
      h.jump(viewX,.13,69,-pi/2);pitch=angle;lookTime=16.4;watch=true;
      h.lens36=3.10;cameraStep(.02,true);
@@ -965,7 +975,7 @@ function* velvet36(h){
  },4.6,()=>!get('loop36'));
  // Three finger-sized mattes. Two surround the old house view, one hides
  // behind a pile of prints and one is still tucked into the programme rack.
- const hidden=[[-115,53,24],[-111,53,112],[-76,53,112]];
+ const hidden=[[-115,53,24],[-111,53,112],[-76,53,109.6]];
  for(let i=0;i<3;i++){
    const [x,y,z]=hidden[i];
    for(let j=0;j<3;j++)tin(x+4.53,y-1+1.22*j,z+(i?-.61*j:3+.61*j),3.83,[J,R,D][j]);
@@ -2256,18 +2266,41 @@ function* shellVelvet37(h){
   }
   for(let i=0;i<7300;i++){ctx.fillStyle=i%2?'#4700150f':'#ffdfbb15';ctx.fillRect(W*rng(),H*rng(),.67,5*rng())}
  })}):null;
- // Room-side hinges sit just proud of the trim. A full 180 degree swing
- // takes place in the bedroom or study, never over a gallery or its rail.
- // The pair at the club has half the turning radius to clear its race table.
+ // Both bedroom doors run toward the bath, on the inside of each bedroom.
+ // Recess the gallery-side pulls and stand the track off the casing so that
+ // the wider brass details clear both jambs as the doors open.
+ function slide41(first,y,x,z,park,full,side){
+   const panel=new T.Group();
+   for(const o of g.children.slice(first)){
+     panel.add(o);o.position.x-=side?x:park;o.position.y-=y;o.position.z-=side?park:z
+   }
+   const leaf=batch(panel);live.add(leaf);
+   const axis=side?'z':'x',start=side?z:x,
+      extent=(full+abs(start-park)),depth=1.28,
+      edgeBox=h.box(side?x:(start+park)/2,y+18,side?(start+park)/2:z,side?depth:extent,35.74,side?extent:depth);
+   edgeBox.door39=true;
+   const place=u=>{
+     const m=mix(start,park,u);
+     leaf.position.set(side?x:m,y,side?m:z);
+     edgeBox[axis]=m+6000;
+     edgeBox[axis+1]=edgeBox.box.min[axis]=m+6000-full/2;
+     edgeBox[axis+2]=edgeBox.box.max[axis]=m+6000+full/2
+   };
+   place(1);
+   (h.slides39??=[]).push({x,y,z,park,full,axis,start,side,place,leaf,edgeBox,u:1,motion:0,hold:0,snd:-1})
+ }
  function roomDoor30(s,f,y,id,span){
   const paired=id===4;
   for(let hand of paired?[1,-1]:[air||id===6?-1:1]){
-   const axis=41.4, offset=.46, angleZ=f*hand, pin=61*f-angleZ*span/2;
+   const axis=41.4, offset=1.06, angleZ=f*hand, pin=61*f-angleZ*span/2;
    const X=v=>s*(axis+offset+v),Z=t=>pin-angleZ*t;
    const panel=(t,a,v,w,H,d,k,solid=false)=>b(X(v),y+a,Z(t),d,H,w,k,solid);
    const size=span/(paired?2:1),mid=size*.5,stile=paired?.86:1.2,wood=stained29,
     paint=air?(id===3?0x224568:0x418eab):id===0?0x2c695c:id===5?0x2b4755:id===4?0x772e28:id===6?0x984633:0x814e35;
-   panel(mid,17.96,0,size-.26,35.52,.76,wood,true);
+   b(X(0),y+37.54,53*f,1.51,1.26,34.6,wood);
+   b(X(.42),y+37.59,53*f,.83,.41,34.52,brass);
+   const first=g.children.length;
+   panel(mid,17.96,0,size+.19,35.52,.76,wood);
    for(let v of [-1,1]){
     for(let t of [.15+stile/2,size-.15-stile/2])panel(t,17.96,v*.394,stile,35.47,.082,wood);
     for(let [a,h] of [[1.67,2.91],[15.64,2.27],[34.67,2.06]])panel(mid,a,v*.397,size-.32-2*stile,h,.091,wood)
@@ -2277,6 +2310,14 @@ function* shellVelvet37(h){
     const w=(size-2*stile-.36)/n,glazed=glass&&a>20;
     for(let j=0;j<n;j++){
      let u=.18+stile+(j+.5)*w;
+     panel(u,a,-.418,w-.19,H,.069,dark);
+     panel(u,a,-.472,w-.62,H-.44,.051,paint);
+     panel(u,a,-.528,w-1.03,H-.92,.048,glazed?0xf5d5a4:wood);
+     if(glazed){
+       for(let s of [-1,1])panel(u,a+s*5.64,-.593,w-.92,.23,.073,dark);
+       b(X(-.62),y+a,Z(u),.103,1.51,1.51,brass).rotation.x=pi/4;
+       b(X(-.69),y+a,Z(u),.061,.94,.94,paint).rotation.x=pi/4
+     }
      panel(u,a,.417,w-.19,H,.085,dark);
      panel(u,a,.476,w-.62,H-.44,.067,paint);
      panel(u,a,.531,w-1.03,H-.92,.064,glazed?(id===0?0xf3c786:id===5?0x91baac:0xf5d5a4):wood);
@@ -2287,23 +2328,36 @@ function* shellVelvet37(h){
      }
     }
    }
-   for(let a of [3.64,17.96,32.29]){
-    panel(.06,a,-.43,1.54,1.62,.23,bronze);
-    cylY(s*axis,y+a,pin,.185,1.88,brass,12)
+   for(let t of [2,14]){
+      panel(t,36.28,0,.71,1.95,.41,bronze);
+      cylY(X(.92),y+37.5,Z(t),.58,.39,brass,12).rotation.z=pi/2
    }
-   // Small round brass knobs on both sides and a stop for the return knob.
+   // Shallow recessed pull against the jamb. Knob on the room side.
    let latch=size-1.36;
    for(let v of [-1,1]){
     panel(latch,16.08,v*.552,1.28,3.93,.176,bronze);
     panel(latch,16.09,v*.676,1.09,3.74,.104,brass);
     panel(latch,15.29,v*.756,.19,.74,.076,dark);
     orb(X(v*.793),y+15.49,Z(latch),.094,.24,.24,black);
+    if(v<0){panel(latch,17,-.759,.47,1.49,.08,dark);continue}
     panel(latch,16.89,v*.89,.32,.35,.45,bronze);
     orb(X(v*1.21),y+16.89,Z(latch),.45,.54,.54,brass)
    }
-   panel(size-1.82,.94,-.88,.49,.51,.94,bronze);
-   panel(size-1.82,.94,-1.345,.59,.57,.12,black);
-   h.shade(X(0),y+.033,Z(mid),5.4,size+4.2,.46)
+   // A brass ticket lozenge repeats the crescent and star on June's playbill.
+   for(let v of [-1,1]){
+     const h0=15.64;
+     b(X(v*.501),y+h0,Z(mid),.142,2.51,2.51,bronze).rotation.x=pi/4;
+     b(X(v*.594),y+h0,Z(mid),.13,2.08,2.08,brass).rotation.x=pi/4;
+     b(X(v*.673),y+h0,Z(mid),.102,1.79,1.79,paint).rotation.x=pi/4;
+     if(f<0){
+       cylY(X(v*.748),y+h0,Z(mid),.761,.113,brass,18).rotation.z=pi/2;
+       cylY(X(v*.803),y+h0+.143,Z(mid+v*.19),.622,.081,paint,18).rotation.z=pi/2
+     }else{
+       for(let d of [-1,1])b(X(v*(d>0?.778:.749)),y+h0,Z(mid),.087,.61,1.36,brass).rotation.x=d*pi/3;
+       b(X(v*.825),y+h0,Z(mid),.072,.62,1.33,brass)
+     }
+   }
+   slide41(first,y,X(0),61*f,Z(mid),16.19,true)
   }
  }
  const lift30=scale30.cm(scale30.rail)-12.35;
@@ -2490,22 +2544,14 @@ function* shellVelvet37(h){
    facade(0,-125,0,y,y?5:1).windowAt(39,150,95,32);
    if(y)facade(0,-125,0,y,8).windowAt(-39,39,0,31);else doorBack(-27);
    const front=facade(0,125,pi,y,8);
-   front.fill(116,150);front.fill(40,76);front.fill(-40,40);
+   front.fill(116,150);front.fill(40,76);
+   if(y)front.fill(-40,40);
+   else{front.fill(-40,-11);front.fill(11,40);front.fill(-11,11,36)}
    facade(0,125,pi,y,y?7:3).windowAt(-150,-40,-94,25);
    if(y===0){
-     front.rect(0,18.13,1.6,22,36,1.45,dark);front.door(0);
-     for(let d of S){
-       front.rect(d*4.99,18,2.44,9.94,35.78,.62,teal);
-       front.rect(d*4.99,23.93,2.78,7.31,16.43,.32,brass);
-       front.rect(d*4.99,23.93,2.97,6.73,15.81,.3,0x20334c);
-       front.rect(d*4.99,7.66,2.98,7.21,10.48,.58,0x19404d);
-       front.rect(d*4.99,7.66,3.31,6.04,9.39,.24,0x286074);
-       for(let j of S)orb(d*4.99,23.93+j*5.2,121.76,.54,.54,.24,glass);
-       front.rect(d*1.53,16.18,3.29,1.52,4.02,.45,bronze);orb(d*1.53,16.14,120.98,.68,.68,.82,brass);
-       front.lamp(d*17.6,25)
-     }
+     front.door(0);threshold43(h,true,0,0,124.5,36);
+     for(const d of S)front.lamp(d*17.6,25);
      h.box(0,18,122.76,20,36,1.86);
-     front.rect(-4.87,12.91,3.53,6.48,2.02,.27,brass);front.rect(-4.87,12.87,3.74,5.76,1.37,.21,navy)
    }
    yield
  }
@@ -2599,9 +2645,12 @@ function* shellVelvet37(h){
   let xt=(u,d)=>co*u-si*(D+d),zt=(u,d)=>-si*u-co*(D+d);
   const panel=(u,y,d,w,ht,t,c)=>b(xt(u,d),y,zt(u,d),si?t:w,ht,si?w:t,c);
   let grove=[];
-  panel(0,7.5,33,352,17,1,0xd98f55);
-  panel(0,15.86,33,352,1.06,1.24,0xffcd89);
-  for(let j=-8;j<=8;j++)panel(j*22,8.55,33,1.41,18,1.54,0xe9ad72);
+  const gate43=wall===2;
+  for(const sign of gate43?[-1,1]:[0]){
+    panel(sign*106,7.5,33,sign?140:352,17,1,0xd98f55);
+    panel(sign*106,15.86,33,sign?140:352,1.06,1.24,0xffcd89);
+  }
+  for(let j=-8;j<=8;j++)if(!gate43||abs(j)>1)panel(j*22,8.55,33,1.41,18,1.54,0xe9ad72);
   if(wall===2){
    panel(0,-.55,105,480,1,47,0x697587);panel(0,-.27,75,475,.86,13,bone);
    for(let j=-9;j<=9;j++)panel(18*j,.019,105,9,.14,.91,white)
@@ -2609,7 +2658,10 @@ function* shellVelvet37(h){
   for(let j=-2;j<=2;j++){
    const u=j*111+14,s=.73+.25*random(),v=wall*211+j,x=xt(u-43,72),z=zt(u-43,72);
    grove.push([x,z,s,.87+.32*random()]);
-   for(let f=0;f<3;f++)orb(xt(u-14+f*11,45),9+random()*7,zt(u-14+f*11,45),13,10+random()*11,13,farLeaf[(f+wall)%4]);
+   for(let f=0;f<3;f++){
+     const dx=gate43&&j===0?(f===0?43:-38-f*7):u-14+f*11;
+     orb(xt(dx,45),9+random()*7,zt(dx,45),13,10+random()*11,13,farLeaf[(f+wall)%4])
+   }
    let clev=60+25*random(),d=189+random()*18;
    panel(u,clev/2,d,91,clev,76,facades[(j+wall+2)%4]);
    for(let k of [-1,1]){
@@ -2617,7 +2669,8 @@ function* shellVelvet37(h){
     if(si)roof.rotation.x=-k*si*.42;else roof.rotation.z=-k*co*.42;
     for(let m of [.25,.7]){
      panel(u+k*23,clev*m,d-38.6,21,19,1.6,white);
-     panel(u+k*23,clev*m,d-39.56,18,16,.51,night?glass:0x6591b0);
+     const pane=panel(u+k*23,clev*m,d-39.56,18,16,.51,0x6591b0);
+     if((j*2+k+wall+(m>.5?2:0))%3===0)pane46(g,pane,29);
      panel(u+k*23,clev*m,d-39.86,.87,16,.53,cream);
      panel(u+k*23,clev*m,d-39.86,18,.87,.62,cream)
     }
