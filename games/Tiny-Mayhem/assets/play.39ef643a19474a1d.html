@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101D3B">
+<title>Tiny Mayhem • Smash Circuit v9.0.6</title>
+<!-- Tiny Mayhem palette 15 -->
+
+
+<link rel="preload" href="lilita.250ffbe676bc8cf5.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="nun.3393d4ba18b988c6.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="hud.f09ba94c274fc2e0.css">
+<script defer src="diagnostics.f49a8d5aa83fb984.js"></script>
+<script defer src="three.19123dd463ce0917.js"></script>
+<script defer src="models.8397bcfdbac723a5.js"></script>
+<script defer src="runtime.5d1f8e4cc5154392.js"></script>
+<script defer src="basement.55d185e3104fef52.js"></script>
+<script defer src="garden.f72f821a710fe4a7.js"></script>
+<script defer src="adventure.406d925fa2db5c49.js"></script>
+<script defer src="finch.e4370cd4062e2ed2.js"></script>
+<script defer src="buttercup.920d7f43d71d6fc6.js"></script>
+<script defer src="residences.29e1bd441fe3195d.js"></script>
+<script defer src="gardens.cdd983e5d3169d18.js"></script>
+<script defer src="floorplay.462206bd3b95cbce.js"></script>
+<script defer src="someone.9e673eb78ad00245.js"></script>
+<script defer src="velvet.be79cc4f81c62354.js"></script>
+<script defer src="architecture.fba85b6b6448a75b.js"></script>
+<script defer src="bell.da22c9948d09d88e.js"></script>
+<script defer src="aviator.3744186d08833a70.js"></script>
+<script defer src="court-houses.1b9f3fb756e61d03.js"></script>
+<script defer src="beyond.e09ff06f377a2f9e.js"></script>
+<script defer src="boot.b2d924ce59080630.js"></script>
+<script defer src="sounds.455e0bec92222385.js"></script>
+<link rel="preload" as="image" crossorigin href="album.af360f26bdc548fd.webp"></head>
+<body>
+<canvas id="view" tabindex="-1"></canvas>
+<div id="loading"><img class="wash" alt=""><img id="poster" alt="Tiny Mayhem"><div class="unpack" role="status">Unpacking the toy box…</div></div>
+<div id="panel13" hidden><section><button id="dismiss13" aria-label="Close">×</button><div id="content13"></div></section></div>
+
+<div id="err" hidden></div>
+<div id="viewer" hidden><button class="round" id="viewClose" aria-label="Return to room" data-icon="close"></button><div id="sceneTitle"></div></div>
+<div id="lift10" aria-hidden="true"></div>
+<div id="story8" hidden><section><div id="story8inner"></div><button id="story8close">Back to play</button></section></div>
+<div id="hud" hidden><div id="sting"></div>
+  <div id="tl">
+    <button id="task" aria-label="Missions" title="Missions (M)"><span data-icon="star"></span><div class="copy"><div id="taskName"></div><div class="track"><i id="progress"></i></div></div><span id="taskNow"></span></button>
+    <div id="scoreRow"><div id="score"><span data-icon="bolt"></span><span id="pts">0</span><span id="combo"></span></div><button id="houseBtn" title="House map (H)" aria-label="House map and fast travel"><svg viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-3 8 3 7-3v17l-7 3-8-3-7 3Z" fill="var(--tm-cream)"/><path d="M9 2v17m8-14v17"/><circle cx="15" cy="11" r="3.2" fill="var(--tm-antenna)"/></svg><span id="mapText">Map</span></button></div>
+    <div id="bugbar" hidden><span id="bugHearts"></span><b id="bugName"></b><div id="bugHp" hidden><i></i></div></div>
+    <div id="alarm" hidden><div><span id="alertName"></span><div class="track"><i id="heatFill"></i></div></div><div id="hearts" aria-label="Shields"><i></i><i></i><i></i></div></div>
+  </div>
+  <div id="tr"><button class="round" id="audio" aria-label="Sound" title="Toggle sound"></button><button class="round" id="full" aria-label="Fullscreen" title="Fullscreen (F)" data-icon="full"></button><button class="round" id="pause" title="Pause (Esc)" aria-label="Pause" data-icon="pause"></button></div>
+  <div id="aim"></div><div id="fuel" class="track" hidden><i></i></div><div id="way" hidden><b></b><span></span></div>
+  <button id="activeChallenge" hidden></button><div id="toast" style="opacity:0"></div>
+  <div id="tipbar"></div><div id="touchHint">Left to move · Right to look · ↑ twice to boost</div>
+  <div id="br"><button id="rideBtn" class="round" title="Rides (V)" aria-label="Rides" data-icon="wheel"></button><button id="gun" title="Toy box (Q to cycle)" aria-label="Toy box"></button></div>
+  <div id="stick"><i></i></div>
+  <div id="pad"><button class="round" id="power" title="Power (C)" aria-label="Special move"></button><button id="aux" class="round" data-icon="wheel" aria-label="Rides"></button><button id="jump" class="round" data-icon="up" aria-label="Jump and jetpack"></button><button id="down" class="round" data-icon="down" aria-label="Descend" hidden></button><button id="fire" class="round" data-icon="fire" aria-label="Fire"></button></div>
+  <button id="context" hidden></button>
+</div>
+<div id="overlay" hidden><div class="panel"><header><div class="logo brand15" role="img" aria-label="Tiny Mayhem"></div><button class="round" id="close" data-icon="close" aria-label="Close"></button></header><div class="tabs"></div><div id="page"></div><div class="foot"><button data-tab="6">‹ Menu</button><button id="home">Spawn</button><button id="reset">Rebuild house</button><button id="resume" class="cta">Play</button></div></div></div>
+
+
+<div hidden><img src="astro.bb4cbb78932f1692.webp" fetchpriority="low" alt=""><img src="rags.064002a3d953020b.webp" fetchpriority="low" alt=""><img src="kage.3e999975ef09457f.webp" fetchpriority="low" alt=""><img src="wordmark.6872e3dcfe7ca2b4.svg" fetchpriority="low" alt=""><img src="astro-tool-1.8e4e5341c486fdfa.webp" fetchpriority="low" alt=""><img src="astro-tool-2.073271945b01fd4e.webp" fetchpriority="low" alt=""><img src="astro-tool-3.76a6d8da941b2746.webp" fetchpriority="low" alt=""><img src="rags-tool-1.18f2489b51d0921d.webp" fetchpriority="low" alt=""><img src="rags-tool-2.334ed2eed1f97ff8.webp" fetchpriority="low" alt=""><img src="rags-tool-3.9375470d015b418d.webp" fetchpriority="low" alt=""><img src="kage-tool-1.f6888ddd0aa99ef0.webp" fetchpriority="low" alt=""><img src="kage-tool-2.6c50fac68ac40392.webp" fetchpriority="low" alt=""><img src="kage-tool-3.614846a09e48b487.webp" fetchpriority="low" alt=""><img src="astro-skin-2.dd1a5d1507472ce4.webp" fetchpriority="low" alt=""><img src="astro-skin-3.60cb31649326437a.webp" fetchpriority="low" alt=""><img src="rags-skin-2.7e8b0118a757ef92.webp" fetchpriority="low" alt=""><img src="rags-skin-3.7884c648b319f6d5.webp" fetchpriority="low" alt=""><img src="kage-skin-2.4c7f81a40b60c376.webp" fetchpriority="low" alt=""><img src="kage-skin-3.958ed82baff91113.webp" fetchpriority="low" alt=""></div></body></html>
