@@ -126,7 +126,7 @@ header h1 em{font-style:normal;color:var(--gold)}
 #art{inset:0;margin:auto;max-width:none;width:100%;height:100%;mask-image:none}
 #home:after{background:linear-gradient(90deg,#07132cdc 0%,#07132c40 25%,transparent 43%),linear-gradient(0deg,#0816305c,transparent 22%)}
 #cover{object-fit:cover;object-position:50% 50%}
-#mark14{pointer-events:auto;touch-action:none;-webkit-user-drag:none;-webkit-touch-callout:none;display:block;width:100%;filter:drop-shadow(0 6px 2px #0711256b);transform:rotate(-3deg);animation:land14 .65s ease-out both}
+#mark14{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;display:block;width:100%;filter:drop-shadow(0 6px 2px #0711256b);transform:rotate(-3deg);animation:land14 .65s ease-out both}
 @keyframes land14{0%{scale:.7;opacity:.3;rotate:7deg}55%{scale:1.045;opacity:1;rotate:-3deg}100%{scale:1;rotate:0deg}}
 #identity14{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;left:2.3%;top:0;height:100%;width:min(33vw,59vh);gap:3.1vh;z-index:2}
 #actions{position:static;width:80%;max-width:none;transform:none;grid-template-columns:1fr;gap:clamp(9px,2.45vh,30px)}
@@ -197,8 +197,10 @@ nav{align-items:center}
 }
 
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.caption47 i{display:inline-block;vertical-align:middle;margin-left:3px;border-block:.3em solid transparent;border-left:.48em solid #101d3b}
 
 #hub{align-self:stretch;border-radius:25px}
+@media(max-aspect-ratio:1/1) and (min-width:600px){#home #actions .big{padding-left:3%;padding-right:3%;gap:.18em;font-size:min(2.85vw,30px)}}
 @media(min-aspect-ratio:128/100) and (max-aspect-ratio:150/100){
  #art{inset:0;top:0;height:100%;mask-image:none}
  #cover{object-fit:cover;object-position:100% 50%}

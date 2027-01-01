@@ -106,6 +106,7 @@ function frameLane17(dt){
  sky.color.setHex(dark?0xb2c4ff:0xfffaff);sky.groundColor.setHex(dark?0x9672b6:0xc7c5ab);sky.intensity=dark?1.02:1.61;
  sun.color.setHex(dark?0x7484ff:0xffedc4);sun.intensity=dark?1.32:2.28;
  fill.color.setHex(0x99d4ff);fill.intensity=dark?.46:.75;
+ frameLight46(1);
  if(sky17){sky17.position.copy(player).sub(laneRoot17.position);sky17.material.uniforms.dusk.value=dark?1:0}
  airLife25(laneRoot17);airLife25(courtRoot18);if(sky17?.birds25)sky17.birds25.visible=!dark&&detail25()>0;paintSky18(dark);if(starfield17)starfield17.visible=!!dark;
  for(let r of rides)r.obj.visible=r===ride||ownsRide13(r.i)&&r.obj.position.x>5000&&r.obj.position.distanceToSquared(player)<79000
@@ -531,7 +532,7 @@ function walk25(g,x,z,width,height,d,col,i,zone){
  }
 }
 function windowTrim25(g,x,y,z,w,h,warm=false,fancy=false){
- panel25(g,warm?13:fancy?9:8,x,y,z,w,h,0);
+ pane46(g,panel25(g,warm?13:fancy?9:8,x,y,z,w,h,0),g.userData.lot25?.num);
  const ledge=fancy?0xfed9ae:0xf8dec2;
  for(let s of [-1,1]){
    cube(g,x+s*(w*.5+.72),y,z+.19,.48,h+1.25,.83,ledge);
@@ -1067,7 +1068,7 @@ function* nooks36(g){
 }
 
 function* street17(){
- lamps25(laneRoot17,false);
+ lamps25(laneRoot17,false);porch46(laneRoot17);
  yield;let g=new T.Group(),rng=seed8(1724),cream=0xffedcb,navy=0x263751;
  yield;for(let i=0;i<36;i++){
   yield;let a=tau*i/36,R=550+200*rng(),x=R*cos(a),z=R*sin(a),h=147+159*rng();
@@ -1429,7 +1430,7 @@ function popUp17(){
      if(ride&&b.center.distanceToSquared(player)<(b.r+(ride.i===3?4:2.52))**2){b.hit();continue}
      // A sprint can kick up a drift just like a passing wheel. Walking
      // ordinarily, inspecting with the ruler and walking above it are safe.
-     if(!tour31&&!ride&&grounded&&sprint10>.66&&vel.lengthSq()>164&&kind!=='pot'&&
+     if(!ride&&grounded&&sprint10>.66&&vel.lengthSq()>164&&kind!=='pot'&&
         abs(py-y)<.4&&dd<(b.r+.32)**2){b.hit();continue}
      const s=size*(dd<164*164?1:clamp((217-sqrt(dd))/53,0,1));
      const sway=kind==='clock'?.064*sin(t*1.84+w)+.01*sin(t*4.8+u):0;
@@ -1833,7 +1834,7 @@ function lawnBox17(g,lot,x,z,n,col){
   cube(s,0,19.41,5.55*k-1,4.21,.58,.29,milk);
  }
  cube(s,3.03,20.39,1,.53,5.12,.53,0xf13c33);cube(s,3.03,22.09,-.12,.54,2.11,2.74,0xf13c33);
- if(n===26){
+ if(n===26||n===27){
    cube(s,0,20.01,-6.52,4.88,.862,.26,0xe5b45f);
    cube(s,0,19.97,-6.682,4.49,.466,.123,0x131f3b);
    cube(s,0,20.345,-6.86,4.85,.163,.664,0xffdc96).rotation.x=.22
@@ -1959,7 +1960,7 @@ function* homeLot17(l){
  yield;shade(0,0,184,218,36,.54);yield;shade(0,.165,192,65,26,.55);
  yield;for(let s of [-1,1]){yield;elm17(g,125*s,151,1.21,s<0?0:1,true,box);yield;shade(s*30,.16,167,13,9)}
  // The mailbird's outpost at the garden gate. A pull-cord reaches the grass.
- yield;lawnBox17(g,l,-21.5,105,27,0xd74338);
+ yield;lawnBox17(g,l,-21.5,105,27,0xd74338);letter49(l);
  yield;let cord=group(g,-21.5,0,105);
  yield;rod12(cord,[1.96,18,-6.66],[2.86,2.65,-5.96],.113,0xe94938);yield;ring(cord,2.86,1.86,-5.96,.91,.18,0xffcb35);
  yield;let note=group(live,-18.81,3.11,101.22),letter=new T.Group();
@@ -1983,11 +1984,11 @@ function* homeLot17(l){
    const count=laneCount17('story');
    if(count<5){stats.mailbox17=1;save();return talk16('Pipit','I dropped June’s letter when the lab flashed. Five gold scraps sailed away. I keep hearing voices wherever they landed. Can you find out who’s awake? '+count+' of 5 have answered.',{face:'bird',action:'Read the envelope',go:()=>talk16('The envelope','“To whoever’s still awake.” A little map shows a bicycle, a glass flower, a plane, an owl and a kite.',{face:'note'})})}
    talk16('Pipit','Five replies. Same handwriting? No. Same wish. June asked for someone to play with tomorrow. Every single one of them wrote “Me.”',{face:'bird',action:'Send the replies',go:()=>{
-    win('story');night=true;makeRoom.setNight?.(true);stats.night14=true;save();flashPost17();toast('First post','Golden wings • Look up!',6,4.25)
+    win('story');setHour46(21);save();flashPost17();toast('First post','Golden wings • Look up!',6,4.25)
    }})
  },6.12);
  // A rolled-up star chart tucked into a dropped boot by the porch.
- if(sample32){
+ if(approvedLayout32){
 
   const rubber=(p,rows,col)=>{
    const N=24,pos=[],ix=[];
@@ -2034,8 +2035,8 @@ function* homeLot17(l){
    yield;box(37+9*j,2.64,161+3*j,6.85,5.27,12.85);yield;box(37+9*j,9.39,164+3*j,6.73,9.65,6.75);yield;shade(37+9*j,0,161+3*j,16,23);
  }
  }
- yield;let find=group(live,37,sample32?6.505:14.76,164);
- if(sample32){
+ yield;let find=group(live,37,approvedLayout32?6.505:14.76,164);
+ if(approvedLayout32){
    // June's chart folded around a dark blue core.
    const note=group(find,.12,.04,-.09);note.rotation.z=-.323;
    cyl(note,0,0,0,.534,2.307,cream,24);
@@ -2044,7 +2045,7 @@ function* homeLot17(l){
    cyl(note,0,.36,0,.552,.392,aqua,24);
    starStamp(note,0,.36,.556,.313,0xffed5a)
  }else{yield;starStamp(find,0,0,0,1.32,0xffed5a)}
- yield;action(37,sample32?6.35:14.59,164,'Reach into the boot',()=>{
+ yield;action(37,approvedLayout32?6.35:14.59,164,'Reach into the boot',()=>{
    if(!done('secret'))win('secret');
    talk16('June’s star chart','“Pipit taught me to tell our house from the air. Look for the one star that never moves.” I pinned it to the roof for him.',{face:'note'})
  },4);
@@ -2290,7 +2291,7 @@ function threshold43(lot,inside,x,y,z,H){
  const length=(vel?A:2*A)-.26;
  function slide(){
    if(!door.open||player.y>H||player.z<6101||abs(player.x-6000)>14||
-      lot.bell39?.grab||lot.guest44?.grab||tour31||frozen18())return;
+      lot.bell39?.grab||lot.guest44?.grab||frozen18())return;
    const a=door.open*1.57,c=cos(a),sn=sin(a),r=ride?1.68:.44;
    for(const [,s] of hinges){
      const u=(player.x-6000)*s+A-.26,v=z+6000-player.z;
@@ -2372,7 +2373,7 @@ function* westEnd25(l,air){
  egg=(x,y,z,w,h,d,c)=>oval17(g,X(x),y,Z(z),w,h,d,c,true),
  drop=(x,y,z,w,d)=>yShade11(g,X(x),y+.117,Z(z),w,d,.61),
  rod=(x,y,z,u,v,t,r,c)=>rod12(g,[X(x),y,Z(z)],[X(u),v,Z(t)],r,c,8);
- const corn=air?37.4:sample32?43.67:39.9,vent=air?32:45; // One door per address. Close the outside scenery at the frame.
+ const corn=air?37.4:approvedLayout32?43.67:39.9,vent=air?32:45; // One door per address. Close the outside scenery at the frame.
  box(-3,H/2,D/2,2*W-6,H,D);
  for(let [lo,hi] of [[-W,entry-10],[entry+10,W-6]])b((hi+lo)/2,H/2,D/2,hi-lo,H,D,wall);
  b(entry,(H+corn)/2,D/2,20,H-corn,D,wall);
@@ -2470,7 +2471,7 @@ function* postLot17(l){
  }
  shade(-26,.097,188,53,32,.61);
  // Retired pilot's corrugated hangar. A large clear opening, lined with tool trunks.
- if(sample32){
+ if(approvedLayout32){
 
   const spruce=0x184669,steel=0x335575,ochre=0xd8841a;
   yield;B(74,23.55,248,82,47.1,4,blue,true);
@@ -2539,7 +2540,7 @@ function* postLot17(l){
  yield;l.pad(62,.21,221,37);
  yield;let atlas=group(g,52,20.61,237);yield;atlas.rotation.y=.29;
  yield;B(52,20.76,237,5.27,.76,4.76,red);yield;starStamp(atlas,0,.63,0,1.18,yellow,true);
- yield;if(!sample32){
+ yield;if(!approvedLayout32){
    for(let s of [-1,1]){yield;rod12(g,[74+13*s,3.6,229],[74+13*s,40,229],.23,cream)}
  }else{
    // A desk-sized glider suspended over the storage crates.
@@ -2748,7 +2749,7 @@ function* garage17(lot){
  yield* westEnd25(lot,false);
  for(let i=0;i<25;i++){
   let y=7.92+i*3.55;
-  if(y<(sample32?44:40)){
+  if(y<(approvedLayout32?44:40)){
    B(12,y,175.72,38,.36,.71,0xb8553c);B(87,y,175.72,72,.36,.71,0xb8553c)
   }else B(58,y,175.72,130,.36,.71,0xb8553c)
  }
@@ -2829,7 +2830,7 @@ function* garage17(lot){
  yield;for(let j=0;j<21;j++)B(2+j*4,5.854,162,3.91,.12,26.96,honey);
  yield;B(42,5.42,148.39,84.74,1.34,.7,plaster);
  yield;shade(42,0,160,135,47,.72);
- if(sample32){
+ if(approvedLayout32){
 
   for(let x of [3,24,57,81]){
    yield;
@@ -2886,7 +2887,7 @@ function* garage17(lot){
  B(41,6.12,148.42,13,.078,.804,green);
  B(41,5.942,150.841,13,.058,4.065,green);
  for(let s of [-1,1])B(41+s*5.81,5.976,150.84,.242,.026,4.04,gold);
- if(sample32){
+ if(approvedLayout32){
 
   yield;B(42,48.302,162,89,2.6,32,green,true);
   B(42,48.56,146,90,1.16,1.32,white);
@@ -3587,8 +3588,9 @@ function* glass17(lot){
    B(x+s*6.39,11.2,151.7,1.5,.94,11.13,cream,true)
   }
  }
+ yield;glassGate51(lot);
  // Arching hedge enclaves. Cluster the flower heads so they read from the kerb.
- yield;for(let [x,z] of [[-132,181],[-119,111],[-80,106],[-15,142],[6,138],[48,140],[106,119],[134,154],[136,209]]){
+ yield;for(let [x,z] of [[-152,181],[-116,111],[-80,106],[-15,142],[6,138],[48,140],[106,119],[134,154],[136,209]]){
    yield;shade(x,0,z,42,23,.45);yield;box(x,2.34,z,15.1,4.69,8);
    yield;for(let j=0;j<7;j++){
     yield;let a=x+(j-3)*2.4,b=z+sin(j)*1.72,u=2.48+rand()*1.41;
@@ -3602,7 +3604,7 @@ function* glass17(lot){
  }
  yield;for(let j=0;j<133;j++){
    yield;let x=rand()*277-139,z=99+66*rand();
-   yield;if(abs(x-23)<6&&z>149||z>144&&x>29&&x<122||x<89&&x>-57&&z<116||
+   yield;if(x< -124||abs(x-23)<6&&z>149||z>144&&x>29&&x<122||x<89&&x>-57&&z<116||
     abs(x+44)<13||abs(x-76)<13||x< -20&&x> -71&&z>151||
     x>-92&&x< -55&&abs(z-123)<7||abs(x-8)<8&&z<129)continue;
    yield;for(let a=0;a<4;a++)leaf(g,x,.05,z,a*1.61+j,.55+rand()*.7,.17+rand()*.27,.67+rand()*1.07,a%2?0x539337:0xbada42);
@@ -3916,7 +3918,7 @@ function* cinema17(lot){
    yield;if(x===0||x===90)continue;
    yield;let a=x===-82?18:14;
    yield;B(x,y,197.44,a+2,25,1.52,bone);yield;B(x,y,196.55,a,23,.59,ink);
-   yield;if(y>55&&x===-28)B(x,y+2,196.12,a-1,17,.41,light);else panel25(g,8,x,y+2,195.98,a-1,17,0,0xa5a3d6);
+   yield;if(y>55&&x===-28)B(x,y+2,196.12,a-1,17,.41,light);else pane46(g,panel25(g,8,x,y+2,195.98,a-1,17,0,0xa5a3d6),28);
    yield;for(let s of S){
     yield;B(x+s*(a*.5+3.8),y,197,5.64,23,1,roof);
     yield;for(let j=0;j<6;j++)B(x+s*(a*.5+3.75),y-9+j*3.6,196.33,5.62,.54,.47,dusk)
@@ -4470,7 +4472,7 @@ function frontMat17(){
 function laneAction17(a,j){
  if(!a.startsWith('lane'))return false;
  if(a.startsWith('lanePick')){pick17=j;openMenu(5);return true}
- if(a==='laneNight'){night=!night;makeRoom.setNight?.(night);stats.night14=night;frameLane17(0);save();openMenu(5);return true}
+ if(a==='laneNight'){setHour46(night?11:0);frameLane17(0);save();openMenu(5);return true}
  resume();
  if(a==='laneDoor'){let picked=pick17;goLane17();if(picked>=0&&picked!==1)follow17(picked,false)}
  else if(a==='laneFront')frontMat17();

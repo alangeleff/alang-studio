@@ -435,7 +435,7 @@ function* pilotDoors41(h){
  }
 
  function tick(dt,t,p,owner){
-   const enabled=owner?.enabled&&!tour31,mate=owner?.other44;
+   const enabled=owner?.enabled,mate=owner?.other44;
    hand.weight=0;
    if(enabled)owner.doorHand=null;
    if(mate?.enabled)mate.doorHand=null;
@@ -451,7 +451,7 @@ function* pilotDoors41(h){
      const resident=abs(occupant.y-d.y)<17,present=p.y>=d.y-3.45&&p.y<d.y+39.5;
      const trigger=clamp(6.5+.51*(b.speed||0),13.8,25.5);
      const near=(q,w,H)=>abs(q[a]-mid)<w&&abs(q[n]-limit)<H;
-     if(resident&&near(occupant,16,trigger)||present&&near(p,ride?15:11,ride?25:15)||mate?.enabled&&abs(mate.p.y-d.y)<17&&near(mate.p,16,24)||enabled&&abs(owner.p.y-d.y)<17&&near(owner.p,16,24))d.hold=t+2.38;
+     if(resident&&near(occupant,16,trigger)||present&&near(p,ride?15:11,ride?25:15)||h.pet47&&abs(h.pet47.level-d.y)<5&&near(h.pet47.at,12,15)||mate?.enabled&&abs(mate.p.y-d.y)<17&&near(mate.p,16,24)||enabled&&abs(owner.p.y-d.y)<17&&near(owner.p,16,24))d.hold=t+2.38;
      if(resident&&d.u<.78&&near(occupant,10,trigger+3.2)){
        const delta=occupant[n]-limit,k=d.leaf.position[a]+(d.side?Math.sign(d.start-d.park)*6.64:d.y?-5.79:2.34);
        const w=clamp((trigger+3.2-abs(delta))/3.2,0,1)*clamp((.78-d.u)*4,0,1)*clamp((10-abs(occupant[a]-k))/4,0,1);
@@ -704,6 +704,7 @@ function* shellPilot37(h){
  function floor(x0,x1,z0,z1,y,solid=true,material=floorMat){
   let x=(x0+x1)*.5,z=(z0+z1)*.5,w=x1-x0,d=z1-z0;
   if(solid){b(x,y-1.1,z,w,1.8,d,cream);h.box(x,y-1,z,w,2,d)}
+  if(y===0&&x0===-150&&z0===-13&&z1===13)return splitFloor50(sheet,x0,x1,z0,z1);
   sheet(x,y+.017,z,w,d,0,material,true,0,min(1,w/108),0,min(1,d/110))
  }
 
@@ -1463,7 +1464,8 @@ function* shellPilot37(h){
     if(si)roof.rotation.x=-k*si*.42;else roof.rotation.z=-k*co*.42;
     for(let m of [.25,.7]){
      panel(u+k*23,clev*m,d-38.6,21,19,1.6,white);
-     panel(u+k*23,clev*m,d-39.56,18,16,.51,night?glass:0x6591b0);
+     const pane=panel(u+k*23,clev*m,d-39.56,18,16,.51,0x6591b0);
+     if((j*2+k+wall+(m>.5?2:0))%3===0)pane46(g,pane,29);
      panel(u+k*23,clev*m,d-39.86,.87,16,.53,cream);
      panel(u+k*23,clev*m,d-39.86,18,.87,.62,cream)
     }
@@ -1614,7 +1616,7 @@ function* shellPilot37(h){
 
    }
    for(const [u,v,l,a] of outlines37[y?1:0])edgeShadow(u,v,l,a);
-   if(!night)for(let [x,base,z,a,width] of sunspots){
+   for(let [x,base,z,a,width] of sunspots){
     if(base!==y)continue;
     ctx.save();ctx.translate(x,z);ctx.rotate(-a);ctx.transform(1,0,-.34,1,0,0);
     let grad=ctx.createLinearGradient(0,6,0,44);
@@ -1626,7 +1628,7 @@ function* shellPilot37(h){
    if(y){ctx.clearRect(-28.14,-103.39,63.28,39.78);ctx.clearRect(-half-.1,32.9,2*half+.2,68.2)}
   });
   const patch=mesh(g,new T.PlaneGeometry(300,250),new T.MeshBasicMaterial({transparent:true,depthWrite:false,map}),0,y+.032,0);
-  patch.rotation.x=-pi/2;
+  patch.rotation.x=-pi/2;print46(patch.material);
   yield
  }
  // LIGHTS26

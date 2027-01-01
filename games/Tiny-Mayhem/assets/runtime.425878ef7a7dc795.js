@@ -325,8 +325,7 @@ function contact(){
    const d=o.r*2.88,runway=home26.num===26&&H===52&&x>=6084&&x<=6108&&z>=6019&&z<=6099;
    blob(x,H+(runway?.215:.157),z,d,d*.84)
  }
- if(visit31)visit31.footprints();
- if(!ride&&!peek&&!tour31){
+ if(!ride&&!peek){
   const {x,y,z}=player,f=walkingFlight10(x,z,y,0);
   let deck=f&&f.across(x,z)<f.run-.18&&f.along(x,z)>.48&&f.along(x,z)<f.len-.48&&abs(f.level(x,z)-y)<.63?f:null;
   let surface=deck?f.slope(x,z)+f.offset:floorAt(x,y,z);
@@ -338,6 +337,10 @@ function contact(){
   }
   blob(x,surface,z,1.87,1.36,0,deck);
   blob(x-.28,deck?f.slope(x-.28,z+.49)+f.offset:surface,z+.49,1.13,2.73,-.5,deck)
+ }
+ if(ride?.i===4&&ride.obj.visible&&sc<1699){
+  const {x,y,z}=player,f=home26?.roll50?y:floorAt(x,y+.14,z);
+  if(y-f<9)blob(x,f,z,7.18,5.66,-rideYaw)
  }
  shadows2.count=sc;upload25(shadows2.instanceMatrix,sc)
 }
@@ -1150,9 +1153,7 @@ function homeBuild(){
    for(let s of [-1,1])clip(x+s*8.95,17,46.88,1.46,34,1.76);
    clip(x,34.8,46.86,19.8,1.6,1.75)
  }
- buildRails32(()=>{
- // BEGIN ROOM STUDY COLLISION
- if(sample32){
+
    // New handrail top at 17.26 u. Match each stepped section and the turned caps.
    for(const s of [-1,1]){
     clip(s*29,8.63,75.51,32,17.26,1.76);
@@ -1166,19 +1167,11 @@ function homeBuild(){
    for(const k of [-1,1])clip(13.89,-30.25,75.75+8.34*k,1.78,35.5,1.36);
    clip(13.885,-11.675,75.75,1.77,1.65,18.9);
    clip(14.56,-31.93,69.93,1.96,4.22,2.5)
- }else{
- for(let s of [-1,1]){
-   clip(s*29,5.53,75.51,32,11.06,1.66);
-   for(let j=0;j<24;j++)houseSlab(s*12.85,stairY(77.5+j*3)+5.8,77.5+j*3,.63,12.8,3.14,'rail')
- }
- }
- });
- // END ROOM STUDY COLLISION
  for(let j=0;j<23;j++){let top=-2*(j+1);houseSlab(0,(top-48)/2,77.5+3*j,25.6,top+48,3,'step')}
  houseGroups.shell=batch(shell,false,59);
  scene.add(houseGroups.shell);
  for(let [name,fn] of [['foyer',makeFoyer],['east',makeEast],['west',makeWest]]){
-  const root=new T.Group();fn(root);let g=batch(root,false,54);scene.add(g);houseGroups[name]=g;if(tour31&&name==="foyer")for(const a of samples32)g.add(a)
+  const root=new T.Group();fn(root);let g=batch(root,false,54);scene.add(g);houseGroups[name]=g;
  }
  outsideHome(yard,rand);buildWings();
  // The kitchen and laundry windows face a yard below the upper storey.
@@ -1238,6 +1231,7 @@ function outsideHome(dummy,rand){
 }
 const coneMovie=new T.Frustum(),screenView=new T.Matrix4(),paneTest=new T.Box3();
 function houseDraw(t,elapsed){
+ frameLight46(0);
  let p=camera.position;
  coneMovie.setFromProjectionMatrix(screenView.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  const cut=(x,y,z,a,b,c)=>{paneTest.min.set(x,y,z);paneTest.max.set(a,b,c);return coneMovie.intersectsBox(paneTest)};
@@ -1569,12 +1563,12 @@ function makeFoyer(root){
  for(let i=-1;i<=1;i++)frame(root,i*29,-23.17,46.51,22.42,16.81,prints[i+1]);
  // Balconies, fluted newel posts and the walnut stringers of the central stair.
  const rise=2/3,slope=Math.atan(rise),length=Math.hypot(48,72);
- function makeTestStair32(root,sample32){
+ function makeStair32(root){
  function sloped(x,y,z,w,h,len,c){
    const a=B(root,x,y,z,w,h,len,c);a.rotation.x=slope;return a
  }
  function spindle(x,y,z,h){
-   if(sample32)h+=6.2;
+   if(approvedLayout32)h+=6.2;
    B(root,x,y+h*.5,z,.53,h,.53,ivory);
    for(let v of [1.46,h-1.69]){
      B(root,x,y+v,z,.85,.55,.85,warm);
@@ -1583,9 +1577,9 @@ function makeFoyer(root){
    cyl(root,x,y+h*.5,z,.6,1.37,cream,6,.31)
  }
  function post(x,y,z){
-   const lift32=sample32?6.2:0;
+   const lift32=approvedLayout32?6.2:0;
    R(root,x,y+5.68+lift32/2,z,1.69,11.38+lift32,1.69,wood,.16);
-   if(sample32){
+   if(approvedLayout32){
     for(const sign of [-1,1]){
      R(root,x,y+8.76,z+sign*.837,.82,11.34,.084,walnut,.039);
      R(root,x,y+8.76,z+sign*.887,.59,11.04,.059,oak,.027);
@@ -1594,18 +1588,18 @@ function makeFoyer(root){
     }
    }
    for(let [a,w,h,c] of [[.8,2.31,1.6,walnut],[1.67,2.23,.39,gold],[9.61,1.86,.28,brass],[11,2.31,1.04,walnut],[11.54,2.26,.29,gold]])B(root,x,y+a+(a>2?lift32:0),z,w,h,w,c);
-   oval(root,x,y+12.59+lift32,z,1.27,1.4,1.27,oak,sample32?18:12);
+   oval(root,x,y+12.59+lift32,z,1.27,1.4,1.27,oak,approvedLayout32?18:12);
    oval(root,x,y+13.9+lift32,z,.47,.57,.47,gold)
  }
  for(let s of [-1,1]){
    for(let x of [13.05,29.11,44.5])post(s*x,0,75.51);
-   if(sample32){
+   if(approvedLayout32){
     for(const [a,b] of [[13.05,29.11],[29.11,44.5]])for(let i=1;i<7;i++)spindle((a+(b-a)*i/7)*s,.42,75.5,9.92)
    }else for(let i=1;i<12;i++)if(i!==6)spindle((13.08+i*2.66)*s,.42,75.5,9.92);
    B(root,s*29,.44,75.51,31.94,.88,1.46,wood);
-   R(root,s*29,10.44+(sample32?6.2:0),75.51,32,1.24,1.66,walnut,.28);
-   B(root,s*29,9.9+(sample32?6.2:0),75.51,32,.22,1.75,gold);
-   B(root,s*29,10.84+(sample32?6.2:0),75.51,32,.39,1.765,oak);
+   R(root,s*29,10.44+(approvedLayout32?6.2:0),75.51,32,1.24,1.66,walnut,.28);
+   B(root,s*29,9.9+(approvedLayout32?6.2:0),75.51,32,.22,1.75,gold);
+   B(root,s*29,10.84+(approvedLayout32?6.2:0),75.51,32,.39,1.765,oak);
    B(root,s*29,-.64,76,32,1.11,.59,warm);
    B(root,s*29,-2.31,76,32,.64,.48,wood)
  }
@@ -1613,7 +1607,7 @@ function makeFoyer(root){
    const z=77.5+3*i,top=-2*(i+1);
    if(i<23){
      // The new continuous flank carries the plaster, leaving one riser per step.
-     if(sample32)B(root,0,top-1.19,z,25.89,1.98,3,0xfcd8aa);
+     if(approvedLayout32)B(root,0,top-1.19,z,25.89,1.98,3,0xfcd8aa);
      else B(root,0,(-48+top-.38)/2,z,26,48+top-.38,3,0xfcd8aa);
      B(root,0,top-.345,z-.036,26.51,.43,3.04,wood);
      B(root,0,top-.09,z-.015,26.73,.18,3.009,oak)
@@ -1622,7 +1616,7 @@ function makeFoyer(root){
      const x=12.82*s;
      if(i===23)post(x,-48,147.91);
      else if(i!==0&&i%8===0)post(x,top+.94,z);
-     else if(sample32){
+     else if(approvedLayout32){
       // Two balusters per tread, based on the slope of the walnut stringer.
       for(let k of [-1,1])spindle(x,top+1-k*.5,z+k*.75,10.46)
      }else spindle(x,top,z,11.22)
@@ -1630,11 +1624,11 @@ function makeFoyer(root){
  }
  for(let s of [-1,1]){
    sloped(s*12.84,-24.11,112,1.74,1.75,length+.37,wood);
-   sloped(s*12.84,-13.84+(sample32?6.2:0),112,1.63,1.21,length+.89,walnut);
-   sloped(s*12.84,-13.34+(sample32?6.2:0),112.2,1.72,.37,length+.56,oak);
-   sloped(s*12.84,-14.32+(sample32?6.2:0),111.68,1.76,.24,length+.6,gold);
+   sloped(s*12.84,-13.84+(approvedLayout32?6.2:0),112,1.63,1.21,length+.89,walnut);
+   sloped(s*12.84,-13.34+(approvedLayout32?6.2:0),112.2,1.72,.37,length+.56,oak);
+   sloped(s*12.84,-14.32+(approvedLayout32?6.2:0),111.68,1.76,.24,length+.6,gold);
    sloped(s*13.03,-27.35,111.2,.27,.46,length-4.85,brass);
-   if(sample32){
+   if(approvedLayout32){
     // The skirting ends at the casing instead of at the middle of the doorway.
     const strip32=(a,b)=>{
       B(root,s*12.91,-47.11,(a+b)/2,.64,1.76,b-a,wood);
@@ -1655,7 +1649,7 @@ function makeFoyer(root){
    }
  }
  // Riveted cellar door tucked below the stairs.
- if(sample32){
+ if(approvedLayout32){
   // The 35.5-unit planked door moves uphill so the far corner clears the
   // stringer. Carry the plaster under the landing, leaving the rear hall open.
   B(root,0,-25.5,70.125,26,45,11.75,0xfcd8aa);
@@ -1718,14 +1712,7 @@ function makeFoyer(root){
  disc(cellar,0,7.87,.9,.57,dark);B(cellar,0,7.15,.92,.53,1.12,.11,dark);
  }
  }
- if(!tour31)makeTestStair32(root,sample32);
- else for(const sample of [false,true]){
-    const pieces=new T.Group();
-    makeTestStair32(pieces,sample);
-    const variant=batch(pieces);
-    variant.visible=sample===sample32;
-    samples32.push(variant)
- }
+ makeStair32(root);
  // A real pendulum silhouette in a walnut grandfather clock.
  const clock=G(root,-16.4,-48,96,-P/2);
  solid(-16.4,-32.94,96,6.87,30.12,10.6);
@@ -4417,7 +4404,7 @@ function setStat(k,n,largest=false){
  if(typeof belowEvent12==="function")belowEvent12(k,old,next);
  if(typeof statEvent12==="function")statEvent12(k,old,next);
  for(const t of missions){
-  if(t[2]===k&&old<t[3]&&next>=t[3]){
+  if(!mayhem56&&t[2]===k&&old<t[3]&&next>=t[3]){
    chaos+=race13?750:250;if(race13)run13.goals++;toast('Mission complete!',t[0]+(race13?'  +750':story13?'':'  +250'),2,2.35);sfx('win');spark(player,15,yellow,6);
    if(t===missions[focusTask]){focusTask=nextTask();tracking=false}
   }
@@ -4476,7 +4463,7 @@ function objective(){if(underMode===5||!active&&tracking&&yardTask11())return ya
 function closest(arr){let best=null,n=1e8;for(let a of arr){let d=player.distanceToSquared(a.p||a.center);if(d<n){best=a;n=d}}return best}
 function nearestStar(high){return closest(pickups.filter(p=>!p.taken&&(!high||p.p.y>5)))?.p}
 function nearestToy(type){return closest(toys.filter(o=>o.type===type&&o.state===0))?.center}
-function startTrial(i){
+function startTrial(i){if(mayhem56)return;if(gameMode13==='roam')return toast('Free Roam','For a timed run, choose Mayhem Mode on the title screen.');
  const why=trialLimit13(i);if(why){denied13(why);return}
  cancelTrial();rebuild(false);if(i>=6)return startTour(i);let [name,desc,duration,key]=challenges[i];
  if(i===0){warp(0,11.35,21,0);boardRide(0,true);takeoff=0}
@@ -4645,7 +4632,7 @@ function resetToy(o){
  if(o.bubble){scene.remove(o.bubble);o.bubble=null}
  if(o.tint){for(let [m,mat] of o.tint){m.material.dispose();m.material=mat}o.tint=null}
 }
-function knock(o,dir,force,g,chain=0){if(o.isBug)return bugHit8(o,dir,g);
+function knock(o,dir,force,g,chain=0){if(o.stage56){pop56(o,g);return}if(o.isBug)return bugHit8(o,dir,g);
  if(o.state===8){unfreeze(o);spark(o.center,19,0xabf6ff);setStat('shatter',1);sfx('shatter')}
  if(o.state)return;
  const t=o.type,p=o.obj.position,large=o.h>=7;
@@ -4759,7 +4746,7 @@ function roomHit(p,d,limit,normal,forCam=false){
 }
 function targetIn(p,dir,assist){
  let nearest=null,score=1e6;if(underMode===1||underMode>=5)assist=max(assist,touch?.127:.081);
- for(const o of (underMode?nearBugs8():toys)){
+ for(const o of (mayhem56?targets56():underMode?nearBugs8():toys)){
   if(o.state&&o.state!==8)continue;
   let v=v2.subVectors(o.center,p),along=v.dot(dir);if(along<.35||along>78)continue;
   if(p===camera.position&&((o.center.x-player.x)*dir.x+(o.center.z-player.z)*dir.z)<.1)continue;
@@ -4772,7 +4759,7 @@ function targetIn(p,dir,assist){
 }
 function collideRay(p,d,len,radius,all=false){
  let best=null,near=len;
- for(const o of (underMode?nearBugs8():toys)){
+ for(const o of (mayhem56?targets56():underMode?nearBugs8():toys)){
   if(o.state&&o.state!==8)continue;
   let v=v2.subVectors(o.center,p),a=v.dot(d),r=max(o.r,o.h*.4)+radius;
   if(a<-.3||a>near+r)continue;
@@ -4783,14 +4770,14 @@ function collideRay(p,d,len,radius,all=false){
  }
  return best
 }
-function explode(p,r,g,force){if(underMode)blast8(p,r,g);
+function explode(p,r,g,force){if(mayhem56)boom56(p,r,g);if(underMode)blast8(p,r,g);
  spark(p,41,guns[g][2],11);wave(p,guns[g][2],r*.83);sfx(g===5?'burst':'boom');shake=max(shake,.145);
  for(const o of toys)if((!o.state||o.state===8)&&o.center.distanceTo(p)<r+o.r){let dir=V().subVectors(o.center,p).normalize();knock(o,dir,force,g)}
 }
 let fireQueued=false,locked=null;
 function shoot(){if(frozen18())return;
  if(home26?.cases40?.blocked)return;
- if(ride?.i===3){rexAction13(0);fireWait=.12;return}
+ if(ride?.i>=4){fire55();return}if(ride?.i===3){rexAction13(0);fireWait=.12;return}
  if(!ownsGun13(weapon)){fireWait=.32;return}
  if(home26?.bell39)home26.bell39.hear(player,weapon===5?3:weapon===4?2:1,'shot');
  street43?.hear(player,weapon===5?3:weapon===4?2:1,'shot');if(isCourt18())noise18(player,.7);const g=weapon,def=guns[g],kind=g<10?g:g+3*crewIndex;
@@ -4829,9 +4816,9 @@ function stepShots(dt){
   const s=shots[i],{p,d,obj,g}=s;let distance=s.speed*dt,normal=V(),wall=roomHit(p,d,distance+.001,normal),hit=collideRay(p,d,min(wall,distance),g===2?.48:.22);
   p.addScaledVector(d,min(wall,distance));obj.position.copy(p);s.left-=distance;
   if(g===5)spark(p,2,yellow,2);
-  if(hit||wall<=distance||s.left<=0){
+  if(hit||wall<=distance||s.left<=0||s.foam55&&rangeHit55(p)){
    if(!hit&&wall<=distance)home26?.cases40?.impact(p);
-   if(g===5)explode(hit?hit.center:p,6.4,5,17);
+   if(s.foam55){foamPop55(hit?hit.center:p)}else if(g===5)explode(hit?hit.center:p,6.4,5,17);
    else if(hit)knock(hit,d,g===2?5:12,g);
    else if(g===3&&normal.lengthSq()>.2)splat(p,normal,obj.material.color);
    else spark(p,4,guns[g][2]);
@@ -4857,8 +4844,8 @@ function burstJump(board){
  let p=player.clone();p.y+=board?.36:.08;
  wave(p,aqua,1.24);spark(p,12,aqua,3.4);sfx('jet')
 }
-function selectGun(i,announce=true){if(!guns[i])return;if(!ownsGun13(i)){if(announce)blockedGear13('gun',i);return}weapon=i;lastWeapon[crewIndex]=i;rearm();updateGear();if(announce){sfx('button');toast(guns[i][0],guns[i][1],0,1.25)}}
-function warp(x=0,y=0,z=29,a=0){
+function selectGun(i,announce=true){if(!guns[i])return;if(!ownsGun13(i)){if(announce&&!mayhem56)blockedGear13('gun',i);return}weapon=i;lastWeapon[crewIndex]=i;rearm();updateGear();if(announce){sfx('button');toast(guns[i][0],guns[i][1],0,1.25)}}
+function warp(x=0,y=0,z=29,a=0){if(mayhem56&&match56.ready&&((x<500?0:x<2650?1:x<5000?5:6)!==match56.level))return;
  home26?.cases40?.cancel();
  if(home26?.bell39&&frozen18())home26.bell39.interrupt();if(street43&&frozen18())street43.reset();
  clearQuake22();manualAim23=false;endChain24();
@@ -4867,9 +4854,13 @@ function warp(x=0,y=0,z=29,a=0){
  tickTricks(0,true);
  cancelPower();cancelGadgets();if(ride)leaveRide(true);if(x<500&&underMode)setDepth8(0);launchReset();coyote=.13;player.set(x,y+.03,z);vel.set(0,0,0);grounded=false;camLen=5.5;yaw=playerAngle=a;pitch=-.16;accel=0;bonusTime=0;shake=0;takeoff=0;lookTime=0;freeLook=0;aimTimer=0;nearby=null
 }
-function boardRide(i,summon=false){if(frozen18())return;
+function boardRide(i,summon=false){if(home26?.keep50&&!mayhem56){toast('Drawbridge garage','Pick a ride in the carriage bay.');return}if(frozen18())return;
+ if(home26?.society){toast('On foot only','These mail runs are too narrow.');return}
  if(home26?.cases40?.where(home26.pos())){toast('No room to ride','Step out of the cupboard first.');return}
- if(!rides[i])return;
+ if(!rides[i])return;if(i>=4&&ownsRide13(i)){
+   if(!roomToBoard55(i,summon?player:rides[i].obj.position))return;
+   readyFleet55(i)
+  }
  if(!ownsRide13(i)){blockedGear13('ride',i);return}
  if(i===3&&(swimming9||!fitsRex13(summon?player:rides[i].obj.position))){toast('Rumble needs room','Try an open patch of dry floor',3);return}
  activity12.truck=0;activity12.flight.clear();
@@ -4879,11 +4870,11 @@ function boardRide(i,summon=false){if(frozen18())return;
  if(!summon){player.copy(r.obj.position);yaw=i===0?.28:i===1?.5:-r.obj.rotation.y}
  if(!underMode){player.y=max(-48,player.y);player.x=clamp(player.x,-148,148);player.z=clamp(player.z,-44,224)}
  if(i===0&&!underMode){for(const o of nearbySurfaces(player.x,player.z))if(o.y2<35&&o.kind!=='shell'&&inside(o,player.x,player.z,1.4)&&o.y1>player.y&&o.y1<player.y+5)player.y=floorAt(player.x,36,player.z)+.15}
- burstLeft=landingPulse=0;vel.set(0,0,0);rideYaw=yaw;playerAngle=yaw;pitch=i===0?-.105:i===3?-.305:-.24;takeoff=i===0?1.26:0;jet=false;accel=steer=bonusTime=0;freeLook=0;r.speed=0;setStat(r.type,1,true);sfx('hop');nearby=null;updateGear();toast(r.name,i===3?'Stomp · Tail swipe · Roar':i===0?(touch?'Steer left · Up and down on right':'A / D steer · Space climbs · Shift dives'):i===1?'Steer and smash through toys':sustainedFlight()?'Jump and hold to glide':'Boost in the air · Hold to glide down',1,2.1)
+ burstLeft=landingPulse=0;vel.set(0,0,0);rideYaw=yaw;playerAngle=yaw;pitch=i===0?-.105:i===3?-.305:-.24;takeoff=i===0?1.26:0;jet=false;accel=steer=bonusTime=0;freeLook=0;r.speed=0;if(i>=4)seat55(r);setStat(r.type,1,true);sfx('hop');nearby=null;updateGear();toast(r.name,i>=4?fleetNotes55[i-4]:i===3?'Stomp · Tail swipe · Roar':i===0?(touch?'Steer left · Up and down on right':'A / D steer · Space climbs · Shift dives'):i===1?'Steer and smash through toys':sustainedFlight()?'Jump and hold to glide':'Boost in the air · Hold to glide down',1,2.1)
 }
 function leaveRide(silent=false){
  if(!ride)return;
- const r=ride;r.obj.visible=true;
+ const r=ride;r.obj.visible=true;if(r.i>=4){dropLoad55();hero.visible=true;hero.position.copy(player);r.obj.userData.pose(time,0,0,false)}
  if(r.i===3){
   hero.position.copy(player);hero.rotation.x=hero.rotation.z=0;hero.visible=true;
   rumble13.action=-1;rumble13.until=-1;rearm();
@@ -4892,7 +4883,7 @@ function leaveRide(silent=false){
  let p=r.obj.position;p.copy(player);
  p.y=floorAt(p.x,p.y+.5,p.z)+(r.i===2?.23:0);r.obj.rotation.set(0,-rideYaw,0);r.speed=0;r.steer=0;ride=null;vel.multiplyScalar(.36);vel.y=5;grounded=false;fuel=1;takeoff=0;accel=0;jetLock=false;
  burstLeft=landingPulse=0;jet=false;if(!silent){sfx('hopoff');
-  if(r.i===3){
+  if(r.i>=4){stepOff55(r)}else if(r.i===3){
    // Hop from the saddle to the flank closest to the camera. Test both
    // flanks to avoid throwing the rider off a ledge or into a wall.
    let side=sin(rideYaw-yaw)>=0?1:-1;
@@ -4916,12 +4907,12 @@ function rebuild(announce=true){
  mailRun=null;spinLeft=bathTime=sweetPulse=0;cancelTrial();settle(false);alarm.truce=0;resetRides();for(let o of toys){o.home.copy(o.source);resetToy(o)};for(let s of pickups)s.taken=false;
  for(const p of paint){scene.remove(p);p.material.dispose()}paint.length=0;
  for(const s of shots){scene.remove(s.obj);if(s.g!==2)s.obj.material.dispose()}shots.length=0;effects.length=0;party=0;fireworks=0;magnetTime=0;comboTime=0;starRefill=0;
- if(announce){if(night){night=false;makeRoom.setNight(false)}hallSpawn();toast('House rebuilt','Mission progress kept',3);sfx('button')}
+ if(announce){if(night)setHour46(11);hallSpawn();toast('House rebuilt','Mission progress kept',3);sfx('button')}
 }
 function trigger(sw){
  let id=sw.what;setStat(id,1,true);sfx('button');spark(sw.p,16,sw.c);
  switch(id){
- case 'night':night=!night;makeRoom.setNight?.(night);break;
+ case 'night':setHour46(night?11:0);break;
  case 'pop':activity12.popUntil=time+25;for(let o of toys.filter(o=>o.type==='balloon'&&o.source.z<46&&o.state!==7)){resetToy(o);o.home.set(random(-13,15),random(1,22),random(-28,22));o.obj.position.copy(o.home)}break;
  case 'party':party=24;settle(true);alarm.truce=24;break;
  case 'magnet':magnetTime=35;break;
@@ -4931,9 +4922,9 @@ function trigger(sw){
  }
  toast(sw.name,id==='party'?'24 seconds of peace':id==='magnet'?'35 seconds':id==='night'?(night?'Moonlight':'Sunshine'):'',1)
 }
-function interact(){
+function interact(){if(mayhem56){if(ride)leaveRide();else offer56()?.act();return}
  if(home26?.cases40?.owns){home26.cases40.use(0);return}if(frozen18())return;
- if(railRide)return;if(ride)leaveRide();else if(nearby?.act)nearby.act();else if(nearby?.egg!=null)discover(nearby.egg);else if(nearby?.type)boardRide(nearby.i);else if(nearby)trigger(nearby);else openMenu(1)
+ if(railRide)return;if(ride&&nearby?.garage50)return nearby.act();if(ride)leaveRide();else if(nearby?.act)nearby.act();else if(nearby?.egg!=null)discover(nearby.egg);else if(nearby?.type)boardRide(nearby.i);else if(nearby)trigger(nearby);else openMenu(1)
 }
 // House-scale flights have real treads and a taut runner or loading strip.
 // The straight middle lane never bumps. The outer wood lanes lift a toy
@@ -4959,6 +4950,7 @@ function flight10(p,dx,dz,width,len,h,steps,run,offset=.06){
 }
 const entryFlight10=flight10(V(0,-48,148),0,-1,25.28,72,48,24,16.93,.098);
 function walkingFlight10(x,z,y,e=.38){
+ if(home26?.wind51&&stage50()>1&&y<25){const f=home26.wind51,l=f.along(x,z);if(l>=-e&&l<=f.len+e&&f.across(x,z)<f.w+.04&&y>=f.level(x,z)-1.1){let a=l/5;f.dx=cos(a);f.dz=-sin(a);f.tilt.setFromUnitVectors(up,V(-12*f.dx,f.len,-12*f.dz).normalize());return f}}
  for(let j=0;j<flights10.length;j++){
   let a=flights10[j];
   if(x<a.x-a.w-a.len||x>a.x+a.w+a.len)continue;
@@ -4975,8 +4967,8 @@ function passesTread10(a,o,r){
  return abs(o.y2-a.high)<.002&&a.along(player.x,player.z)<a.len&&a.along(player.x,player.z)>a.len-r-.07
 }
 function moveAndCollide(dt,vehicle,plane){
- const h=ride?.i===3?5.75:vehicle?1.68:ride?2.03:1.57,r=ride?.i===3?1.68:plane?1.29:vehicle?.95:.4;
- const step=ride?.i===3?.86:vehicle?.48:.5;
+ const h=ride?.i>=4?fleetHeight55[ride.i-4]:ride?.i===3?5.75:vehicle?1.68:ride?2.03:1.57,r=ride?.i>=4?fleetRadius55[ride.i-4]:ride?.i===3?1.68:plane?1.29:vehicle?.95:.4;
+ const step=ride?.i===3||ride?.i===4?.86:vehicle?.48:.5;
  for(let k of ['x','z']){
   let old=player[k];
   player[k]=underMode?old+vel[k]*dt:clamp(old+vel[k]*dt,(k==='x'?-149.8:-45.75)+r,(k==='x'?149.8:225.75)-r);
@@ -5022,21 +5014,32 @@ function moveAndCollide(dt,vehicle,plane){
   }
  }
 }
-function updatePlayer(dt){if(frozen18())return;
+// Speeds in world units/s. The castle lawn is a yard even though it loads as a house.
+function pace53(local,house,yard,lane){
+ return underMode<5?local:home26&&!home26.yard50?house:underMode===5||home26?.yard50?yard:lane
+}
+function updatePlayer(dt){if(optic54||rollout50(dt))return;if(frozen18())return;
  let x=clamp(pointer.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),-1,1),z=clamp(pointer.y+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),-1,1);
  const basin=waterStatus9();
- const jump=pointer.jump||keys.Space,down=pointer.down||keys.ShiftLeft||keys.ShiftRight||keys.ControlLeft,plane=ride?.i===0,car=ride?.i===1,rex=ride?.i===3,vehicle=plane||car||rex,board=ride?.i===2;
+ const jump=pointer.jump||keys.Space,down=pointer.down||keys.ShiftLeft||keys.ShiftRight||keys.ControlLeft,newRide=ride?.i>=4,plane=ride?.i===0||ride?.i===5,car=ride?.i===1||ride?.i===6||ride?.i===7,rex=ride?.i===3,vehicle=plane||car||rex||newRide,board=ride?.i===2;
  if(keys.KeyI||keys.KeyK||keys.KeyJ||keys.KeyL)manualAim23=true;
  if(keys.KeyJ||keys.KeyL)yaw+=(keys.KeyJ?-1:1)*dt*2.7;
  if(keys.KeyI||keys.KeyK)pitch=clamp(pitch+(keys.KeyI?1:-1)*dt*1.7,-1.19,1.04);
  burstLeft=max(0,burstLeft-dt);landingPulse=max(0,landingPulse-dt*4.76);canBounce-=dt;hopCD-=dt;freeLook-=dt;bonusTime-=dt;lookTime-=dt;aimTimer-=dt;
- if(vehicle&&!rex){
-  steer=mix(steer,x,1-Math.exp(-10*dt));
-  accel=mix(accel,plane?clamp(10+z*9,1,21):z*(z>0?17:9),1-Math.exp(-(plane?3:6)*dt));
-  let direction=car&&accel<-1?-1:1;
-  rideYaw+=steer*dt*direction*(car?2.53:1.85);
+ if(newRide){drive55(dt,x,z,jump,down)}else if(vehicle&&!rex){
+  // Light stick travel is for parking and lining up rings. Full travel opens the throttle.
+  steer=mix(steer,x*(.74+.26*abs(x)),1-Math.exp(-(car?13:10)*dt));
+  const top=car?pace53(36,40,52,92):pace53(34,38,53,100);
+  const cruise=plane?pace53(10,13.2,22.8,44.7):0;
+  const throttle=z*(.55+.45*abs(z));
+  const targetSpeed=plane?(z>0?mix(cruise,top,throttle):cruise*(1+.9*z)):
+   z>0?top*throttle*(1-.30*steer*steer):top*.42*throttle;
+  const braking=accel*targetSpeed<0||abs(targetSpeed)<abs(accel);
+  accel=mix(accel,targetSpeed,1-Math.exp(-(plane?4.1:braking?13.5:8.1)*dt));
+  const direction=car&&accel<-1?-1:1;
+  rideYaw+=steer*dt*direction*(car?pace53(3.35,3.35,3.2,2.92):2.35);
   if(freeLook<0||abs(x)>.24){yaw+=delta(rideYaw-yaw)*(1-Math.exp(-dt*7.3));pitch=mix(pitch,plane?-.1:-.22,1-Math.exp(-2.5*dt))}
-  let speed=accel*(bonusTime>0?1.45:1)*(home26?1.32:underMode===6?(plane?85/19:75/17):underMode>=5?(plane?2.28:1.9):1);
+  let speed=accel*(bonusTime>0?1.45:1);
   vel.x=sin(rideYaw)*speed;vel.z=-cos(rideYaw)*speed;playerAngle=rideYaw;
   if(plane){
     takeoff-=dt;
@@ -5044,10 +5047,10 @@ function updatePlayer(dt){if(frozen18())return;
     vel.y=mix(vel.y,target*(underMode>=5?1.68:1),1-Math.exp(-6*dt));if(underMode!==1&&underMode<5&&player.y>42.1)vel.y=min(vel.y,0);
     if(Math.random()<.48)spark(player,1,white,1)
   }
-  ride.speed=accel;ride.steer=steer
+  ride.speed=car?clamp(speed,-26,36):accel;ride.steer=steer
  }else{
   let input=hypot(x,z);if(input>1){x/=input;z/=input}
-  let vx=x*cos(yaw)+z*sin(yaw),vz=x*sin(yaw)-z*cos(yaw),speed=(rex?(home26?17:underMode===6?45:underMode>=5?25:14.28):board?(home26?18:underMode===6?45:15.7):(keys.ShiftLeft&&active?11.8:8.7)*(crewIndex===1?.97:crewIndex===2?1.19:1)*(stats.cookies>=9?1.25:1))*(sweetPulse>0?1.55:1);
+  let vx=x*cos(yaw)+z*sin(yaw),vz=x*sin(yaw)-z*cos(yaw),speed=(rex?pace53(23,27,34,54):board?pace53(28,32,40,64):(keys.ShiftLeft&&active?11.8:8.7)*(crewIndex===1?.97:crewIndex===2?1.19:1)*(stats.cookies>=9?1.25:1))*(sweetPulse>0?1.55:1);
   speed=speed10(speed,input,dt,basin);if(basin)speed=basin.i===4?11:crewIndex===2?6.84:5.93;
   if(tremor22.trip&&onFoot22())speed*=1-.335*tremor22.trip;
   let s=1-Math.exp(-(basin?6.3:grounded?15:7.8)*dt);
@@ -5068,12 +5071,12 @@ function updatePlayer(dt){if(frozen18())return;
    if(grounded){coyote=.13;airJump=true;jetLock=false;fuel=min(1,fuel+dt*1.5)}
    else coyote-=dt;
    const extended=sustainedFlight();
-   if(jumpQueue>0&&(coyote>0||airJump&&!rex)){
+   if(jumpQueue>0&&(coyote>0||airJump&&!rex&&!newRide)){
     const second=coyote<=0;
     if(second)airJump=false;
     if(second&&!extended&&!car)burstJump(board);
     else{
-      vel.y=rex?14.5:car?10.2:board?13.2:crewIndex===1?11.9:crewIndex===2?13.55:11.7;
+      vel.y=newRide?(ride.i===4?18.3:ride.i===7?12.6:8.85):rex?14.5:car?10.2:board?13.2:crewIndex===1?11.9:crewIndex===2?13.55:11.7;
       sfx('jump')
     }
     coyote=0;jumpQueue=0;jetDelay=.24;grounded=false;landingPulse=0
@@ -5081,7 +5084,7 @@ function updatePlayer(dt){if(frozen18())return;
    jetDelay-=dt;jumpQueue-=dt;
    const cap=board?9:12.7;
    // Coasting upward off a spring should never be slowed by the engine.
-   const thrust=extended&&jump&&!rex&&!car&&!grounded&&jetDelay<=0&&fuel>0&&!jetLock&&vel.y<=cap;
+   const thrust=extended&&jump&&!rex&&!car&&!newRide&&!grounded&&jetDelay<=0&&fuel>0&&!jetLock&&vel.y<=cap;
    jet=!!thrust||burstLeft>0;
    if(thrust){
     vel.y=min(cap,vel.y+dt*54);fuel=max(0,fuel-dt*(stats.cookies>=12||time<arcStep?0:stats.cookies>=3?.229:.344));
@@ -5089,7 +5092,16 @@ function updatePlayer(dt){if(frozen18())return;
    }else vel.y=max(-32,vel.y-dt*(tweaks.moon||wingAt(player)===0?10.5:board&&jump&&(extended||vel.y<0)?9:27));
  }
  if(alarm.push.lengthSq()>.01){vel.addScaledVector(alarm.push,dt*14);alarm.push.multiplyScalar(Math.exp(-dt*7))}
- powerDrive(dt);roadLimit18();home26?.cases40?.steer(dt);if(!toolMotion(dt))moveAndCollide(dt,vehicle,plane);
+ const drop46=vel.y;powerDrive(dt);roadLimit18();home26?.cases40?.steer(dt);if(!toolMotion(dt)){
+   // Limit travel per collision pass to less than the width of the rider, including boosts.
+   const parts=ride?max(1,Math.ceil(max(abs(vel.x),abs(vel.z))*dt/(board?.66:rex?2.6:plane?2.05:1.52))):1;
+   for(let part=0;part<parts;part++)moveAndCollide(dt/parts,vehicle,plane)
+ }
+ if(grounded&&drop46< -9.4&&home26){
+   const vol=min(3,-drop46/11);
+   if(home26.bell39?.sleep46)home26.bell39.hear(player,vol,'land');
+   else home26.pet47?.hear(home26.pos(),vol,'land')
+ }
  if(grounded)jet=false;
  let moving=hypot(vel.x,vel.z);
  
@@ -5105,9 +5117,9 @@ function updatePlayer(dt){if(frozen18())return;
  }
  if(!underMode&&(moving>.8||vel.y<-3))for(const o of toys){
   if(o.state||o.h>6||o.brain&&!ride&&vel.y>-5)continue;
-  let p=o.obj.position;if(p.y>player.y+(rex?3.9:1.54)||p.y+o.h<player.y+.07)continue;
+  let p=o.obj.position;if(p.y>player.y+(ride?.i===4?5.44:rex?3.9:1.54)||p.y+o.h<player.y+.07)continue;
   let dist=hypot(p.x-player.x,p.z-player.z);
-  if(dist<o.r+(rex?2.16:plane?1.9:car?1:board?.62:.4)){
+  if(dist<o.r+(ride?.i===4?2.59:rex?2.16:plane?1.9:car?1:board?.62:.4)){
    let dir=V(p.x-player.x,.22,p.z-player.z).normalize();
    if((car||rex)&&!o.state)sfx('bump');knock(o,dir,moving+(rex?10:3),-1)
   }
@@ -5128,18 +5140,17 @@ function updatePlayer(dt){if(frozen18())return;
   let piloted=r===ride;
   if(piloted){
    r.obj.position.copy(player);if(board)r.obj.position.y+=.23+.046*sin(time*4);
-   r.obj.rotation.set(plane?clamp(vel.y*.034,-.41,.41):0,-rideYaw,plane?-steer*.47:car?-steer*.048:rex?0:-x*.14,'YXZ')
+   if(newRide)orient55(r);else r.obj.rotation.set(plane?clamp(vel.y*.034,-.41,.41):0,-rideYaw,plane?-steer*.47:car?-steer*.048:rex?0:-x*.14,'YXZ')
   }
   if(piloted||r.obj.visible)r.obj.userData.pose(time,r.speed,r.steer,piloted)
  }
- if(!underMode){zoneCheck();tickWater9(dt)}
+ if(newRide)loadStep55(dt);if(!underMode){zoneCheck();tickWater9(dt)}
 }
-function cameraStep(dt,snap=false){
+function cameraStep(dt,snap=false){if(shotGarage50()||scopeFrame54(dt))return;
  if(home26?.cases40?.camera40())return;
- if(visit31){visit31.camera(dt,snap);return}
  let plane=ride?.i===0,car=ride?.i===1,tall=camera.aspect<.83;
  const rex=ride?.i===3;
- let dist=rex?(tall?15.67:13.36):underMode>=5&&!plane&&!car?(swimming9?5.15:6.21)*(tall?1.14:1):swimming9?(swimming9.i===0?3.94:3.27)*(tall?1.10:1):(plane?9.85:car?7.25:5.32)*(tall?1.20:1);
+ let dist=ride?.i>=4?fleetCam55[ride.i-4]*(tall?1.18:1):home26?.keep50?(tall?5.15:4.35):rex?(tall?15.67:13.36):underMode>=5&&!plane&&!car?(swimming9?5.15:6.21)*(tall?1.14:1):swimming9?(swimming9.i===0?3.94:3.27)*(tall?1.10:1):(plane?9.85:car?7.25:5.32)*(tall?1.20:1);
  const stairs=grounded&&!railRide&&walkingFlight10(player.x,player.z,player.y);
  const onRun=stairs&&abs(stairs.level(player.x,player.z)-player.y)<.09;
  if(onRun&&!plane&&!manualAim23&&!pointer.fire&&!keys.KeyR&&aimTimer<=0&&(lookTime<=0||lookTime>.6&&underMode)){
@@ -5147,7 +5158,7 @@ function cameraStep(dt,snap=false){
    const desired=-.145+Math.atan(stairs.h/stairs.len)*toward*.86;
    pitch=mix(pitch,clamp(desired,-.7,.39),1-Math.exp(-dt*5.15))
  }
- let target=player.clone();target.y+=rex?4.78:swimming9?1.47:plane?2.37:car?2.04:ride?2.38:2.015;
+ let target=player.clone();target.y+=ride?.i>=4?fleetEye55[ride.i-4]:rex?4.78:swimming9?1.47:plane?2.37:car?2.04:ride?2.38:2.015;
  if(home26?.lens36)target.y+=home26.lens36;
  if(home26?.cases40)target.y-=home26.cases40.lower;
  if(home26?.bell39?.grab||home26?.guest44?.grab||street43?.lead?.grab)dist+=min(1,(time-hide18.started)*1.12)*2.63;
@@ -5164,7 +5175,7 @@ function cameraStep(dt,snap=false){
  if(home26?.front43?.open)len=home26.front43.clip(target,offset,len);
  camLen=snap?len:min(len,mix(camLen,len,1-Math.exp(-10*dt)));
  camera.position.copy(target).addScaledVector(offset,camLen);
- if(camLen<(rex?3.6:1.6)){camera.position.y-=min(.53,(1.6-camLen)*.47);hero.visible=false;if(ride)ride.obj.visible=false}
+ if(camLen<(ride?.i===4?3.73:rex?3.6:1.6)){camera.position.y-=min(.53,(1.6-(ride?.i===4?min(camLen,1.6):camLen))*.47);hero.visible=false;if(ride)ride.obj.visible=false}
  else if(ride)ride.obj.visible=true;
  camera.rotation.set(pitch,-yaw,0,'YXZ');
  if(shake>.002){camera.position.x+=random(-shake,shake);camera.position.y+=random(-shake,shake)}
@@ -5216,34 +5227,36 @@ let hintFlight=false;
 function updateGear(){
  hintFlight=sustainedFlight();
  $('gun').innerHTML=gunArt(weapon)+'<div>'+guns[weapon][0]+'<small>Q &nbsp; SWITCH</small></div>';
- $('down').hidden=ride?.i!==0&&!swimming9;
+ $('down').hidden=ride?.i!==0&&ride?.i!==5&&!swimming9;
  $('aux').innerHTML=icon(ride?'close':'wheel');$('rideBtn').innerHTML=icon(ride?'close':'wheel');
  $('aux').ariaLabel=$('rideBtn').ariaLabel=ride?'Exit ride':'Rides';
  $('jump').ariaLabel=ride?.i===0?'Climb':ride?.i===1?'Jump':hintFlight?'Jump or hold to fly':'Jump or boost in midair';
- $('touchHint').textContent=ride?.i===0?'Steer left · ↑ climb · ↓ dive':ride?.i===1?'Steer left · ↑ jump':'Push past the ring to dash · Right to look · '+(hintFlight?'Hold ↑ to fly':'↑ twice to boost');
+ $('touchHint').textContent=ride?.i===0?'Steer left · ↑ climb · ↓ dive':ride?.i===1?'Push to drive · Pull to reverse · ↑ jump':(window.innerWidth<910?'Past ring to dash · Drag to look · '+(hintFlight?'Hold ↑ to fly':'↑↑ boost'):'Push past the ring to dash · Right to look · '+(hintFlight?'Hold ↑ to fly':'↑ twice to boost'));
  let hints=ride?.i===0?[['A D','Steer'],['Space','Climb'],['Shift','Dive'],['E','Exit']]:ride?.i===1?[['W S','Drive'],['A D','Steer'],['Space','Jump'],['E','Exit']]:[['WASD','Move'],['Shift','Dash'],['Drag','Look'],['Space',hintFlight?'Jump / hold to fly':'Jump / tap again to boost'],['R','Fire'],['C','Power']];
  $('tipbar').innerHTML=hints.map(([k,a])=>'<span><kbd>'+k+'</kbd>'+a+'</span>').join('');
- $('tipbar').style.opacity=1;hideTimer=time+7;mountControls13()
+ $('tipbar').style.opacity=1;hideTimer=time+7;mountControls13();if(ride?.i>=4)dash55()
 }
 function updateAudio(){$('audio').innerHTML=icon(soundOn?'audio':'mute');if(host13)host13.audio(soundOn,ticket13)}
 function uiStep(){
- if(tour31)return;
  if(underMode)underHud8();else{patrolHud();$('bugbar').hidden=true}powerHUD();
  const task=missions[focusTask],n=value(task);
  const left12=Math.ceil(taskClock12(task[2])-time);$('taskName').textContent=done(task)?'Missions cleared!':(left12>0?left12+'s · ':'')+task[0];
  $('progress').style.width=(100*n/task[3])+'%';$('taskNow').textContent=n+'/'+task[3];
  $('pts').textContent=chaos.toLocaleString('en-US');$('combo').textContent=combo>1&&comboTime>0?'×'+combo:'';
- const storyGoal=underMode===6?laneHUD17():story13?storyHUD13():null;
- let target=underMode===6?storyGoal:storyGoal||objective();$('way').hidden=!target;
+ const storyGoal=mayhem56?null:underMode===6?laneHUD17():story13?storyHUD13():null;
+ let target=mayhem56?trail56():underMode===6?fleetTask55(storyGoal):storyGoal||objective();$('way').hidden=!target;
  if(target){
   let v=v1.copy(target);v.y+=active?.idx===0?0:1.5;v.project(camera);
   if(v.z>1){v.x=v.x>0?-3:3;v.y=0}
-  $('way').style.left=clamp((v.x+1)*.5*innerWidth,39,innerWidth-39)+'px';$('way').style.top=clamp((1-v.y)*.5*innerHeight,84,innerHeight-66)+'px';$('way').lastChild.textContent=Math.round(player.distanceTo(target))+'u'
+  const road48=underMode===6&&roadPin18&&!home26;
+  if(road48&&abs(v.x)<.33&&player.distanceToSquared(target)<205*205)$('way').hidden=true;
+  const guideY=(1-v.y)*.5*innerHeight;
+  $('way').style.left=clamp((v.x+1)*.5*innerWidth,39,innerWidth-39)+'px';$('way').style.top=clamp(road48&&abs(v.x)<.27?min(guideY,innerHeight*.31):guideY,84,innerHeight-66)+'px';$('way').lastChild.textContent=Math.round(player.distanceTo(target))+'u'
  }
  $('activeChallenge').hidden=!active;
  if(active)$('activeChallenge').innerHTML='<b>'+Math.ceil(active.ttl)+'s</b> '+active.count+' / '+active.goal+' &nbsp; ×';
  if(hintFlight!==sustainedFlight())updateGear();
- const hasPack=ride?.i!==3&&!swimming9&&ride?.i!==0&&ride?.i!==1;
+ const hasPack=!(ride?.i>=4)&&ride?.i!==3&&!swimming9&&ride?.i!==0&&ride?.i!==1;
  $('jump').dataset.burst=hasPack&&!hintFlight&&!grounded&&coyote<=0&&!railRide?(airJump?'ready':'spent'):'';
  $('fuel').hidden=!hasPack||!hintFlight||fuel>=.99;
  if(!$('fuel').hidden)$('fuel').firstChild.style.width=fuel*100+'%';
@@ -5253,9 +5266,9 @@ function uiStep(){
   for(let r of [...rides,...switches]){if(r.obj&&Number.isInteger(r.i)&&!ownsRide13(r.i))continue;let d=player.distanceTo(r.obj?.position||r.p);if(d<best){nearby=r;best=d}}
  }
  if(!ride){let clue=clueNear();if(clue&&(!nearby||nearby.type))nearby=clue}
- if(!ride){if(!underMode)nearby=findHouseAction()||nearby;nearby=spots8()||nearby}
+ if(!ride){if(!underMode)nearby=findHouseAction()||nearby;nearby=spots8()||nearby}else nearby=rideGate50();
  $('mapText').textContent=homeArea(player);
- const context=$('context');
+ if(mayhem56)nearby=offer56();const context=$('context');
  context.hidden=!nearby;
  let offer43=nearby?.name;
  if(street43&&nearby&&/^(Through the mail slot|Use Bell’s mail slot|Through the brass flap)$/.test(offer43)){
@@ -5272,10 +5285,10 @@ function uiStep(){
  if(!hadStick&&firstInput&&time>firstInput+7)$('stick').style.opacity=0
 }
 const tabs=['Missions','Toy box','Trials','Help','Stickers','Map'];
-function openMenu(i=0,ridesOnly=false){
+function openMenu(i=0,ridesOnly=false){if(mayhem56)return panel56(i);
  if(surface13()||ended13)return;
  if(i===5&&(!paused||tab!==5))pick17=courtPick18=-1,guideTab8=underMode===6?6:underMode===5?5:underMode===0?0:underMode===1?(inLab10()?4:1):underMode===4?0:2;paused=true;clearInput();tab=i;$('overlay').hidden=false;$('hud').style.opacity=.12;
- document.querySelector('.tabs').innerHTML=tabs.map((s,k)=>'<button data-tab="'+k+'" class="'+(k===i?'selected':'')+'">'+s+'</button>').join('');
+ document.querySelector('.tabs').innerHTML=(gameMode13==='roam'?tabs.map((s,k)=>k===2?'World':s):tabs).map((s,k)=>'<button data-tab="'+k+'" class="'+(k===i?'selected':'')+'">'+s+'</button>').join('');
  const e=$('page');let html='',row=(action,s,sub,art,sel=false,cl='')=>'<button class="'+(sel?'sel ':'')+cl+'" data-act="'+action+'">'+(art||'')+'<div><strong>'+s+'</strong><small>'+sub+'</small></div></button>';
  const pan=document.querySelector('.panel');pan.classList.toggle('overview',i===6);pan.classList.toggle('wardrobe',i===7);
  if(i===6){html=pauseHome()}else if(i===7){html=crewPage()}else if(i===0){
@@ -5296,11 +5309,11 @@ function openMenu(i=0,ridesOnly=false){
    const list=[...missions.keys()].sort((a,b)=>rank(a)-rank(b));
    for(let j of list){let t=missions[j];if(race13&&(cards18.includes(t)||laneTask17(t)||yardTask11(t)||extra8(t)))continue;let ok=done(t),num=value(t);html+='<button class="line '+(ok?'done':j===focusTask?'sel':'')+'" data-act="task'+j+'">'+icon(ok?'check':j===focusTask?'pin':'star')+'<div><strong>'+t[0]+'</strong><small>'+t[1]+'</small></div><b>'+num+' / '+t[3]+'</b></button>'}
  }else if(i===1){
-  const vehicles='<h3>Call a ride</h3><div class="grid three">'+rides.map((r,j)=>row('ride'+j,r.name,ride===r?'Hop off':['Fly the plane','Drive the truck','Surf the room','Roar, swipe and stomp'][j],(r.i===3?claw13:icon(r.type)),ride===r)).join('')+'</div>';
+  const vehicles='<h3>Call a ride</h3><div class="grid three">'+rides.map((r,j)=>row('ride'+j,r.name,ride===r?'Hop off':['Fly the plane','Drive the truck','Surf the room','Roar, swipe and stomp',...fleetShort55][j],(r.i>=4?badgeGarage50(r.i):r.i===3?claw13:icon(r.type)),ride===r)).join('')+'</div>';
   const signature='<div class="collect"><img alt="" class="heroFace" src="'+portraits[crewIndex*3+crewSkin]+'"><div><b>'+crewNames[crewIndex]+' • Signature toys</b><small>'+powerText[crewIndex]+'</small></div></div><div class="signatureRow">'+heroKits[crewIndex].map(([n,s,c],k)=>row('gun'+(10+k),n,s,gunArt(10+k),weapon===10+k).replace('<button ','<button style="--sw:#'+c.toString(16).padStart(6,'0')+'75" ')).join('')+'</div>';
   const blasters=signature+'<h3>Shared toy box</h3><div class="grid">'+guns.slice(0,10).map(([n,s],j)=>row('gun'+j,n,s,gunArt(j),weapon===j)).join('')+'</div>';
   html=(ridesOnly?vehicles+blasters:blasters+vehicles)+'<h3>Playground switches</h3><div class="grid">'+row("chill","Peaceful play",alarm.mode?"Tap to disable chases":"Chases are off",icon("check"),!alarm.mode)+''+row('moon','Moon jumps','Lighter gravity',icon('up'),tweaks.moon)+row('boost','Turbo trigger','Double fire rate',icon('fire'),tweaks.boost)+'</div>'
- }else if(i===2){
+ }else if(i===2&&gameMode13==='roam'){html=worldPage55()}else if(i===2){
   html='<h3>Beat the clock</h3><p>Starting a challenge resets the toys. Your points and missions stay with you.</p>';
   [6,7,8,9,0,1,2,3,4,5].forEach(j=>{const [n,desc,secs,key]=challenges[j];html+=row('trial'+j,n,desc,icon(stats[key]?'check':['plane','buggy','fire','star','bolt','wheel','buggy','plane','star','board'][j]),active?.idx===j,'line')});
  }else if(i===5){html=guide8()
@@ -5312,7 +5325,7 @@ function openMenu(i=0,ridesOnly=false){
  e.innerHTML=html;e.scrollTop=0;decorateMenu13(i,e);
  if(i===5&&!home26)drawHouseMap()
 }
-function resume(){
+function resume(){if(mayhem56&&!arenaLive56())return;
  paused=false;$('hud').hidden=false;$('overlay').hidden=true;$('hud').style.opacity=1;clearInput();canvas.focus({preventScroll:true});lastFrame=performance.now()
 }
 $('overlay').onclick=e=>{
@@ -5979,7 +5992,7 @@ function setupAmbience(){
 }
 function updateAmbience(t){
  if(t-clockLast>.31){clockLast=t;makeRoom.tickClock()}
- ambientLights.visible=night||party>0;ambientLights.material.opacity=party?.54+.42*sin(t*7):.58+.08*sin(t*2.7);
+ ambientLights.visible=sample46().lamps.value>.001||party>0;ambientLights.material.opacity=party?.54+.42*sin(t*7):light46.lamps.value*(.58+.08*sin(t*2.7));
  let g=glowDust.geometry.attributes.position;
  for(let j=0;j<g.count;j++){
   const a=j*73.13;
@@ -6466,7 +6479,7 @@ function makePrompts(){
  });
  wingActions(add);
  if(!race13)add(0,-47.87,220.5,'finchDoor','Step onto Finch Lane',9.8,()=>goLane17(),true);
- if(!race13)add(16.7,-48,sample32?75.75:94,'basement','Enter basement',7.6,()=>basement8());
+ if(!race13)add(16.7,-48,approvedLayout32?75.75:94,'basement','Enter basement',7.6,()=>basement8());
  add(17.4,-48,220.8,'bell','Ring doorbell',6.9,()=>{
    for(let o of frontMail)if(o.state!==7)resetToy(o);
    sfx('star');spark(V(17.4,-44,223),34,yellow,9);
@@ -6602,16 +6615,16 @@ function toolMotion(dt){
   const passed=time-railRide.start;
   if(passed>2.37){
    const f=clamp((passed-2.37)/.91,0,1);
-   player.set(railRide.side*(12.84-6.5*f),mix(stairY(146.3)+(sample32?17.38:11.18),-47.91,f)+6.83*sin(f*pi),146.3+18*f);pitch=mix(-.57,-.11,f);
+   player.set(railRide.side*(12.84-6.5*f),mix(stairY(146.3)+(approvedLayout32?17.38:11.18),-47.91,f)+6.83*sin(f*pi),146.3+18*f);pitch=mix(-.57,-.11,f);
    if(f>=1){railRide=null;vel.set(0,-18,8);setStat('grind',1);point(300,false);sfx('star');spark(player,20,yellow)}
    return true
   }
   let p=railRide;let a=clamp((time-p.start)/2.37,0,1);
   if(a<.26){
-   player.copy(p.from).lerp(V(p.side*12.84,sample32?18.42:12.22,78.1),a/.26);player.y+=5*sin(a*pi/.26)
+   player.copy(p.from).lerp(V(p.side*12.84,approvedLayout32?18.42:12.22,78.1),a/.26);player.y+=5*sin(a*pi/.26)
   }else{
    let z=mix(78.1,146.3,(a-.26)/.74);
-   player.set(p.side*12.84,stairY(z)+(sample32?17.38:11.18),z);
+   player.set(p.side*12.84,stairY(z)+(approvedLayout32?17.38:11.18),z);
    if(Math.random()<.7)spark(player,2,yellow,3)
   }
   vel.set(0,0,0);grounded=false;playerAngle=yaw=pi;pitch=-.57;
@@ -7017,7 +7030,7 @@ function dress(i,s,c=null,write=true){
  guns.splice(10,3,...heroKits[i]);weapon=lastWeapon[i];rearm();
  const last=hero;
  if(!loadedKits.has(key))loadedKits.set(key,buildHero(i,s));
- hero=loadedKits.get(key);hero.userData.setTint(c);rides[0].obj.userData.setPilot(hero,i);
+ hero=loadedKits.get(key);hero.userData.setTint(c);rides[0].obj.userData.setPilot(hero,i);if(ride?.i>=4)ride.obj.userData.setPilot?.(hero,i);
  if(hero!==last){scene.remove(last);scene.add(hero);hero.position.copy(player);hero.rotation.y=-playerAngle}
  $('power').innerHTML=powerIcon(i);$('power').style.background=['#ffa96d','#ffa1b9','#c59aff'][i];$('power').title=powers[i]+' (C)';$('power').ariaLabel=powers[i];
  stats.heroKit={i,s,c};if(write){updateGear();save()}
@@ -7086,7 +7099,7 @@ function pauseHome(){
  const card=(idx,title,c,art)=>'<button class="fun" data-tab="'+idx+'" style="--t:'+c+'"><span class="graphic">'+art+'</span><span>'+title+'</span></button>';
  return '<div class="pauseHome"><div class="pauseHead"><div class="logo brand15" role="img" aria-label="Tiny Mayhem"></div><span class="miniMedal">'+icon('star')+missions.filter(done).length+' / '+missions.length+'</span><button role="switch" aria-checked="'+!!stats.extendedJetpack+'" aria-label="Extended jetpack" data-act="toggleFlight" id="jetMode">Extended jetpack<span aria-hidden="true" class="jetState">'+(stats.extendedJetpack?'On':'Off')+'</span></button></div><div class="funGrid">'+
  card(7,'Heroes','var(--tm-visor)',teamPic())+card(5,'Rooms','#87e8af',bigArt(0))+card(1,'Toy box','#ff9e79',bigArt(3))+
- card(0,'Missions','var(--tm-star)',bigArt(1))+card(2,'Trials','#c9b2ff',bigArt(2))+card(4,'Stickers','#ffb9cd',sticker(5))+
+ card(0,'Missions','var(--tm-star)',bigArt(1))+card(2,gameMode13==='roam'?'World':'Trials','#c9b2ff',bigArt(2))+card(4,'Stickers','#ffb9cd',sticker(5))+
  '</div><div class="pauseFoot"><button data-tab="3" class="less"><span>?</span> Help</button><button data-act="play" class="letsGo"><svg viewBox="0 0 30 30"><path fill="white" d="M6 4Q6 1 10 3L26 13Q29 15 26 17L10 27Q6 29 6 26Z" stroke="var(--tm-midnight)" stroke-width="3"/></svg>Play</button><button class="less sound">'+icon(soundOn?'audio':'mute')+'Sound</button></div></div>'
 }
 function crewPage(){

@@ -5,6 +5,7 @@ function* yard37(h){
  const X=h.backX??(bell?20:air?0:-27),S=[-1,1],rand=seed8(113*h.num);
  h.gardenName=bell?'The quilt garden':air?'Kite meadow':'Firefly arbor';
  h.room(-2,h.gardenName);
+ view56(h.live,'side',h.num);for(const a of h.parts)a.live.traverse(o=>{if(o.geometry?.parameters?.radius===350&&o.material?.uniforms?.ray46)o.scale.setScalar(1.59)});yield;
  let {g,live,box,shade,action,tick}=h,oak=0x9a5637,um=0x5f3741,cream=0xffebb7,
  gold=0xf3b142,blue=0x225066,red=0xce3635,teal=0x176e68,white=0xfff3d0,light=flat(0xffe294),
  dark=bell?0x154848:air?0x223953:0x302343,wall=bell?0xc76445:air?0x6eaac3:0x86588b,
@@ -275,7 +276,7 @@ function* yard37(h){
    for(let s of S){
      const x=-52+s*67.5;
      action(x,1,-240.8,'Ride the sock',()=>{
-       if(ride||visit31)return h.toast('Clothesline express','The sock only fits a toy.');
+       if(ride)return h.toast('Clothesline express','The sock only fits a toy.');
        sign=s;passenger=time;seat.position.set(x,.3,-238);
        h.jump(x,.93,-238,-s*pi/2);pitch=.13;lookTime=12;
        sfx('shop.winder')
@@ -430,7 +431,7 @@ function* yard37(h){
    }
    cord();
    const send=()=>{
-     if(ride||visit31)return h.toast('Airmail','Try a toy passenger on foot.');
+     if(ride)return h.toast('Airmail','Try a toy passenger on foot.');
      h.jump(0,.76,-203.1,0);pitch=-.13;lookTime=12;flight=time;sfx('chirp:whistle')
    };
    action(-3,1,-186.1,'Catch the updraft',send,5.14,()=>flight<0);

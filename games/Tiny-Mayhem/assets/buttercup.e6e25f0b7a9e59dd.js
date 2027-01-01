@@ -1857,9 +1857,9 @@ function relax18(){
  if(frozen18()){hero.rotation.set(0,-playerAngle,0);hero.position.copy(player);hero.userData.pose(time,0,false,0,weapon,false,false,0,0,0)}
  hide18.play=hide18.grab=hide18.auto=hide18.held=false;hide18.taps=0;hide18.posed=false;
 }
-function humansReset18(){
+function humansReset18(watching=false){
  street43?.reset();
- home26?.bell39?.interrupt();
+ if(!watching||home26?.bell39?.mode!=='asleep')home26?.bell39?.interrupt();
  clearQuake22();
  if(patrol18?.reset)patrol18.reset();
  relax18();Object.assign(human,{near:false,stage:0,distance:Infinity});humanGrace18(3);
@@ -2517,7 +2517,7 @@ function walkModel18(parent,kid,variant=0){
 // Garden coat, postal blues and star overalls. Each profile keeps its parent rig's
 // footfalls and crown height. The thinner silhouette comes from joint placement,
 // sleeve patterns and a higher chin, including during the full search sequence.
-function walkModel32(parent,kid,variant=0){
+function walkModel32(parent,kid,variant=0,mail48=false){
  const post=!kid&&variant===1,garden=!kid&&!post,S=scale30.rig(kid,post);
  const ink=0x202037,ivory=0xfff3d8,white=0xfffdf1,lemon=0xffd145,gold=0xf79a21,
    red=0xe53443,berry=0xa5213b,teal=0x116d69,mint=0x50c9af,pine=0x0b4558,navy=0x21365d,
@@ -3111,6 +3111,21 @@ function walkModel32(parent,kid,variant=0){
  let far=false;
  blocks.clear();balls.clear();
  const sh=mesh(p,flatGeo,shadowMat,0,.101,0);sh.scale.set(11.3,8,1);sh.rotation.x=-pi/2;
+ // Follow the solved wrist with a folded airmail letter, then slide
+ // the last inch into the actual mailbox. Keep props out of the scale tour.
+ let paper48;
+ if(mail48){
+   sh.visible=false;
+   const q=new T.Group();
+   cube(q,0,0,0,2.98,.086,1.84,0xfff5d6);
+   for(let side of [-1,1]){
+     cube(q,.709*side,.058,.14,1.83,.031,.046,0xad806c).rotation.y=-side*.607;
+     for(let j=-3;j<=3;j++)cube(q,.396*j,.063,.837*side,.203,.035,.102,j%2?0xca384e:0x25588b).rotation.y=.36
+   }
+   cube(q,-.966,-.058,.38,.578,.031,.623,0xe54c42);
+   for(let j=0;j<3;j++)cube(q,.27,-.058,.285-j*.27,1.12-j*.152,.031,.054,0x283955);
+   paper48=batch(q);p.add(paper48);paper48.visible=false
+ }
  const a=V(),b=V(),target=V(),axis=V(),pole=V(),tmp=V(),xAxis=V(),zAxis=V(),mx=new T.Matrix4(),raised=new T.Quaternion();
  const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
  function orient(obj,along,out){
@@ -3141,6 +3156,10 @@ function walkModel32(parent,kid,variant=0){
    far=!far;face.visible=!far;farHead.visible=far;
    for(let l of limbs){l.fingers.visible=l.thumb.visible=!far;l.hand.scale.y=far?1.176:.891}
   }
+  const sorting=mail48&&h.stage===0&&h.mode==='work'&&h.job!=='cap48'?h.work:0;
+  const posting=sorting&&h.job==='dispatch'?ease((h.age-2.45)/1.15):0;
+  const slip=posting?ease((h.age-3.59)/.62):0;
+  if(paper48)paper48.visible=false;
   const clock=t+(kid?6.8:post?12.72:0),beat=sin(2.031*clock);
   const dt=t-prev,blend=(prev<0||dt<0||dt>.4)?1:1-Math.exp(-max(dt,0)*11);
   prev=t;
@@ -3157,7 +3176,7 @@ function walkModel32(parent,kid,variant=0){
   carrying+=blend*((grab?1:0)-carrying);
   stance+=blend*((stage===3?1:0)-stance);
   const waveClock=(clock%18+18)%18;
-  const wave=(h.wave??(ease((waveClock-13)/.5)*ease((16-waveClock)/.46)*ease(((h.dist??110)-62)/38)))*(1-max(stance,notice,chase,peek))*(1-dip);
+  const wave=(mail48&&h.job==='cap48'&&h.mode==='work'?h.work:(h.wave??(ease((waveClock-13)/.5)*ease((16-waveClock)/.46)*ease(((h.dist??110)-62)/38))))*(1-max(stance,notice,chase,peek))*(1-dip);
   const w=motion*(1-dip),stepCos=cos(cycle)*w,pulse=(.5+.5*cos(cycle*2))*w;
   const tilt=notice*.293+chase*.236+stance*.126,turn=stepCos*(kid?.145:.112);
   // Weight arrives at the heel, runs up the leg, then reaches the hat.
@@ -3180,6 +3199,10 @@ function walkModel32(parent,kid,variant=0){
   neck.rotation.set(.084+.035*settle22+.062*w+.324*notice+.375*chase+.413*stance-.392*dip-.206*carrying+.014*beat*quiet,
    look*quiet+.103*wave+.536*carrying,
    .018*sin(1.641*clock)*quiet+tiltHead-.063*wave+.094*carrying);
+  if(mail48){
+    neck.rotation.x+=sorting*(.35-.21*posting);
+    neck.rotation.y+=.48*scan+.13*sorting;
+   }
   crown.rotation.set((post?-.087*wave:0)+.014*beat*quiet+.024*pulse+.038*(settle22-load22)+.025*notice,post?.08:.009*beat*quiet,kid?-.111:post?.062:.059);
   for(let {puff,s} of puffs)puff.rotation.z=s*(.07*beat+.147*w*sin(2*cycle-.612)+.134*notice);
   gear.rotation.set((kid?.065:.12)*sin(2*cycle-.72)*w-.118*dip,0,(kid?.047:.138)*stepCos);
@@ -3239,6 +3262,17 @@ function walkModel32(parent,kid,variant=0){
    const fore=arm+.359+.777*chase+.107*w+.057*sin(clock*2.3+s)+follow;
    b.set(a.x+s*((post?.824:.855)+w*.257+.071*beat),a.y-4.048*cos(arm)-3.989*cos(fore),a.z+4.048*sin(arm)+3.989*sin(fore));
    if(s===1){
+    if(sorting){
+     const read=ease(h.age/.94)*ease((4.95-h.age)/.74),flip=read*(1-posting);
+     const reach=posting*ease((4.95-h.age)/.74);
+     const dst=tmp.set(3.33-.91*flip,12.7+4.86*read,3.52+.51*flip);
+     dst.lerp(axis.set(3.91,(19.97-p.position.y)/S-.104,5.53+.83*slip),reach);
+     b.lerp(dst,sorting);
+     if(sorting>.07&&slip<.999){
+       paper48.visible=true;paper48.rotation.x=-.68*flip;
+       paper48.position.set(b.x-.743,b.y+.104,b.z+.942+1.14*slip)
+     }
+    }
     if(wave){
      if(post)tmp.set(3.965,py+10.267+.151*sin(clock*4.82),5.016);
      else tmp.set(5.853+(kid?1.331:.978)*sin((kid?10:7.38)*clock),py+10.348+.312*cos(8.73*clock),3.619);
@@ -3251,6 +3285,7 @@ function walkModel32(parent,kid,variant=0){
      b.lerp(tmp,grab?1:ease(dip))
     }
    }else{
+    if(sorting)b.lerp(tmp.set(-2.52,14.493,2.934),sorting);
     if(notice)b.lerp(garden?tmp.set(-3.738,py-.238,4.174):tmp.set(-3.965,py-1.832,2.413),notice);
     if(dip)b.lerp(tmp.set(-5.419,py-.576,1.642),dip)
    }
@@ -3301,7 +3336,12 @@ function walkModel32(parent,kid,variant=0){
     .applyQuaternion(pel.quaternion).add(pel.position)
     .multiply(p.scale).applyQuaternion(p.quaternion).add(p.position)
  }
- return {obj:p,S,pose,heel,eye24}
+ function hand39(out){
+   const m=limbs[1].hand;
+   return out.set(.037,-.731,.973).multiply(m.scale).applyQuaternion(m.quaternion)
+     .add(m.position).multiply(p.scale).applyQuaternion(p.quaternion).add(p.position)
+ }
+ return {obj:p,S,pose,heel,eye24,hand39}
 }
 
 
@@ -3411,26 +3451,40 @@ function toyPose18(grab,dt){
    hip.rotation.set((grab?s*f:k===2?s*.74+.33:k===1?s*.35:.06)*u,0,s*u*(k===2?.53:.31));knee.rotation.x=(grab?-.72:k===2?-.87:k===1?-.46:-.06)*u
  }
 }
-function makeFirst18(parent){
- const rig=walkModel32(parent,false,1),actor={cycle:0,speed:10,stage:0};
- rig.obj.visible=false;
- const mats=[];rig.obj.traverse(o=>{if(o.isMesh&&o.material!==shadowMat){if(!mats.includes(o.material))mats.push(o.material)}});
- let retired=false;
- return (dt,t,x,y,z)=>{
-   const dz=76*sin(t*.162),p=rig.obj;
-   const dist=hypot(x-456,z-dz),alpha=clamp((dist-32)/41,0,1);
-   if(dist<33)retired=true;if(x<240)retired=false;
-   p.visible=humansMode18()!=='off'&&x>68&&!retired;
-   if(p.visible)for(let m of mats){if(m.transparent!==(alpha<1)){m.transparent=alpha<1;m.needsUpdate=true}m.opacity=alpha}
-   if(!p.visible)return;
-   p.position.set(456,abs(dz)<60?-2.17:0,dz);// Turn through the pause at the end of the crossing.
-   const turn=clamp(.5-3.51*cos(t*.162),0,1);
-   p.rotation.y=-pi*turn*turn*(3-2*turn);actor.dist=dist;
-   actor.speed=76*.162*abs(cos(t*.162));
-   const next=actor.cycle+dt*actor.speed*pi/(7.87*rig.S);
-   if(dist<95&&(next/pi|0)!==(actor.cycle/pi|0))sound18('human.step');
-   actor.cycle=next;rig.pose(actor,t)
+// Rory's delivery beat. Both loops meet at the central curb facing north.
+// Walk on the curb side of the pavement so the three households can pass.
+function postRound48(round,nav){
+ const stops=[],walk=(x,z,job,duration=0,fx=x,fz=z)=>stops.push({
+  at:V(x,nav.floor(x,z),z),face:V(fx,19.98,fz),job,duration
+ });
+ const curb=73.63,origin=V(0,.07,-curb);
+ if(round===0){
+   // The right hand lines up with the slot. His shoes stay on the pavement.
+   walk(25.16,-90.23,'dispatch',6.05,25.16,-98.32);
+   walk(8,-curb);
+   walk(-322,-curb,'sort48',3.59,-351,-171);
+   walk(-353.84,-curb);walk(-353.84,curb);
+   walk(-367.66,92.23,'dispatch',5.35,-367.66,100.32);
+   walk(-349,curb);
+   walk(-49,curb,'cap48',2.18,-2,166);
+ }else{
+   walk(222,-curb,'sort48',4.47,270,-141);
+   walk(316,-curb);walk(316,curb);
+   walk(291,curb,'cap48',2.29,242,164);
+   walk(45,curb,'sort48',3.72,0,177);
  }
+ walk(0,curb);walk(0,-curb);
+ return score43(48,round,nav,{origin,stops})
+}
+function mailHours48(){const hour=hour46();return hour>=7&&hour<18}
+function nextRound48(s){
+ s.round=1-s.round;s.age=0;s.span=s.spans[s.round]
+}
+function mailClock48(dt){
+ const s=stats.mail48;
+ if(!s||street43)return;
+ if(!mailHours48()){s.away=false;s.age=s.round=0;s.span=s.spans[0];return}
+ if(s.away&&(s.age+=dt)>=s.span)nextRound48(s)
 }
 // Lost & found. A tipped catch-all basket on each pavement, with a thick rolled
 // opening facing back towards town. Keep the walk-out and the capture spawn clear.
@@ -3991,12 +4045,67 @@ function tickCourt18(dt){for(let f of courtTicks18)f(dt,time,player.x-7140,playe
 
 // Dogwood walk. Keep the horizon and a strip of tarmac behind the player
 // even when the buildings on the other side have been reclaimed.
+// The same two-sided enamel sign stays in the shared scenery while the streets swap.
+// A bracket reaches over the footway from the fence, about 2m clear below the board.
+function dogwood48(g){
+ const dark=0x184052,brass=0xc28340,rim=0xffda80,light=flat(0xffefac);
+ function plate(east){
+   const m=tex(768,216,(c,w,h)=>{
+     const cream='#fff2ce',yellow='#ffcb38',bg=east?'#952e56':'#005e61';
+     c.fillStyle=bg;c.fillRect(0,0,w,h);
+     c.strokeStyle='#ffdf91';c.lineWidth=6;
+     c.beginPath();c.roundRect(12,12,w-24,h-24,26);c.stroke();
+     function oval(x,y,rx,ry,col,a=0){c.beginPath();c.ellipse(x,y,rx,ry,a,0,tau);c.fillStyle=col;c.fill()}
+     function poly(col,...pts){c.fillStyle=col;c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fill()}
+     if(east){
+       for(let j=0;j<5;j++){const a=tau*j/5;oval(103+36*sin(a),108-36*cos(a),25,34,yellow,a)}
+       oval(103,108,21,21,cream);oval(103,108,12,12,'#ff9622');
+     }else{
+       poly(yellow,94,122,37,90,45,120,77,144);poly('#ffc248',149,92,185,101,148,113);
+       oval(109,118,54,36,cream,-.28);oval(132,95,30,31,yellow);
+       oval(139,91,6,6,bg);oval(91,119,31,17,'#489f95',.25);
+     }
+     c.textAlign='center';c.textBaseline='middle';c.font=(east?'103':'116')+'px Lilita';
+     c.fillStyle=cream;c.fillText(east?'Buttercup Court':'Finch Lane',456,108,529);
+     for(let x of [36,732])for(let y of [36,180])oval(x,y,5,5,'#ffeaa6')
+   });
+   return new T.MeshBasicMaterial({map:m})
+ }
+ const cards=[plate(false),plate(true)];
+ dayRoom25(link18,[],[-1,1].flatMap(d=>[[570,53,96*d,25,25,.41,[1,.63,.227]],[570,53,96*d,46,51,.123,[1,.64,.27]]]));
+ for(const d of [-1,1]){
+   // No posts in either walking or riding lane.
+   const x=570,z=d*96;
+   cyl(g,x,24.8,z,1.06,49.6,dark,10);
+   for(let y of [12,30,44,48])cyl(g,x,y,z,1.52,.83,brass,12);
+   cyl(g,x,50,z,2.7,1,dark,12);
+   cyl(g,x,53.29,z,2.4,5.7,light,10,1.88);
+   for(let j=0;j<4;j++)rod12(g,[x+sin(j*pi/2)*1.95,50.4,z+cos(j*pi/2)*1.95],[x+sin(j*pi/2)*2.38,56,z+cos(j*pi/2)*2.38],.235,dark,6);
+   cyl(g,x,56.5,z,3.09,.87,dark,12);
+   cyl(g,x,58.04,z,.76,2.4,dark,12,3.04);
+   mesh(g,unit27(10,6),rim,x,59.7,z).scale.set(.84,1,.84);
+   cube(g,x,46,z-d*14.1,1.33,1.4,31.4,dark);
+   rod12(g,[x,39.4,z],[x,46,z-d*7],.63,brass,8);
+   mesh(g,unit27(10,6),rim,x,46,z-d*30).scale.set(1,1,1.17);
+   for(let k of [7,23])cyl(g,x,44.4,z-d*k,.33,3.5,brass,8);
+   laneBox17(x,39.35,z-d*15,1.02,8.37,28.96);laneBox17(x,46,z-d*14.1,1.33,1.4,31.4);
+   cube(g,x,39.35,z-d*15,.96,8.37,28.96,dark);
+   cube(g,x,39.35,z-d*15,1.03,8,28.53,rim);
+   for(let k of [-1,1])tile17(g,x-.56*k,39.35,z-d*15,28.15,7.77,cards[(k+1)/2],-k*pi/2);
+   // Small finials, collars and a narrow stripe tie both pennant lines to the sign.
+   for(let u of [493,647]){
+     for(let y of [11.6,14,45])cyl(g,u,y,z,1.18,.75,brass,10);
+     for(let j=0;j<2;j++)cube(g,u-.34+j*.67,.104,z-d*15,.32,.028,23.4,j?0xedb264:0xb9855b)
+   }
+ }
+}
+
 function* linkRoad18(){
- makeSky18();
+ makeSky18();view56(link18,'lane',0);yield;
  const g=new T.Group();g.userData.zone25=2;const rng=seed8(19862);const meadow25=lawnPaint25(3,.64);
  for(let i=0;i<5;i++)for(let j=-1;j<=1;j++)panel25(g,15,494.8+i*37.6,-2.55,40*j,37.6,.7,40);laneBox17(570,-7.1,0,188,9.8,120);
  for(let d of [-1,1]){
-  laneBox17(570,-4,d*78,188,8,36);
+  laneBox17(570,-4,d*78,188,8,36);laneBox17(570,-.07,d*81,188,.27,24);
   laneBox17(570,80,d*97,188,200,2);
   cube(g,570,-1.18,d*78,188,2.36,36,meadow25);
   for(let i=0;i<8;i++){
@@ -4018,11 +4127,6 @@ function* linkRoad18(){
    let x=481+i*29;
    forest25.add(2,i%3?'bush':'bloom',L17(x,0,d*113),26,28+rng()*12,16);
    elm17(g,x,145*d,.89+rng()*.48,i,false);yield
-  }
-  for(let k of [-1,1]){
-   let x=570+k*278;
-   cube(g,x,-2.61,0,368,.54,120,0x70667e);cube(g,x,-1.53,d*76,368,2.57,32,0xd6c8b4);
-   // No foreground scenery in the adjoining lots. Proxies are managed below.
   }
  }
  // Profiles behind the back gardens. The playable world spans x=-476..1616
@@ -4058,6 +4162,9 @@ function* linkRoad18(){
  // neighboring block is absent. Each proxy leaves exactly when the real roofs arrive.
  for(const k of [-1,1]){
   const far=new T.Group(),grove28=[];
+  // Continue the walk, curbs and road across the background set. No permanent
+  // duplicate surfaces below the real block, no pavement buried by proxy lawns.
+  cube(far,570+411*k,-2.58,0,634,.76,120,k>0?0x787187:0x696679);
   for(let d of [-1,1]){
    for(let i=0;i<4;i++){
     const x=570+k*(196+144*i),z=d*(186+i%2*26),H=50+(i%2)*31;
@@ -4075,11 +4182,19 @@ function* linkRoad18(){
     grove28.push([x-41,d*120,.71,.72+.31*rng()])
     yield
    }
-   cube(far,570+412*k,-1.41,165*d,636,2.38,210,0x88ba5a)
+   cube(far,570+411*k,-1.11,188*d,634,2.22,256,0x88ba5a);
+   cube(far,570+411*k,-.28,61.5*d,634,.69,3,0xe8d1b7);
+   cube(far,570+411*k,-.28,81*d,634,.62,24,0xd0b7a2);
+   for(let j=0;j<27;j++){
+     let center=570+(94+(j+.5)*23.5)*k;
+     cube(far,center,.049,81*d,23.34,.048,24,j%2?0xffeddb:0xf6e1c9);
+     cube(far,center,-2.13,d*1.08,13.5,.06,.62,0xffda73)
+   }
   }
   const model=yield* batch18(far);forest25.skyline(model,grove28);
   link18.add(model);model.name=k>0?'buttercup':'finch';
  }
+ dogwood48(g);yield;
  // Party pennants overhead. The blossom colors announce which end leads east.
  const pennant=[0xff627e,0xffda58,0xfff9e6,0x219995,0xffbd43,0x478cd4].map(c=>{const mat=lam(c);mat.side=T.DoubleSide;return mat});
  for(let k of [-1,1]){
@@ -4308,7 +4423,7 @@ function endStreet18(){
  home26=null;delete stats.residence26;
  job18=afterLoad18=null;waiting18=false;
  for(let id of [0,1,2])unload18(id);
- roadPin18=0;clearPass18();court18=false;courtPin18='';courtPick18=-1;
+ origin48=0;roadPin18=0;clearPass18();court18=false;courtPin18='';courtPick18=-1;
  if($('mailRide18'))$('mailRide18').hidden=true
 }
 function clearPass18(){
@@ -4347,27 +4462,27 @@ function queueBuild19(j){
  if(document.hidden)requestAnimationFrame(()=>work18(j));
  else buildQueue19.port2.postMessage(j.serial)
 }
-function startLoad18(to,intro=false,visit=null){
+function startLoad18(to,intro=false,visit=null,walk=false){if(mayhem56&&match56.ready)return;
  if(job18||waiting18)return;
- const j=job18={serial:++loadSerial19,id:+to,to,intro,visit,leaving:!!home26,slices:0,worst:0};
+ const j=job18={serial:++loadSerial19,id:+to,to,intro,visit,walk,leaving:!!home26,slices:0,worst:0};
  waiting18=true;
  $('cross18').hidden=true;
  $('mailRide18').querySelector('.ticket18 small').textContent=visit?'✦   VISITING   ✦':'✦   SPECIAL DELIVERY   ✦';
  $('delivery19').lastElementChild.setAttribute('aria-label',visit?'Loading house':'Loading neighborhood');
  $('postDest18').textContent=visit?visit.name:to?'Buttercup Court':'Finch Lane';
  $('parcel18').innerHTML='<img alt="" src="'+portraits[crewIndex*3+(crewSkin||0)]+'">';
- delivery19(0);$('mailRide18').hidden=false;
- // Allow the opaque cover to paint before either street is touched.
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ delivery19(0);$('mailRide18').hidden=false;transit48(j);
+ // Paint a fully opaque cover before releasing the source geometry.
+ const build=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(j!==job18)return;
   if(j.leaving||visit){
     if(home26?.bell39)home26.bell39.detach();
     j.swapping=true;
     for(let id of [0,1,2])unload18(id);
     j.swapping=false;home26=null;court18=false;
-    camera.near=visit?.41:.225;camera.far=visit?610:1350;camera.updateProjectionMatrix();
+    camera.near=visit?.keep50?.135:visit?.41:.225;camera.far=visit?610:1350;camera.updateProjectionMatrix();
     if(visit){
-     let h=home26=initResidence26(visit);
+     if(visit.castle50)resources18(scene,o=>stable18.add(o));let h=home26=initResidence26(visit);
      j.pool={shapes:new Map()};j.link=null;j.gen=bakeHome26(h);delivery19(5);work18(j);return
     }
   }
@@ -4377,7 +4492,8 @@ function startLoad18(to,intro=false,visit=null){
   j.pool={shapes:new Map()};j.link=sky17?null:linkRoad18();j.gen=roads18(to,j.plan);
   delivery19(j.link?4:10);
   work18(j)
- }))
+ }));
+ if(j.cover)j.cover.then(build);else build()
 }
 function work18(j){
  if(!j||j!==job18||j.ready||!j.gen)return;
@@ -4404,6 +4520,7 @@ function work18(j){
  requestAnimationFrame(()=>commit18(j))
 }
 function commit18(j){
+ hideCue47();
  if(j!==job18)return;
  const prev=court18;porchRoute26=0;
  court18=j.to;
@@ -4424,20 +4541,17 @@ function commit18(j){
    }
    if(stats.company44?.host===home26.num&&!home26.from&&stats.company44.phase!=='prepare'){
      foot[0]=home26.num===25?-10:10;foot[2]=99;
-     if(ticket13.bellTest===home26.num+100){
-       const sign=home26.num===25?1:-1;
-       foot[0]=-sign*(home26.num===25?22:19);foot[2]=home26.num===28?94.5:91;foot[3]=sign*1.438
-     }
    }
-   home26.jump(...foot);hero.visible=true;
-   if(home26.duo44?.intro){pitch=.378;lookTime=18;cameraStep(.01,true)}
+   if(home26.foot49)foot.splice(0,foot.length,...home26.foot49);
+   home26.jump(...foot);if(home26.castle50){pitch=home26.keep50?-.11:.066;lookTime=6}
+   hero.visible=true;
    stats.onCourt18=home26.court;
  }else{delete stats.residence26;stats.onCourt18=court18}
- clearPass18();
+ clearPass18();origin48=j.walk?player.x-6000:0;
  enterAt8=time;humanGrace18(4);
  let after=afterLoad18;afterLoad18=null;
  if(after)after();
- if(!tour31&&!ride&&(j.intro||after)){
+ if(!ride&&(j.intro||after)){
   hero.visible=true;hero.position.copy(player);hero.rotation.set(0,-playerAngle,0);
   hero.userData.pose(time,0,false,0,weapon,false,false,0,0,0)
  }
@@ -4461,25 +4575,75 @@ function commit18(j){
    if(j!==job18)return;
    // Repaint for any resize or rotation while the first frame was in flight.
    cameraStep(.01,true);cullRooms11();renderer.render(scene, camera);
-   save();lastFrame=performance.now();job18=null;waiting18=false;
-   $('mailRide18').hidden=true;
-   if(!j.intro){sound18('street.arrive');beat(j.to?'buttercup.arrive':'finch.return')}
+   const show=()=>{
+     if(j!==job18)return;
+     save();lastFrame=performance.now();job18=null;waiting18=false;
+     $('mailRide18').hidden=true;
+     if(!j.intro){sound18('street.arrive');beat(j.to?'buttercup.arrive':'finch.return')}
+   };
+   if(j.cover)$('mailRide18').animate([{opacity:1},{opacity:0}],{duration:190,easing:'ease-in-out'}).finished.then(show,show);
+   else show()
   })
  }
  requestAnimationFrame(reveal)
 }
-function pass18(){
+// Warning progresses with the player's feet. Behind the cover we keep the same
+// XYZ, look and velocity. The two approaches overlap for a few metres, so the
+// return journey starts at the furthest point reached after arriving.
+let origin48=0;
+const end48=to=>to?593:547;
+function crest48(east){
+ return '<svg viewBox="0 0 36 36" aria-hidden="true">'+(east?
+  '<g fill="#ffca08">'+[0,72,144,216,288].map(a=>'<ellipse cx="18" cy="10" rx="5.2" ry="6" transform="rotate('+a+' 18 18)"/>').join('')+'</g><circle cx="18" cy="18" r="4.9" fill="#fff1d6"/><circle cx="18" cy="18" r="2.6" fill="#ff8648"/>':
+  '<path fill="#ffca08" d="M16 20L3 13l2 8 9 5zM26 12l7 3-7 2z"/><ellipse fill="#fff1d6" cx="18" cy="21" rx="11" ry="7" transform="rotate(-16 18 21)"/><circle fill="#ffca08" cx="23" cy="14" r="6"/><circle fill="#101d3b" cx="25" cy="13" r="1.4"/><ellipse fill="#38aba4" cx="15" cy="21" rx="6.5" ry="3.4" transform="rotate(14 15 21)"/>')+'</svg>'
+}
+function pass18(){if(mayhem56){player.x=min(player.x,6482);return}
  if(waiting18||home26)return;
- const x=player.x-6000;
- const a=court18?(664-x)/188:(x-476)/188;
+ const x=player.x-6000,to=!court18;
+ const edge=to?493:647;
+ if(!origin48)origin48=edge;
+ origin48=to?max(edge,min(origin48,x)):min(edge,max(origin48,x));
+ const a=(x-origin48)/(end48(to)-origin48);
  if(a<=0){if(crossing.to)clearPass18();return}
+ const node=$('cross18');
  if(!crossing.to){
-  crossing.to=court18?'Finch Lane':'Buttercup Court';
-  toastTime=0;$('toast').style.opacity=0;const el=$('cross18');el.hidden=false;el.lastElementChild.textContent='Entering '+crossing.to
+  crossing.to=to?'Buttercup Court':'Finch Lane';
+  toastTime=0;$('toast').style.opacity=0;
+  node.classList.toggle('finch48',!to);node.firstElementChild.innerHTML=crest48(to);
+  node.lastElementChild.innerHTML='<small>Entering </small>'+crossing.to;
+  node.hidden=false;
  }
  crossing.progress=clamp(a,0,1);
- const node=$('cross18');node.style.setProperty('--ring',Math.round(crossing.progress*360)+'deg');node.style.opacity=min(1,.24+crossing.progress*6);
- if(a>=1)startLoad18(!court18)
+ node.style.setProperty('--ring',Math.round(crossing.progress*360)+'deg');
+ if(a>=1)startLoad18(to,false,null,true)
+}
+function transit48(j){
+ const el=$('mailRide18');
+ el.classList.toggle('route48',j.walk);
+ el.classList.toggle('west48',j.walk&&!j.to);
+ el.classList.toggle('dark48',j.walk&&night);
+ el.querySelector('.box18').innerHTML=j.walk?crest48(j.to):'✉';
+ if(!j.walk)return;
+ backdrop48(el);
+ el.querySelector('.ticket18 small').textContent=j.to?'FROM FINCH LANE':'FROM BUTTERCUP COURT';
+ if(el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   j.cover=el.animate([{opacity:0},{opacity:1}],{duration:165,easing:'ease-out'}).finished.catch(()=>{});
+}
+// A scrolling paper cut-out beneath the delivery van. Reuse across crossings.
+function backdrop48(el){
+ if(el.querySelector('.lane48'))return;
+ const houses=[[27,38,0],[106,51,1],[199,40,2],[326,56,0],[419,34,1],[537,47,2]];
+ let cut='<path fill="var(--hill)" d="M0 93Q83 28 190 78T386 55Q499 -14 640 93V124H0Z"/>';
+ for(let [u,h,j] of houses){
+  const w=27+j*3;
+  cut+='<g transform="translate('+u+' '+(121-h)+')"><rect x="'+(-w)+'" width="'+(2*w)+'" height="'+h+'" fill="var(--house'+j+')"/><path d="M-19 -5v-23h9v17M-'+(w+5)+' 3L-6 -23h12L'+(w+5)+' 3Z" fill="var(--roof)"/><path d="M-20 9h9v10h-9z M10 9h9v10h-9z M-3 -10h6v7h-6z" fill="var(--pane)"/><rect y="'+(h-20)+'" x="-6" width="12" height="21" rx="4" fill="var(--roof)"/></g>'
+ }
+ for(let [u,h] of [[69,62],[152,45],[258,76],[282,49],[383,67],[470,44],[492,65],[600,78]]){
+  cut+='<g transform="translate('+u+' 121)"><rect fill="var(--roof)" x="-2" y="-38" width="4" height="38"/><ellipse cy="'+(-h*.63)+'" rx="'+h*.297+'" ry="'+h*.535+'" fill="var(--tree)"/><ellipse cy="'+(-h*.83)+'" cx="-5" rx="'+h*.13+'" ry="'+h*.235+'" fill="var(--tip)"/></g>'
+ }
+ for(let k=0;k<38;k++)cut+='<circle cx="'+(6+k*17)+'" cy="124" r="'+(10+(k*3)%7)+'" fill="var(--hedge)"/>';
+ const tile='<svg viewBox="0 0 640 124" preserveAspectRatio="none" aria-hidden="true">'+cut+'</svg>';
+ el.insertAdjacentHTML('afterbegin','<div class="stars48"></div><div class="lane48">'+tile.repeat(5)+'</div>');
 }
 function roadLimit18(){
  if(underMode!==6)return;
@@ -4494,7 +4658,7 @@ const peach18=new T.Color(0xffdcc7),mauve18=new T.Color(0x543c70),blush18=new T.
 function paintSky18(dark){
  const p=clamp((player.x-6476)/188,0,1),f=p*p*(3-2*p);
  if(sky17)sky17.material.uniforms.cream.value=f;
- scene.fog.color.lerp(dark?mauve18:peach18,f);scene.fog.density+=.00014*f+.0031*max(0,1-abs(player.x-6570)/146);
+ scene.fog.color.lerp(light46.tint.copy(peach18).lerp(mauve18,light46.night.value),f);scene.fog.density+=.00014*f+.00197*(.5+.5*cos(pi*min(1,abs(player.x-6570)/170)));
  sky.groundColor.lerp(blush18,.44*f);fill.color.lerp(blush18,.55*f)
 }
 
@@ -4600,13 +4764,12 @@ function lostMail18(){
  const id=Object.keys(stats.items18||{}).find(k=>kit16[k]&&stats.items18[k]==='resident'&&!has16(k));if(!id)return false;
  give18(id);sound18('post.found');talk16('Pipit','There you are! This had your name on it.',{face:'bird',item:id});save();return true
 }
-function state18(){
- if(tour31)return;
+function state18(){if(mayhem56){trail56();return}
  if(story13){
   if(lastScore18!==chaos){lastScore18=chaos;showPoints18=time+2.65}
   $('score').classList.toggle('earned18',time<showPoints18)
  }
- if(home26){Object.assign(place,{neighborhood:home26.court?'Buttercup Court':'Finch Lane',type:'house',indoors:true,night:!!night,mood:human.stage>1?'wild':human.near?'eerie':'cozy',resident:home26.bell39&&!home26.bell39.enabled?null:home26.role,humansAllowed:!!home26.bell39?.enabled&&player.z>=5874});return}
+ if(home26){Object.assign(place,{neighborhood:home26.court?'Buttercup Court':'Finch Lane',type:home26.yard50?'yard':'house',indoors:!home26.yard50,night:!!night,mood:human.stage>1?'wild':human.near?'eerie':'cozy',resident:home26.bell39&&!home26.bell39.enabled?null:home26.role,humansAllowed:!!home26.bell39?.enabled&&player.z>=5874});return}
  const out=underMode===6,z=abs(player.z-6000),street=out&&z<96;
  const i=out?indexLane17(player.x-(court18?7140:6000),player.z-6000):0;
  const lot=(court18?courtLots18:laneLots17)[i],role=lot?.extra?.role;
@@ -4628,7 +4791,7 @@ function courtInfo18(role){
 }
 function streetHUD18(){
  const pin=roadPin18!==0,full=courtCount18()===2;
- const m=pin?{title:roadPin18>0?'Buttercup Court':'Finch Lane',p:L17(roadPin18>0?668:472,.1,(player.z-6000)>0?79:-79)}:courtPin18?courtInfo18(courtPin18):null;
+ const m=pin?{title:roadPin18>0?'Buttercup Court':'Finch Lane',p:L17(end48(roadPin18>0),.1,(player.z-6000)>0?79:-79)}:courtPin18?courtInfo18(courtPin18):null;
  $('taskName').textContent=m?.title||(full?'Petal Park':'Buttercup Court');
  $('taskNow').textContent=pin?'➜':full?(won18('secret')?'★':'✦'):courtCount18()+'/2';
  $('progress').style.width=(pin?crossing.progress*100:50*courtCount18())+'%';
@@ -4706,7 +4869,7 @@ function actions18(a,j){
  }
  if(a==='courtHumans'){
   const was=humansMode18();stats.humans18=was==='off'?alarm.mode?'on':'watch':was==='on'?'watch':'off';
-  humansReset18();save();openMenu(6);return true
+  humansReset18(stats.humans18==="watch");save();openMenu(6);return true
  }
  if(a.startsWith('courtPick')){courtPick18=j;openMenu(5);return true}
  resume();
@@ -4719,6 +4882,144 @@ function actions18(a,j){
 }
 
 const run13={hits:0,goals:0,combo:0,left:ticket13.duration||180,last:-1};
+// Finch Lane uses active play time only. One day takes twenty minutes.
+// The same hand also drives the original moon switches and story events.
+function hour46(){
+ return Number.isFinite(stats.hour46)?stats.hour46:(stats.night14?0:11)
+}
+function setHour46(hr){
+ stats.hour46=(hr%24+24)%24;
+ const dark=stats.hour46<6.5||stats.hour46>=19.5;
+ stats.night14=dark;
+ if(night!==dark){night=dark;makeRoom.setNight?.(night)}
+ dirty=true
+}
+function initClock46(){
+ if(race13)stats.hour46=11;
+ setHour46(hour46());
+ makeRoom.setNight?.(night)
+}
+function tickClock46(dt){
+ if(race13||waiting18||stats.hold46)return;
+ const old=stats.hour46,t=stats.hour46=(old+dt/50)%24;
+ if((t>=19.5||t<6.5)!==night||Math.floor(old)!==Math.floor(t))setHour46(t)
+}
+function bedHour46(num){
+ const t=hour46();
+ return num===25?t>=21||t<6.5:num===26?t>=22||t<5.5:num===28?t>=23||t<7.5:false
+}
+function nightPost46(){return !race13&&(hour46()>=21||hour46()<6)}
+function timeName46(){
+ const min=Math.floor(hour46()*60+.000001)%1440,h=Math.floor(min/60);
+ return (h%12||12)+':'+String(min%60).padStart(2,'0')+(h<12?' AM':' PM')
+}
+function canVisit46(){return hour46()>=8.25&&hour46()<16.75}
+function evening46(num){
+ const t=hour46();
+ return t<8||t>=19
+}
+function paw47(){
+ return '<svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><ellipse cx="8" cy="19" rx="5" ry="7" transform="rotate(-29 8 19)"/><ellipse cx="18" cy="11" rx="5" ry="7.5" transform="rotate(-12 18 11)"/><ellipse cx="30" cy="11" rx="5" ry="7.5" transform="rotate(12 30 11)"/><ellipse cx="40" cy="19" rx="5" ry="7" transform="rotate(29 40 19)"/><path d="M24 22c-6 0-8 4-13 9-6 6-2 15 6 12q7-3 14 0c8 3 12-6 6-12-5-5-7-9-13-9"/></svg>'
+}
+function portrait47(cat){
+ const mirrored=s=>'<g>'+s+'</g><g transform="translate(176 0) scale(-1 1)">'+s+'</g>';
+ const mask='<path d="M38 49Q86 20 138 47L127 82Q88 97 48 82Z" fill="#14132c" stroke="none"/>';
+ const eye=(x,y,r)=>'<g transform="translate('+x+' '+y+')" stroke="none"><ellipse rx="'+r+'" ry="11" fill="#ffb735"/><ellipse rx="'+(cat?2.8:6.6)+'" ry="'+(cat?9.4:9)+'" fill="#160e21"/></g>';
+ const face=cat?
+ mirrored('<path fill="#282743" d="M36 64L27 10Q27 4 34 6L78 34"/><path stroke="none" fill="#cc7781" d="M40 52L35 17L66 39Z"/>')+
+ '<path d="M30 69C26 8 142 4 146 66C152 128 25 126 30 69Z" fill="#343153"/>'+mask+
+ mirrored(eye(63,62,9)+'<g stroke="#e6bfa5" stroke-width="2.3"><path d="M57 84L9 76M55 90L6 93M60 95L22 105"/></g><path fill="#fff4db" stroke-width="2.5" d="M88 80C60 66 45 99 76 101Q84 100 88 94"/>')+
+ '<path fill="#ff8683" stroke-width="2.5" d="M79 80Q88 76 97 80Q88 96 79 80Z"/><path d="M86 117L57 105Q49 117 56 129ZM90 117L119 105Q127 117 120 129Z" fill="#dc3e55"/><circle cx="88" cy="118" r="10" fill="#f8ae36"/>':
+ '<path d="M51 94L52 117Q86 140 124 117L125 94Z" fill="#0fbeb1"/>'+
+ mirrored('<path fill="#aa5029" d="M67 32Q19-2 10 81Q8 110 32 106Q60 102 56 40Z"/><path fill="#763222" stroke="none" d="M17 89Q30 97 40 55L50 81Q40 114 17 98Z"/>')+
+ '<path d="M39 67C30-6 146-6 137 67L128 91Q88 122 48 91Z" fill="#dc7e36"/><path fill="#402436" stroke="none" d="M41 54Q58 35 88 49Q120 35 135 54L126 84H50Z"/>'+
+ mirrored(eye(62,62,10)+'<path d="M54 41L66 38" stroke="#ffe4b2" stroke-width="6"/>')+
+ '<path fill="#ffe1ae" d="M88 68C40 63 38 108 75 104L88 101L101 104C138 108 136 63 88 68Z"/><path fill="#ff7f7a" d="M78 100Q88 94 98 100C101 122 75 122 78 100Z"/><path fill="#1a1832" d="M72 76Q88 66 104 76Q104 91 88 93Q72 91 72 76Z"/><path stroke="#fff" stroke-width="4" d="M78 78L85 76"/><circle fill="#ffd046" cx="88" cy="126" r="11"/><path d="M84 122H92L87 130" stroke-width="3"/>';
+ return '<svg class="portrait47" viewBox="0 0 176 142" aria-hidden="true"><g fill="none" stroke="#12172f" stroke-width="4.7" stroke-linejoin="round" stroke-linecap="round">'+face+'<g fill="#fff" stroke="none"><circle cx="60" cy="56" r="3.15"/><circle cx="110" cy="56" r="3.15"/></g></g></svg>'
+}
+
+function petsPage47(){
+ const v=approach47(),mode={Auto:'Pets hunt when Humans is On.',On:'Pets hunt even when the humans leave.',Quiet:'Pets rest. You can still ring Inky’s bell.'}[v];
+ function card(cat){
+   const won=cat?stats.pawInky47:stats.pawPip47;
+   return '<div class="entry47 '+(cat?'inky47':'pip47')+'"><div class="pin47">'+portrait47(cat)+'</div><div><b>'+(cat?'Inky':'Pip')+'<small>'+(cat?'The fireside · No. 28':'By the racetrack · No. 25')+'</small></b><p>'+(won?(cat?'June still checks every reel for tiny tooth marks before a show.':'Bell sewed his ball from the flag that ended race seven.'):(cat?'Wait until she stalks you, then roll the film reel.':'Toss his checkered ball while he’s on your trail.'))+'</p><em class="'+(won?'printed47':'')+'">'+paw47()+(won?'Print earned':'No print yet')+'</em></div></div>'
+ }
+ $('page').innerHTML='<section class="book47"><h2>Little Monsters <span>'+('Paw prints · '+((+!!stats.pawInky47)+(+!!stats.pawPip47))+' / 2')+'</span></h2><div class="options47">'+['Auto','On','Quiet'].map(x=>'<button data-act="behave47'+x+'" aria-pressed="'+(v===x)+'">'+x+'</button>').join('')+'</div><div class="clue47">'+mode+'</div>'+card(true)+card(false)+'<div class="undo46"><button data-act="watch46">‹ &nbsp; Clock</button><button data-act="play">Play</button></div></section>';
+ $('page').scrollTop=0
+}
+
+function help46(){
+ return '<h3>A Secret Society</h3><p>A piece of mail blew into the flower bed behind the red mailbox at No. 27. Try the roots on the far side. Beneath the street, Pause → Map shows your way through the Underpost. Three other entrances hide inside Bell’s, the aviator’s and Velvet House. Their lookouts play dead around grown-ups.</p><h3>Little Monsters</h3><p>Tap Pause → Clock → Pets to change how the pets play and see your paw prints. Pick Auto to follow the Humans setting, On to play with just pets if Humans is off, or Quiet to explore without pet chases.</p><p>Both pets go exploring, even upstairs. Inky starts by the fireside at No. 28 and watches for movement. Stop before she crouches, then dodge when her tail flicks. Ring her brass bell to call her home. Once she settles, ring again to play tag. Pip leaves his mat by the racing cars at No. 25 to follow scents. Jump onto something and change direction. If he barks, move away before someone checks on him.</p><h3>Finch Lane</h3><p>Rory delivers from 7 AM to 6 PM. Look for his orange jacket near the red mailbox at No. 27. He can hear you while he sorts the letters. The front garden is safe.</p><p>Follow the pennants beyond Finch Park to Buttercup Court. The circle fills as you walk. Turn back before it closes to stay on your street.</p><h3>After Dark</h3><p>Tap the clock in Pause to pick a time or hold the light. A day lasts 20 minutes of play. At night the neighbours finish their visits and go to bed. Watch the little sleep meter. Walk gently, stop if it fills and give them time to settle. Running, landing hard and breaking things can wake them. A resident who hears you will check where the sound came from.</p><p>From 9 PM until 6 AM, look in the clock for a clue to A Pocket Sky. Each delivery stays safe until the next night.</p>'
+}
+function dial46(t){
+ const hand=(d,n,c,r)=>'<path d="M24 25V'+(24-n)+'" stroke="'+c+'" stroke-width="'+r+'" stroke-linecap="round" transform="rotate('+d+' 24 24)"/>';
+ return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#FFCA08" stroke="#101D3B" stroke-width="3"/><circle cx="24" cy="24" r="17" fill="#fff5df" stroke="#101D3B" stroke-width="2"/><path d="M24 9v3M9 24h3m24 0h3M24 36v3" stroke="#17405b" stroke-width="2.5"/>'+hand(t*30,8,'#101D3B',4)+hand(t*360,13,'#101D3B',2.8)+'<circle cx="24" cy="24" r="2.8" fill="#FF4B54"/></svg>'
+}
+function watchButton46(e){
+ if(race13)return;
+ const mark=e.querySelector('.pauseHead .logo');
+ mark.outerHTML='<button class="dial46" data-act="watch46" aria-label="Change time, '+timeName46()+'">'+dial46(hour46())+'<span>'+timeName46()+'<small>'+(story13?'⚡ '+chaos.toLocaleString('en-US'):stats.hold46?'Time held':'Set time')+'</small></span></button>'
+}
+function panorama46(t){
+ // Cut-paper silhouettes of four roofs under the same sky as the game.
+ const dawn=t<8&&t>=5,day=t>=8&&t<17,late=t>=17&&t<20.5;
+ const [a,b,c,d,f]=day?['#2361ba','#42ccee','#ffefa9','#268491','#194a66']:dawn?['#40509d','#ef91a8','#ffdb9e','#764672','#40366b']:late?['#5e398b','#f56d63','#ffd063','#672c5b','#321943']:['#101937','#303583','#916fb4','#292452','#161739'];
+ const lit=day?'#5dc2d8':'#ffcf62';
+ let lights='',stars='';
+ for(let i=0;i<40;i++){
+  const x=(i*229+3)%640,y=(i*29)%98,w=i%5?.97:2.1;
+  stars+='<path transform="translate('+x+' '+y+') scale('+w+')" fill="#fff7cd" d="M0-2L.5-.5 2 0 .5 .5 0 2-.5 .5-2 0-.5-.5Z"/>'
+ }
+ function house(x,y,w,h,n){
+  let g='<g transform="translate('+x+' '+y+')"><path fill="'+f+'" d="M0 0V'+(-h)+'h'+w+'v'+h+'ZM-7 '+(-h)+'l'+(w/2+7)+' -28L'+(w+7)+' '+(-h)+'Z"/><path fill="'+f+'" d="M9 '+(-h)+'v-24h9v24"/>';
+  if(n===28)g+='<path fill="'+f+'" d="M65 0v-68l14-25 14 25V0z"/><circle cx="79" cy="-62" r="6" fill="'+lit+'"/>';
+  for(let j=0;j<4;j++){
+   const u=10+(j%2)*(w-34),v=-h+5+20*(j>>1);
+   g+='<path transform="translate('+u+' '+v+')" fill="'+(j===1&&bedHour46(n)?'#574675':j===3?b:lit)+'" d="M0 0h5v5H0zm7 0h5v5H7zM0 7h5v6H0zm7 0h5v6H7z"/>'
+  }
+  return g+'</g>'
+ }
+ for(let i=0;i<7;i++)lights+='<g transform="translate('+(238+59*i)+' '+(148-16*((i*3)%4))+')"><path d="M-3 0v-38h6V0" fill="'+d+'"/><ellipse cy="-32" rx="20" ry="26" fill="'+d+'"/></g>';
+ return '<svg class="skyline46" viewBox="0 0 640 151" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="d46" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset=".66" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient><linearGradient id="v46"><stop stop-color="#101D3B" stop-opacity=".97"/><stop offset=".58" stop-color="#101D3B" stop-opacity="0"/></linearGradient></defs><path fill="url(#d46)" d="M0 0h640v151H0z"/>'+(day?'':stars)+
+ (day||late||dawn?'<circle cx="475" cy="'+(day?45:81)+'" r="24" fill="#fff4bb"/><path d="M286 45q9-9 21 0 8-14 26-6 17-3 19 6Z M524 30q7-9 23-8 13-14 28 1 19 1 22 7Z" fill="#fff" opacity=".6"/>':'<path d="M456 19a25 25 0 1 0 24 36q-33 4-24-36" fill="#FFF1D6"/><path d="M477 21v15m-7-7h14" stroke="#ffdf7b" stroke-width="3" stroke-linecap="round"/>')+
+ '<path d="M0 118Q80 41 240 90T450 104Q560 55 660 78V151H0Z" fill="'+d+'"/>'+lights+house(289,153,65,49,25)+house(368,153,63,41,26)+house(452,158,62,49,27)+house(531,157,68,53,28)+'<path fill="'+f+'" d="M0 146q81-58 176-19t200 20q120-17 264-5v14H0Z"/><path fill="url(#v46)" d="M0 0h640v151H0z"/></svg>'
+}
+function renderWatch46(){
+ const h=hour46(),stamp=stats.post46||0,star=icon('star');
+ const hint=[
+  'Find the loose thread on the mending basket in Bell’s sewing loft.',
+  'Look under the typewriter desk in the aviator’s Dispatch office.',
+  'Check under the back row in the shadow parlor at Velvet House.',
+  'Replay your planetarium under the back row at Velvet House.'
+ ][stamp];
+ const who=home26?.bell39,person=home26?.num===28?'June':home26?.num===26?'Finch':'Bell';
+ const still=who?.enabled&&who.sleep46>0;
+ const note=humansMode18()==='watch'?'Watch mode is on. The neighbours go about their day and ignore you.':
+ who?.stage?'The clock won’t end a chase. Lose them first.':still&&bedHour46(home26.num)?'Tread lightly. '+person+' can hear you in the bedroom.':
+ humansMode18()==='off'?'Turn on Humans in Pause to meet the neighbours.':
+ !evening46()?'Neighbours visit during the day and head home by night.':
+ 'Bell sleeps at 9, Finch at 10 and June at 11. Visitors head home first.';
+ const choices=[['Dawn',6.25,'#ffc9af'],['Day',12,'#93ebff'],['Dusk',18.75,'#ffab71'],['Midnight',0,'#cabaff']];
+ const select=h<5||h>=20.5?3:h<8?0:h>=17?2:1;
+ $('page').innerHTML='<div class="watch46"><div class="pan46">'+panorama46(h)+'<button class="openpets47" data-act="pets47">'+paw47()+'Pets</button><div class="now46"><b>AFTER DARK</b><span>'+timeName46()+'</span></div></div>'+
+ '<div class="when46">'+choices.map(([what,v,color],i)=>'<button data-act="hours46-'+i+'" aria-pressed="'+(select===i)+'" style="--swatch:'+color+'">'+dial46(v)+what+'</button>').join('')+'</div>'+
+ '<div class="day46"><button role="switch" aria-checked="'+!!stats.hold46+'" data-act="pin46"><i></i>Hold time</button><span>'+note+'</span></div>'+
+ '<div class="post46">'+star+'<div><b>A Pocket Sky <em>'+stamp+' / 3</em><small>9 PM – 6 AM</small></b><span>'+hint+'</span></div></div>'+
+ '<div class="undo46"><button data-act="back46">‹ &nbsp; Pause</button><button data-act="play">Play</button></div></div>';
+ $('page').scrollTop=0
+}
+function watchAction46(a){
+ if(race13)return false;
+ if(a==='back46'){openMenu(6);return true}
+ if(a==='pets47'){petsPage47();return true}
+ if(a.startsWith('behave47')){stats.petMode47=a.slice(8);save();sfx('button');petsPage47();return true}
+ if(a==='watch46'){renderWatch46();return true}
+ if(a==='pin46')stats.hold46=!stats.hold46;
+ else if(a.startsWith('hours46-'))setHour46([6.25,12,18.75,0][Number(a.slice(8))]);
+ else return false;
+ save();sfx('button');renderWatch46();return true
+}
+
 function clockDisplay13(){
  const s=Math.max(0,Math.ceil(run13.left));
  if(s===run13.last)return;
@@ -4728,7 +5029,7 @@ function clockDisplay13(){
  $('runbar13').classList.toggle('last13',s<=10);
  if(s<=10&&s>0)sfx('button')
 }
-function initSpeed13(){
+function initSpeed13(){initRace56();
  const el=document.createElement('div');el.id='runbar13';
  el.innerHTML='<span id="clock13"></span><small>TIME LEFT</small>';
  $('hud').appendChild(el);clockDisplay13()
@@ -4738,7 +5039,7 @@ function tickSpeed13(now){
  run13.combo=max(combo,run13.combo);
  clockDisplay13();if(run13.left>0)return false;
  ended13=paused=true;clearInput();
- host13?.finish({score:Math.round(chaos),hero:crewIndex,goals:run13.goals,hits:run13.hits,combo:run13.combo},ticket13);
+ settle56();
  return true
 }
 
@@ -4789,7 +5090,7 @@ function storyHUD13(){
  }
  currentPin13=pathTarget13();return currentPin13
 }
-const ridePlaces13=['Observatory','Upstairs gallery','Music Room','Backyard sandbox'];
+const ridePlaces13=['Observatory','Upstairs gallery','Music Room','Backyard sandbox','The Stronghold','The Royal Court','Grand Citadel','Bridge repair'];
 function blockedGear13(kind,i){
  denied13(kind==='gun'?kitRules13[i][0]:garageHint13(i).text)
 }
@@ -4803,6 +5104,7 @@ function trialLimit13(i){
  return ''
 }
 function decorateMenu13(i,e){
+ if(i===3&&!race13)e.insertAdjacentHTML('afterbegin',help46());
  if(home26&&i===0){e.innerHTML=journal26(home26);return}
  if(i===3)e.insertAdjacentHTML('afterbegin',option25());
  $('reset').hidden=race13||story13&&!stats.escape13;
@@ -4810,10 +5112,10 @@ function decorateMenu13(i,e){
  if(i===6){
   if(underMode===6)e.querySelector('.miniMedal').outerHTML='<button class="miniMedal toHome17" data-act="laneHome">'+draw16('house17')+' Return home</button>';
   const b=e.querySelector('.sound');b.classList.remove('sound');b.dataset.act='title13';
-  b.innerHTML=icon('home')+(race13?'Quit':'Save & quit');b.title='Return to title';pauseButtons18(e);save()
+  b.innerHTML=icon('home')+(race13?'Quit':gameMode13==='roam'?'Leave':'Save & quit');b.title='Return to title';pauseButtons18(e);watchButton46(e);save()
  }
  if(i===3){
-  if(!race13)e.insertAdjacentHTML('afterbegin',quakePanel22()+'<h3>Attack chains</h3><p>Hold Fire (R) or tap in rhythm. Kage cuts both ways, then spins to hit all around. Rags alternates a mallet slam with a sweep. Astro twists every other Starburst shot. Pause between attacks to start over.</p><h3>Buttercup Court</h3><p>Go east past the glasshouse on Finch Lane. Use the map to fly back after visiting. Look for a sad face or a stopped train. Shoot cracked objects and follow the pictures. Visit the shelf behind the living room couch to see your souvenirs.</p><h3>Humans</h3><p>Yellow means curious. Orange means run! A purple eye follows a search. They can kneel to look under benches and flower stands. Hold Freeze (Z) to play dead before a hand reaches out. Slip away while they look elsewhere or pop a distant balloon. If picked up, tap Wiggle five times (Z or Space). In Buttercup Court, three misses send you to the street entrance. Your items are safe. Finish a story to regain a heart. Switch Humans in Pause. Peaceful play keeps humans from chasing.</p><h3>Someone’s Home · No. 25</h3><p>Follow the footsteps. The pointer shows where Mrs Bell is. A yellow eye means stop and hold Freeze (Z). If she sees you run, break sight first. Duck into a tipped basket or slip through a toy passage. She checks the last place she saw or heard you. Shoot a faraway toy to draw her over.</p><p>When the hand appears, dodge sideways before it closes. Tap Wiggle five times if she picks you up. Missed it? Pop the clasp inside her mending box. You keep your things. In Free Play tap Humans in Pause to turn visits on. Watch only lets you study her routine.</p><h3>Hide &amp; Seek · Bell’s cupboards</h3><p>Look for the slats and brass pulls. Tap Hide (E) to slip inside. A sprint makes the shutter clatter. Hold Freeze (Z) if she looks inside. If she saw you go in, dodge to the side before her hand reaches in.</p><p>Tap Peek (G) to watch through the slats and Slip out (E) to escape. You can also open or shut the front by hand with G. A shot against a shutter, or a cupboard left open in her path, can lure her into checking the wrong one.</p><h3>Second Look · No. 26</h3><p>Finch listens for footsteps. If he raises his hand to his ear, stop or give him another sound to follow. Lose him around a corner, then double back. Wait for him to walk away twice. His binoculars see farther, through a narrower view.</p><p>Wind the crossing bell beside the model train in Dispatch. You have four seconds to leave before it rings. The brass pulls on his lockers work like Bell’s shutters. Dodge sideways if he saw you go in. If he catches you, wiggle five times or flip the latch in Lost Property.</p><h3>Company · Two sets of footsteps</h3><p>Listen at the front door. Finch visits Bell at 25. Bell visits June at 28. June visits Finch at 26. The double arrow points to the second person. If one spots you, the other can cut across your path. Break sight with both, then hold Freeze. You can always run home to 27.</p><p>For a practice visit, swipe up on the left, middle or right of the title logo for Bell, Finch or June. Stay still for the greeting. Practice leaves saves alone.</p><h3>Out and About · Finch Lane</h3><p>Watch for a front door opening. Mrs Bell takes the Gazette down the walk. Captain Finch checks the post and the sky. June Marlow folds old tickets into birds. They keep different hours. If you slip inside while someone is out, listen for the key coming back.</p><p>Press Freeze (Z) before they spot you. Break their view if they chase. Dodge the reaching hand or wiggle five times. Your own front garden at No. 27 is safe. To watch in peace, set Humans to Watch only in Pause.</p><h3>Still Frame · No. 28</h3><p>June Marlow still counts the seats at Velvet House. When her light stops on you, hold Freeze (Z). Stay still until her finger drops and the bar runs out. If she starts running, break her view first. Duck into a cabinet with a brass pull. If she saw you slip in, dodge her hand and freeze.</p><p>Try the three sound trays in the Storm workshop. The red plunger sends a pair of boots back along your route. June can follow those footsteps while you slip away. The clapper in the hall works too. If you get caught, wiggle five times or lift the latch in Film returns.</p><h3>Finch Lane</h3><p>Leave through the double front doors downstairs. On the street, tap the map to find a neighbor or go home. Push beyond the stick ring to sprint, or hold Shift. You can summon your unlocked rides here too.</p><h3>Rumble the T-Rex</h3><p>Call Rumble on open ground. Tap the paw to stomp (R), the tail to sweep (C) or the jaws to roar (X). Tap the exit button to hop off.</p>'+
+  if(!race13)e.insertAdjacentHTML('afterbegin',quakePanel22()+'<h3>Attack chains</h3><p>Hold Fire (R) or tap in rhythm. Kage cuts both ways, then spins to hit all around. Rags alternates a mallet slam with a sweep. Astro twists every other Starburst shot. Pause between attacks to start over.</p><h3>Buttercup Court</h3><p>Go east past the glasshouse on Finch Lane. Use the map to fly back after visiting. Look for a sad face or a stopped train. Shoot cracked objects and follow the pictures. Visit the shelf behind the living room couch to see your souvenirs.</p><h3>Humans</h3><p>Yellow means curious. Orange means run! A purple eye follows a search. They can kneel to look under benches and flower stands. Hold Freeze (Z) to play dead before a hand reaches out. Slip away while they look elsewhere or pop a distant balloon. If picked up, tap Wiggle five times (Z or Space). In Buttercup Court, three misses send you to the street entrance. Your items are safe. Finish a story to regain a heart. Switch Humans in Pause. Peaceful play keeps humans from chasing.</p><h3>Someone’s Home · No. 25</h3><p>Follow the footsteps. The pointer shows where Mrs Bell is. A yellow eye means stop and hold Freeze (Z). If she sees you run, break sight first. Duck into a tipped basket or slip through a toy passage. She checks the last place she saw or heard you. Shoot a faraway toy to draw her over.</p><p>When the hand appears, dodge sideways before it closes. Tap Wiggle five times if she picks you up. Missed it? Pop the clasp inside her mending box. You keep your things. In Free Play tap Humans in Pause to turn visits on. Watch only lets you study her routine.</p><h3>Hide &amp; Seek · Bell’s cupboards</h3><p>Look for the slats and brass pulls. Tap Hide (E) to slip inside. A sprint makes the shutter clatter. Hold Freeze (Z) if she looks inside. If she saw you go in, dodge to the side before her hand reaches in.</p><p>Tap Peek (G) to watch through the slats and Slip out (E) to escape. You can also open or shut the front by hand with G. A shot against a shutter, or a cupboard left open in her path, can lure her into checking the wrong one.</p><h3>Second Look · No. 26</h3><p>Finch listens for footsteps. If he raises his hand to his ear, stop or give him another sound to follow. Lose him around a corner, then double back. Wait for him to walk away twice. His binoculars see farther, through a narrower view.</p><p>Wind the crossing bell beside the model train in Dispatch. You have four seconds to leave before it rings. The brass pulls on his lockers work like Bell’s shutters. Dodge sideways if he saw you go in. If he catches you, wiggle five times or flip the latch in Lost Property.</p><h3>Company · Two sets of footsteps</h3><p>Listen at the front door. Finch visits Bell at 25. Bell visits June at 28. June visits Finch at 26. The double arrow points to the second person. If one spots you, the other can cut across your path. Break sight with both, then hold Freeze. You can always run home to 27.</p><h3>Out and About · Finch Lane</h3><p>Watch for a front door opening. Mrs Bell takes the Gazette down the walk. Captain Finch checks the post and the sky. June Marlow folds old tickets into birds. They keep different hours. If you slip inside while someone is out, listen for the key coming back.</p><p>Press Freeze (Z) before they spot you. Break their view if they chase. Dodge the reaching hand or wiggle five times. Your own front garden at No. 27 is safe. To watch in peace, set Humans to Watch only in Pause.</p><h3>Still Frame · No. 28</h3><p>June Marlow still counts the seats at Velvet House. When her light stops on you, hold Freeze (Z). Stay still until her finger drops and the bar runs out. If she starts running, break her view first. Duck into a cabinet with a brass pull. If she saw you slip in, dodge her hand and freeze.</p><p>Try the three sound trays in the Storm workshop. The red plunger sends a pair of boots back along your route. June can follow those footsteps while you slip away. The clapper in the hall works too. If you get caught, wiggle five times or lift the latch in Film returns.</p><h3>Finch Lane</h3><p>Leave through the double front doors downstairs. On the street, tap the map to find a neighbor or go home. Push beyond the stick ring to sprint, or hold Shift. You can summon your unlocked rides here too.</p><h3>Rumble the T-Rex</h3><p>Call Rumble on open ground. Tap the paw to stomp (R), the tail to sweep (C) or the jaws to roar (X). Tap the exit button to hop off.</p>'+
   (story13?'<h3>The Wish Key</h3><p>Tap the star to read June’s journal. Speak to the toys and listen for clues. Your pockets (I) hold things you find and each friend’s latest words. Offer an item when you meet someone who needs it. Turn on Show route for an extra hint and directions. Tap any locked toy to track it. Progress saves automatically. Resume at a nearby checkpoint. Peaceful play lets you solve the lab without a battle.</p>':race13?'<h3>Speed Run</h3><p>Break toys in quick succession to build your multiplier. Every finished goal adds 750 points. The clock stops in menus. Only finished runs count.</p>':''))
  }
  if(i===3){let opt=e.querySelector('.quality25');if(opt)e.prepend(opt)}
@@ -4830,7 +5132,7 @@ function decorateMenu13(i,e){
  if(i===1&&story13){
   for(const h of e.querySelectorAll('h3')){
    if(h.textContent==='Shared toy box')h.textContent+=' • '+bitCount(stats.tools13||0)+' / 10';
-   if(h.textContent==='Call a ride')h.textContent+=' • '+bitCount(stats.rides13||0)+' / 4'
+   if(h.textContent==='Call a ride')h.textContent+=' • '+rides.filter(r=>ownsRide13(r.i)).length+' / '+rides.length
   }
   for(let [kind,arr,owns] of [['gun',guns,ownsGun13],['ride',rides,ownsRide13]])arr.forEach((v,j)=>{
    const b=e.querySelector('[data-act="'+kind+j+'"]');if(!b||owns(j))return;
@@ -4855,7 +5157,10 @@ function decorateMenu13(i,e){
   if(i===2)e.innerHTML='<h3>Speed Run</h3><p>Choose Missions to track a goal worth 750 bonus points. Separate time trials are available in Free Play.</p>'
  }
 }
-function menuAction13(a,j){if(visitAction26(a))return true;if(actions18(a,j))return true;
+function menuAction13(a,j){if(mayhem56)return action56(a,j);if(gameMode13==='roam'&&a.startsWith('world55_')){resume();wander55(a.slice(8));return true}
+  if(a.startsWith('ride')&&j>=4&&!ownsRide13(j)){resume();toast(rides[j].name,fleetGuide55(j).text,4,4.8);return true}
+  if(a.startsWith('ride')&&home26?.keep50){resume();garageMenu50(home26);return true}
+  if(watchAction46(a))return true;if(visitAction26(a))return true;if(actions18(a,j))return true;
  if(underMode===6&&a==='home'){resume();toHouse17();return true}
  if(a.startsWith('task')&&laneTask17(missions[j])){resume();seekLaneTask17(missions[j]);return true}
  if(a==='title13'){
@@ -4895,16 +5200,15 @@ function diary13(page=chapterNum13()-1){
   'We have a signal, Dad and me. A short flash and a long one mean “Come home.” He can see the patio light from his lab. Tonight I’m going to leave it on.'
  ];
  const arts=['bird','moth','moon','echo','star','note'].map(draw16);
- openStoryPanel13('<div class="diary13"><small>JUNE’S JOURNAL &nbsp; • &nbsp; '+(page+1)+' / 6</small><article><div>'+arts[page]+'</div><h2>'+chapter13[page]+'</h2><p>'+entries[page]+'</p><b>June</b></article><div class="pages13">'+chapter13.map((t,i)=>'<button data-leaf="'+i+'" aria-label="Chapter '+(i+1)+'" '+(i>=c?'disabled':'')+(i===page?' class="here13"':'')+'>'+(i<c?i+1:icon('lock'))+'</button>').join('')+'</div><span>'+bitCount(stats.tools13||0)+' / 10 shared toys &nbsp; • &nbsp; '+bitCount(stats.rides13||0)+' / 4 rides</span><button id="return13">Back to missions</button></div>');
+ openStoryPanel13('<div class="diary13"><small>JUNE’S JOURNAL &nbsp; • &nbsp; '+(page+1)+' / 6</small><article><div>'+arts[page]+'</div><h2>'+chapter13[page]+'</h2><p>'+entries[page]+'</p><b>June</b></article><div class="pages13">'+chapter13.map((t,i)=>'<button data-leaf="'+i+'" aria-label="Chapter '+(i+1)+'" '+(i>=c?'disabled':'')+(i===page?' class="here13"':'')+'>'+(i<c?i+1:icon('lock'))+'</button>').join('')+'</div><span>'+bitCount(stats.tools13||0)+' / 10 shared toys &nbsp; • &nbsp; '+rides.filter(r=>ownsRide13(r.i)).length+' / '+rides.length+' rides</span><button id="return13">Back to missions</button></div>');
  for(let b of $('content13').querySelectorAll('[data-leaf]'))b.onclick=()=>{sfx('click8');diary13(+b.dataset.leaf)};
  $('return13').onclick=()=>{closeStoryPanel13();openMenu(0)}
 }
 
 let lastFrame=performance.now(),lastUI=0,frames=0;
 function step(deltaTime){
- if(visit31){dt=deltaTime;time+=dt;visit31.step(dt);return}
  if(peek){time+=deltaTime;return} time+=deltaTime;dt=deltaTime;toastTime-=dt;if(!human.stage)comboTime-=dt;shake*=Math.exp(-11*dt);flash=max(0,flash-dt*6);hitTime-=dt;fireWait-=dt;
- clock43(dt);countQuake22(dt);updatePlayer(dt);if(typeof tickRex13==='function')tickRex13(dt);cameraStep(dt);
+ tickClock46(dt);clock43(dt);countQuake22(dt);updatePlayer(dt);if(mayhem56)step56(dt);if(typeof tickRex13==='function')tickRex13(dt);cameraStep(dt);
  if(story13){
    timeIn13+=dt;
    if(typeof tickMystery13==='function')tickMystery13(dt);
@@ -4917,20 +5221,19 @@ function step(deltaTime){
 function frame(now){
  requestAnimationFrame(frame);
  if(waiting18||paused||!playing13||ended13||document.hidden){lastFrame=now;return}
- if(race13&&tickSpeed13(now))return;
+ if(mayhem56&&countdown56(now))return;
  let elapsed=max(.0001,(now-lastFrame)/1000);lastFrame=now;
  if(frames>18)autoSize25(elapsed);
 
  let left=min(.095,elapsed);
  while(left>0&&!waiting18&&!paused&&!ended13){let d=min(1/55,left);step(d);left-=d}
  if(waiting18)return;
- if(visit31)visit31.framePose(elapsed);
  if(underMode)deepFrame8(dt);else{scenery(dt);houseDraw(time,dt)}contact();
- if(!tour31&&!peek&&(time-lastUI>.05||!frames)){
+ if(!peek&&(time-lastUI>.05||!frames)){
   lastUI=time;locked=targetIn(camera.position,camera.getWorldDirection(V()),touch?.038:.022);
   uiStep();state18();if(dirty&&time-lastSave>2.2)save()
  }
- cullRooms11();if(visit31)visit31.render();renderStreet22();frames++;
+ cullRooms11();renderStreet22();frames++;
 }
 // Inside the neighborhood • Keep only the visited residence in the street's memory budget.
 // IDs 25 and 26 are fixed on Finch. A Court ID represents the lot in *this* save's plan.

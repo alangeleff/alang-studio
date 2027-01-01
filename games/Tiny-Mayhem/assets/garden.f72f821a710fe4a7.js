@@ -6,7 +6,7 @@ function tileBounds19(m){
 }
 function cullRooms11(){
  clipper11.setFromProjectionMatrix(clipMatrix11.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
- if(underMode>0){warmth11.value=night?.13:1;shaftStrength25.value=.52+.198*detail25()}
+ if(underMode>0){if(underMode<5)light46.arc.value=0;warmth11.value=underMode>=5?sample46().warm.value:night?.13:1;shaftStrength25.value=.52+.198*detail25()}
  if(home26&&(!waiting18||job18?.ready))visible26(home26);
  forest25.frame();
  for(let m of stageTiles11)if(m.parent?.visible){
@@ -1377,7 +1377,7 @@ function yShade11(g,x,y,z,w,d,opacity=.45){
  let o=mesh(g,flatGeo,shadeKit11.get(k),x,y+.051,z);o.scale.set(w,d,1);o.rotation.x=-pi/2;return o
 }
 function growYard11(){
- if(yardBuilt11)return;
+ if(yardBuilt11){blockView56();return}
  // Continuous terrain and the recessed pool. No invisible top across the water.
  const floor=(l,r,t,b)=>yBox11((l+r)/2,-12,(t+b)/2,r-l,24,b-t);
  floor(-320,-274,-300,190);floor(-46,270,-300,190);
@@ -1400,7 +1400,7 @@ function growYard11(){
  let built=batch(g,false,65);yardRoot11.add(built);
  built.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false});yardRoot11.updateMatrix();yardRoot11.matrixAutoUpdate=false;
  yAction11(0,1,183.4,'Go inside','returnToKitchen11',7.2,backInside11);
- yardBuilt11=true
+ yardBuilt11=true;blockView56()
 }
 function yardLabel11(p){
  let x=p.x-3000,z=p.z-3000;
@@ -1455,7 +1455,7 @@ function yardFrame11(t){
  sun.color.setHex(p?0x9feafc:dusk?0x7691ff:0xffedc4);sun.intensity=p?1.9:dusk?1.37:2.31;
  fill.color.setHex(0x99d4ff);fill.intensity=.71;
  for(let r of rides)r.obj.visible=r===ride||ownsRide13(r.i)&&r.obj.position.x>2650&&r.obj.position.distanceToSquared(player)<46000;
- if(typeof weather11==='function')weather11(t,!!p)
+ frameLight46(2);if(typeof weather11==='function')weather11(t,!!p)
 }
 const outdoorTargets11=[];
 
@@ -3149,6 +3149,11 @@ function yardArt11(g){
   for(let j=0;j<n;j++){
    const x=(j+.5-n/2)*step,h=30.2+rng()*.37;
    if(side===3&&x>-104&&x<198)continue;
+   if(side===2&&j===138){
+    cube(p,x,(h+4.27)/2,0,step-.035,h-4.27,.77,0xb77549);splinter50(p,x);
+    yAction11(269.39,1.04,-55+x,'Slip through the split','cedar50',2.86,()=>travel50('yard','garden'));
+    continue
+   }
    cube(p,x,h/2,0,step-.035,h,.77,[0xbe7547,0xd08a57,0xc5814d,0xb9744c,0xcd8456][j%5]);
    if(j%10===4){
     cube(p,x,15.8,.88,1.83,31.6,1.83,0x925634);
@@ -3157,27 +3162,16 @@ function yardArt11(g){
    }
    if(j%7===1){
     const loc=V(x,0,3).applyQuaternion(p.quaternion).add(p.position);
-    forest25.add(3,j%4===1?'bloom':'bush',Y11(loc.x,0,loc.z),12.6,9.3+rng()*7,side===1?5.4:8,false,-p.rotation.y)
+    // Two smaller shrubs frame the animal track without burying the split.
+    const nearSplit=side===2&&abs(j-138)<5;
+    if(nearSplit)loc.z+=j<138?-2.83:3.2;
+    forest25.add(3,j%4===1?'bloom':'bush',Y11(loc.x,0,loc.z),nearSplit?6.96:12.6,9.3+rng()*7,nearSplit?5.33:side===1?5.4:8,false,-p.rotation.y)
    }
   }
   for(let h of [6.5,24.5])for(let [l,r] of side===3?[[-L/2,-104],[198,L/2]]:[[-L/2,L/2]])cube(p,(l+r)/2,h,.78,r-l,1.84,.72,0xa4613e);
-  if(side===3)continue;
-  for(let j=0;j<4;j++){
-   const x=j*159-236,y=77+rng()*14;
-   cube(p,x,y*.5,-138,122,y,100,[0xe19767,0xffefb1,0x80c0bc,0xe97c68][j]);
-   for(let k of [-1,1])cube(p,x+k*32,y+13,-138,72,5,109,0x705061).rotation.z=-k*.442;
-   for(let s=0;s<11;s++)cube(p,x,y+1+2.52*s,-90,118-11.35*s,2.66,3.4,0xd2a789);
-   for(let i of [19,y-19])for(let k=-1;k<=1;k++){
-    cube(p,x+k*36,i,-87.61,19,21,1,cream);cube(p,x+k*36,i,-87,16,18,.48,0x52769c);
-    cube(p,x+k*36,i,-86.65,.62,18,.34,cream);cube(p,x+k*36,i,-86.64,16,.72,.35,cream)
-   }
-  }
+  if(side!==3)for(let j=0;j<4;j++)rng()
  }
- for(let j=0;j<31;j++){
-  let a=j*2.4,x=462*sin(a),z=462*cos(a)-52,h=92+rng()*107,r=35+rng()*29;
-  forest25.add(3,j%9?'oak':'blossom',Y11(x,0,z),r/31,(h+r)*.0101,r/31);
-   oval(x*1.48,0,z*1.48,210,h*1.39,172,0x559aad)
- }
+ for(let j=0;j<31;j++){rng();rng()}
  for(let [x,z,k] of [[-241,133,76],[218,-194,85],[-44,-278,68],[239,128,65]]){
   forest25.add(3,x===218?'blossom':'oak',Y11(x,0,z),1.52,(k+51)*.0101,1.52,true);
   yBox11(x,k*.45,z,13,k*.91,13);
@@ -4010,14 +4004,15 @@ function yardGuide11(){
  '<button data-act="yardNight">'+(night?'☀  Daytime':'☾  Nightfall')+'</button>'+
  (inY?'<button data-act="yardHome">Go indoors</button>':'')+
  '<div class="medals11"><b>✦ '+n+'/3 lights</b> &nbsp; ★ '+(stats.yardCrowns11||0)+'/3</div>'+
- '<small>Tap a place to follow a marker.</small>'+
+ (inY?'<button data-act="yardSlat">East fence</button>':'')+'<small>Tap a place to follow a marker.</small>'+
  (inY&&yCritters11.some(b=>b.boss&&!b.alive)?'<button data-act="yardAgain">Rematch</button>':'')+
  '</div></div>'
 }
 function yardAction11(a,j){
  if(!a.startsWith('yard'))return false;
- if(a==='yardNight'){night=!night;openMenu(5);return true}
+ if(a==='yardNight'){setHour46(night?11:0);openMenu(5);return true}
  resume();
+ if(a==='yardSlat'){tracking=false;chosen11=Y11(263,1,65.355);toast('Beyond the Fence','Check the boards past the flowers.',3,3.8);return true}
  if(a==='yardHome'){backInside11();return true}
  if(a==='yardAgain'){
   alarm.mode=true;stats.chill=false;hearts8=4;bugGrace=3;
@@ -4101,7 +4096,7 @@ function yardGames11(g){
    yWin11('postcard11');
    showStory8('Three little lights','June drew three things on the back of a postcard. A gold coin from her pirate ship, a blinking light in the treehouse, and a sunflower stretching up to the sun. “When you have them all, come back after supper.”',pageArt10(0));return
   }
-  night=true;fairStart11=time;yWin11('fair11',1800);sfx('win');yWarp11(0,.23,151,.064);pitch=.34;lookTime=5.3;bugGrace=6;toast('June’s lantern fair','Three lights • One summer night',6,2.66);save()
+  setHour46(21);fairStart11=time;yWin11('fair11',1800);sfx('win');yWarp11(0,.23,151,.064);pitch=.34;lookTime=5.3;bugGrace=6;toast('June’s lantern fair','Three lights • One summer night',6,2.66);save()
  });
  // Boot prints, a tip jar and a picnic blanket on the porch.
  for(let j=0;j<11;j++)for(let i=0;i<8;i++)cube(g,41+2.61*j,.285,132+2.61*i,2.606,.098,2.607,i%2?(j%2?cream:0xffb7ad):j%2?0xffb7ad:red);
@@ -4157,7 +4152,7 @@ function yardGames11(g){
  for(let s of [-1,1])ring(beacon,1+3.84*s,8.27,0,1.95,.32,honey);
  yBox11(-241,5,-268,5.4,10,5.4);
  yAction11(-241,1,-262,'Polish the trophy','maze11',5.28,()=>{
-   yWin11('maze11',950);night=!night;toast('Firefly garden',night?'Night has fallen':'Good morning',5);
+   yWin11('maze11',950);setHour46(night?8:21);toast('Firefly garden',night?'Night has fallen':'Good morning',5);
  });
  festival11();
  // Wind-tossed sparks are a single instanced draw at night.
@@ -4744,7 +4739,7 @@ function initTasks12(){
    }
    starStamp(g,0,.07,.19,.234,red).rotation.x=-pi/2
  });
- if(!story13)delivery('keyDelivery12',[21,-47.06,213],[16.6,-47.1,sample32?75.75:94],'Take spare key','Hang up key','On the hook by the basement door',g=>{
+ if(!story13)delivery('keyDelivery12',[21,-47.06,213],[16.6,-47.1,approvedLayout32?75.75:94],'Take spare key','Hang up key','On the hook by the basement door',g=>{
    ring(g,0,.38,0,.346,.105,yellow);cube(g,0,-.232,0,.137,.875,.155,yellow);
    for(let y of [-.61,-.39])cube(g,.14,y,0,.28,.12,.157,yellow);
    cube(g,0,.02,0,.46,.19,.21,red)
@@ -4866,4 +4861,4 @@ function taskClock12(k){
 }
 
 // A fresh game instance is created for each mode. Only the parent launcher
-// keeps durable records. The standalone fallback is used for local QA.
+// keeps durable records.
