@@ -3435,7 +3435,7 @@ function drawEye18(near,stage){
 }
 function toyPose18(grab,dt){
  let {head,legs,arms}=hero.userData.swimRig,k=crewIndex,u=clamp((time-hide18.started)*4,0,1),f=grab?sin(23*time):0;
- if(!hide18.posed||grab){hero.userData.pose(0,0,false,0,-1,false,false,0,0,0);hide18.posed=true}
+ if(!hide18.posed||grab||hero.userData.settleSuit){hero.userData.pose(0,0,false,0,-1,false,false,0,0,0);hide18.posed=true}
  hero.visible=true;hero.position.copy(player);hero.rotation.set(0,-playerAngle,0,'YXZ');
  if(grab){hero.rotation.z=.49*f-.24;hero.position.x+=.16*f}
  else if(k===0){
@@ -3449,6 +3449,11 @@ function toyPose18(grab,dt){
  }
  for(let {hip,knee,s} of legs){
    hip.rotation.set((grab?s*f:k===2?s*.74+.33:k===1?s*.35:.06)*u,0,s*u*(k===2?.53:.31));knee.rotation.x=(grab?-.72:k===2?-.87:k===1?-.46:-.06)*u
+ }
+ if(!grab&&hero.userData.settleSuit)hero.position.y+=hero.userData.settleSuit(u);
+ if(grab){
+   hero.userData.trick?.tug?.(time);
+   if(hero.userData.limitWings63)for(const {arm} of arms)arm.rotation.x=Math.max(-.50,arm.rotation.x)
  }
 }
 // Rory's delivery beat. Both loops meet at the central curb facing north.
@@ -4470,7 +4475,7 @@ function startLoad18(to,intro=false,visit=null,walk=false){if(mayhem56&&match56.
  $('mailRide18').querySelector('.ticket18 small').textContent=visit?'✦   VISITING   ✦':'✦   SPECIAL DELIVERY   ✦';
  $('delivery19').lastElementChild.setAttribute('aria-label',visit?'Loading house':'Loading neighborhood');
  $('postDest18').textContent=visit?visit.name:to?'Buttercup Court':'Finch Lane';
- $('parcel18').innerHTML='<img alt="" src="'+portraits[crewIndex*3+(crewSkin||0)]+'">';
+ $('parcel18').innerHTML='<img alt="" src="'+portraits[id65(crewIndex,crewSkin)]+'">';
  delivery19(0);$('mailRide18').hidden=false;transit48(j);
  // Paint a fully opaque cover before releasing the source geometry.
  const build=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -5066,7 +5071,7 @@ function mountControls13(){
  document.body.classList.toggle('rexRide13',mounted);
  f.innerHTML=mounted?claw13:icon('fire');f.title=mounted?'Stomp (R)':'Fire (R)';f.ariaLabel=mounted?'Stomp':'Fire';
  b.innerHTML=mounted?icon('tail'):powerIcon(crewIndex);
- b.style.background=mounted?'var(--tm-visor)':['#ffa96d','#ffa1b9','#c59aff'][crewIndex];
+ b.style.background=mounted?'var(--tm-visor)':['#ffa96d','#ffa1b9','#c59aff','#ffa462','#68e6ff'][crewIndex];
  b.ariaLabel=mounted?'Tail swipe':powers[crewIndex];b.title=b.ariaLabel+' (C)';
  if(!mounted){powerHUD();return}
  $('touchHint').textContent='Paw to stomp · Tail to swipe · Teeth to roar';
@@ -5125,7 +5130,7 @@ function decorateMenu13(i,e){
  if(i===0&&underMode===6){e.insertAdjacentHTML('afterbegin',laneTaskMenu17())}
  else if(i===0&&story13){
   if(!stats.escape13){
-    e.innerHTML='<p>Your pockets keep important items and conversations, even when you switch heroes.</p>'
+    e.innerHTML='<p>Your pockets keep important items and conversations when you change suits.</p>'
   }
   let m=current13(),ch=chapterNum13();
   e.insertAdjacentHTML('afterbegin','<section class="quest13"><small>'+(route13?'TOY BOX • ON THE HUNT':'CHAPTER '+ch+' / 6 • '+chapter13[ch-1])+'</small><strong>'+m.title+'</strong><p>'+safe16(stats.compass14&&m.hint||m.text)+'</p><div><button class="bagButton16" data-act="pocket16">'+draw16('bag')+'Pockets '+(pocketIDs16().length||'')+'</button><button data-act="follow13">'+icon('pin')+'Follow story</button><button class="read13" data-act="diary13">June’s journal</button><button class="read13" data-act="compass14">'+(stats.compass14?'Hide route':'Show route')+'</button>'+(activity12.held||mailRun?'<button data-act="drop13">Drop delivery</button>':'')+'</div></section>')
@@ -5218,7 +5223,7 @@ function step(deltaTime){
    if(typeof tickGarage13==='function')tickGarage13(dt);
    if(typeof tickJourney13==='function')tickJourney13(dt)
  }if(typeof tickBelow12==="function")tickBelow12(dt);if(typeof tickTasks12==="function")tickTasks12(dt);if(!underMode){updateWatch(dt);stepToys(dt)}
- if((fireQueued||pointer.fire||keys.KeyR)&&fireWait<=0&&!railRide){fireQueued=false;shoot();aimTimer=combo24===2?max(.39,swingLen23):.39}
+ if((fireQueued||pointer.fire||keys.KeyR)&&fireWait<=0&&!railRide&&(!hero.userData.kage75?.action||ride&&ride.i!==2)){fireQueued=false;shoot();aimTimer=combo24===2?max(.39,swingLen23):.39}
  stepShots(dt);tickTricks(dt);toolStep(dt);stepEffects(dt);updateNook8();playPool9(dt);tickHall9(dt);if(typeof tickAttic10==="function")tickAttic10(dt);dance10();if(typeof after10==="function")after10(dt);if(underMode){deepTick8(dt);return}stepTrials(dt);homeStep(dt);wingStep(dt);if(typeof tickWing12==="function")tickWing12(dt);atmosphere(dt);secretsStep(dt)
 }
 function frame(now){

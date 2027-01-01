@@ -29,7 +29,7 @@ function checkpoint13(){
 function save(){
  if(gameMode13==='roam'){dirty=false;lastSave=time;return}
  if(!gameReady13||race13||ended13)return;
- if(story13){stats.night14=!!night;stats.chapter13=chapterNum13();stats.checkpoint13=checkpoint13();stats.playTime13=Math.floor(timeIn13)}
+ if(story13){checkSuits65();stats.night14=!!night;stats.chapter13=chapterNum13();stats.checkpoint13=checkpoint13();stats.playTime13=Math.floor(timeIn13)}
  const data={stats,chaos,passed,usedGuns,focusTask,focusKey:missions[focusTask]?.[2],focusNeed:missions[focusTask]?.[3],focusName:missions[focusTask]?.[0],soundOn,edition:6,cleared:missions.filter(done).length};
  if(host13)host13.store(JSON.stringify(data),ticket13);
  else try{localStorage.setItem(story13?'tm-story'+ticket13.slot:saveKey,JSON.stringify(data))}catch{}
@@ -47,7 +47,7 @@ function restore(){
      data.focusName?missions.findIndex(m=>m[0]===data.focusName):data.focusTask;
    if(!missions[focusTask]||done(missions[focusTask]))focusTask=nextTask();
    alarm.mode=!stats.chill
- }else if(ticket13.hero!=null)stats.heroKit={i:ticket13.hero,s:0,c:null};
+ }else if(ticket13.hero!=null)stats.heroKit={i:story13?0:ticket13.hero,s:mayhem56?(ticket13.suit65||0):0,c:null};
  if(!story13){
    // Keep story puzzles replayable, but never lock the facility map or vehicles.
    stats.openShelf9=1;stats.vault8=1;
@@ -913,7 +913,8 @@ function makeRex13(){
     // Use the active skin and animated head. Spread the knees over the saddle.
     hero.visible=true;hero.userData.pose(t,0,false,0,-1,false,false,0,0,0);
     const rig=hero.userData.swimRig;
-    if(rig){
+    if(hero.userData.saddle75)hero.userData.saddle75(t,roar,land);
+    else if(rig){
      rig.head.rotation.x-=.127*roar;
      for(let {s,hip,knee,foot} of rig.legs){
        hip.rotation.set(.98,-s*.13,s*.828);knee.rotation.x=-1.198;foot.rotation.set(.17,0,-s*.287)
@@ -924,7 +925,7 @@ function makeRex13(){
      }
     }
     saddle.getWorldPosition(riderPoint);saddle.getWorldQuaternion(angles);
-    hero.position.copy(riderPoint);hero.position.y-=.263-.078*land;hero.quaternion.copy(angles);hero.rotateX(-.089-.13*land+.12*roar)
+    hero.position.copy(riderPoint);hero.quaternion.copy(angles);if(!hero.userData.saddle75){hero.position.y-=.263-.078*land;hero.rotateX(-.089-.13*land+.12*roar)}
   }
  };
  root.userData.pose(0);return root

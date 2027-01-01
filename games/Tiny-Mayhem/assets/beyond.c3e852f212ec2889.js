@@ -1873,7 +1873,7 @@ function travel50(dest,src,fn=null){if(mayhem56)return;
    // The main garden is cached by the base game. Cover the initial construction
    // and the first draw if the player found the street route first.
    const el=$('mailRide18');el.classList.remove('route48');el.hidden=false;
-   $('postDest18').textContent='No. 27  •  Backyard';$('parcel18').innerHTML='<img alt="" src="'+portraits[crewIndex*3+(crewSkin||0)]+'">';
+   $('postDest18').textContent='No. 27  •  Backyard';$('parcel18').innerHTML='<img alt="" src="'+portraits[id65(crewIndex,crewSkin)]+'">';
    delivery19(9);waiting18=true;
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
      goYard11();waiting18=true;yWarp11(264,.14,65.355,-pi/2);pitch=-.08;lookTime=4;
@@ -7696,8 +7696,9 @@ function makeFleet55(id){
      const source=hero?.getObjectByName('PilotHead');if(!source)return;
      const head=source.clone();head.position.set(0,0,0);head.rotation.set(0,0,0);
      blink=head.getObjectByName('PilotEyes');if(blink)blink.scale.y=1;
-     pilot.clear();pilot.add(head);pilot.scale.setScalar(id===4?k:k*([1,.866,.879][index]||1));
-     pilot.position.y=y+(id===4?[.004,.001,.019][index]||0:index===2?.058:0)
+     data.sync65=hero.userData.bindPilot65?.(head);
+     pilot.clear();pilot.add(head);pilot.scale.setScalar(id===4?k:k*([1,.866,1,.975,1.005][index]||1));
+     pilot.position.y=y+(id===4?[.004,.001,-.002,-.015,-.024][index]||0:[0,0,.014,.02,.014][index]||0)
    }
  }
  function mech(){
@@ -8251,6 +8252,7 @@ function makeFleet55(id){
    const a=min(1,max(0,(t-trigger)/.608));
    drive(t,dt,speed,steer,piloted,a);
    if(pilot){
+    if(piloted)data.sync65?.(t);
     pilot.visible=!!piloted;
     pilot.rotation.set(.052+.025*sin(t*5),-.448*steer,-.14*steer);
     if(id===4){
@@ -8539,8 +8541,9 @@ function collect56(b){
    if(!ride||ride.i!==b.id)return;
    toast(rides[b.id].name,'Ram the targets! Tap × to hop off.',4,2)
  }else{
-   stats.tools13|=1<<b.id;selectGun(b.id,false);
-   toast(guns[b.id][0],guns[b.id][1],3,1.7)
+   const firstKit71=!ownsGun13(10);
+   stats.tools13|=(1<<b.id)|(7<<10);selectGun(b.id,false);
+   toast(guns[b.id][0],firstKit71?crewNames[crewIndex]+' also has 3 signature toys in Gear!':guns[b.id][1],3,firstKit71?2.55:1.7)
  }
  b.used=true;b.obj.visible=false;
  point(125,false);sfx(b.v?'mayhemYellow57':'mayhemBlue57','star');spark(b.p,20,b.v?0xffd220:0x37efff,6)
@@ -8603,6 +8606,7 @@ function initRace56(){
  .run56 #page button svg{width:30px;height:27px;flex-shrink:0}
  .run56 #page .bag56{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
  .run56 #page .bag56 button{justify-content:flex-start;font-size:17px}
+ .run56 #page .bag56 .kitPic{width:36px;height:30px;flex-shrink:0;object-fit:contain}
  .run56 #hud #task{max-width:min(39vw,244px);min-width:min(39vw,220px)}
  .run56 #hud #taskName{font-size:clamp(13px,2.1vw,18px)}
  .run56 #way{pointer-events:none}
@@ -8629,18 +8633,19 @@ function panel56(i,confirm=false){
  document.querySelector('.panel').classList.remove('overview','wardrobe');
  const l=m.map,sec=Math.ceil(run13.left),bag=i===1&&m.running,page=$('page');
  function button(action,label,c=''){return '<button data-act="'+action+'" class="'+c+'">'+label+'</button>'}
- const header=`<div class="status56"><img alt="" src="${portraits[crewIndex*3+crewSkin]}"><div><em>${l.name} · ${m.running?'Paused':'Mayhem Mode'}</em><h3>${bag?'Your gear':l.title}</h3></div><b>${Math.floor(sec/60)}:${('0'+sec%60).slice(-2)}</b></div>`;
+ const header=`<div class="status56"><img alt="" src="${portraits[id65(crewIndex,crewSkin)]}"><div><em>${l.name} · ${m.running?'Paused':'Mayhem Mode'}</em><h3>${bag?'Your gear':l.title}</h3></div><b>${Math.floor(sec/60)}:${('0'+sec%60).slice(-2)}</b></div>`;
+ if(i===7){rackHero65=crewIndex;page.innerHTML=crewPage();page.scrollTop=0;return}
  let body=header;
  if(confirm)body+='<p>Leave this run? Only finished runs count toward your record.</p><div class="foot56">'+button('end56','Leave')+button('play56','Keep playing','primary56')+'</div>';
  else{
   if(bag){
-    body+='<div class="bag56">'+guns.map(([name],j)=>ownsGun13(j)?button('gun'+j,gunArt(j)+name,weapon===j?'eq56':''):'').join('')+rides.map((r,j)=>ownsRide13(j)?button('ride'+j,badgeGarage50(j)+(ride===r?'Hop off':r.name),ride===r?'eq56':''):'').join('')+'</div><p>Only gear picked up in this run is available. Look for blue and yellow pads.</p>'
+    body+='<div class="bag56">'+guns.map(([name],j)=>ownsGun13(j)?button('gun'+j,gunArt(j)+name,weapon===j?'eq56':''):'').join('')+rides.map((r,j)=>ownsRide13(j)?button('ride'+j,badgeGarage50(j)+(ride===r?'Hop off':r.name),ride===r?'eq56':''):'').join('')+'</div><p>'+(ownsGun13(10)?'Your three signature toys are ready. Collect more gear on the blue and yellow pads.':'Step onto a blue pad to get a weapon and your three signature toys. Yellow pads give you rides.')+'</p>'
   }else{
     body+='<div class="object56">'+goals56(l).map(([name,total],j)=>'<div class="'+(m.done[j]?'won56':'')+'">'+icon('star')+name+'<span>'+(m.done[j]?'✓':m.running?min(m.counts[j],total)+'/'+total:'+'+[750,1500,1000][j])+'</span></div>').join('')+'</div>';
     const next=m.gates[m.pick],v=m.handle;
     body+='<p>'+(m.running?'Next stop · '+next.name+' &nbsp; • &nbsp; '+chaos.toLocaleString('en-US')+' points':'Smash red barrels to set off a chain. Keep hitting for up to 8× points!')+'<br><b>'+gunNames56[l.gun]+' · '+(m.first?.name||'Blue pad')+'</b> &nbsp; <strong>'+rides56[l.ride]+' · '+(v?.name||'Yellow pad')+'</strong></p>'
   }
-  body+='<div class="foot56">'+button('leave56','Quit')+(m.running?button(bag?'goals56':'bag56',bag?'Goals':'Gear')+button('again56','Retry'):'')+button('play56',m.running?'Resume':'Go!','primary56')+'</div>'
+  body+='<div class="foot56">'+button('leave56','Quit')+button('suits65','Suits')+(m.running?button(bag?'goals56':'bag56',bag?'Goals':'Gear')+button('again56','Retry'):'')+button('play56',m.running?'Resume':'Go!','primary56')+'</div>'
  }
  page.innerHTML=body;page.scrollTop=0
 }
