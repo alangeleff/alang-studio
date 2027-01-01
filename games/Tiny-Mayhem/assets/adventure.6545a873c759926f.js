@@ -29,7 +29,7 @@ function checkpoint13(){
 function save(){
  if(gameMode13==='roam'){dirty=false;lastSave=time;return}
  if(!gameReady13||race13||ended13)return;
- if(story13){stats.night14=!!night;stats.chapter13=chapterNum13();stats.checkpoint13=checkpoint13();stats.playTime13=Math.floor(timeIn13)}
+ if(story13){checkSuits65();stats.night14=!!night;stats.chapter13=chapterNum13();stats.checkpoint13=checkpoint13();stats.playTime13=Math.floor(timeIn13)}
  const data={stats,chaos,passed,usedGuns,focusTask,focusKey:missions[focusTask]?.[2],focusNeed:missions[focusTask]?.[3],focusName:missions[focusTask]?.[0],soundOn,edition:6,cleared:missions.filter(done).length};
  if(host13)host13.store(JSON.stringify(data),ticket13);
  else try{localStorage.setItem(story13?'tm-story'+ticket13.slot:saveKey,JSON.stringify(data))}catch{}
@@ -47,7 +47,7 @@ function restore(){
      data.focusName?missions.findIndex(m=>m[0]===data.focusName):data.focusTask;
    if(!missions[focusTask]||done(missions[focusTask]))focusTask=nextTask();
    alarm.mode=!stats.chill
- }else if(ticket13.hero!=null)stats.heroKit={i:ticket13.hero,s:0,c:null};
+ }else if(ticket13.hero!=null)stats.heroKit={i:story13?0:ticket13.hero,s:mayhem56?(ticket13.suit65||0):0,c:null};
  if(!story13){
    // Keep story puzzles replayable, but never lock the facility map or vehicles.
    stats.openShelf9=1;stats.vault8=1;
@@ -1593,7 +1593,7 @@ function pathTarget13(){
  return p.distanceToSquared(player)>7.8?p:null
 }
 function finishStory13(){
- if(stats.final13)return;setStat('final13',1,true);point(5000,false);save();sfx('win');spark(player,70,yellow,10);
+ if(stats.final13)return;setStat('final13',1,true);point(5000,false);save();sfx('win');window.tmLullaby?.(true);spark(player,70,yellow,10);
  openStoryPanel13('<div class="end13">'+bigArt(1)+'<h2>Wish granted!</h2><p>Dear '+crewNames[crewIndex]+',</p><p>Dad finally came upstairs. We ate the last slice of cake out on the porch. He asked what I wished for this time.</p><p>I told him I didn’t need to make a wish. You already came home.</p><p>Love, June ★</p><b>Gold star trail unlocked</b><button id="after13">Keep exploring</button></div>');
  $('after13').onclick=closeStoryPanel13
 }
