@@ -1612,7 +1612,7 @@ function* questLot18(l){
   offer(0,207,5.16,'Turn the tiny key',()=>{
    if(!done('tea'))return picture18('A tiny keyhole','lock','The golden bird sleeps until the clock stops.','clock','bird','tea');
    at=time;
-   if(!done('secret'))win('secret');pulse(0,2.31,207,'june.petal',gold);
+   if(!done('secret'))win('secret');window.tmLullaby?.();pulse(0,2.31,207,'june.petal',gold);
    picture18('June’s music box','bird','“I wished they could smile. I never said forever.”','bird','heart')
   },'music');
   tick((dt,t)=>{
@@ -5035,7 +5035,10 @@ function initSpeed13(){initRace56();
  $('hud').appendChild(el);clockDisplay13()
 }
 function tickSpeed13(now){
- run13.left-=max(0,now-lastFrame)*.001;
+ const elapsed=max(0,now-lastFrame)*.001;
+ run13.left-=elapsed;
+ if(comboTime>0){comboTime=max(0,comboTime-elapsed);if(!comboTime)combo=0}
+ chainUI57();
  run13.combo=max(combo,run13.combo);
  clockDisplay13();if(run13.left>0)return false;
  ended13=paused=true;clearInput();
@@ -5207,7 +5210,7 @@ function diary13(page=chapterNum13()-1){
 
 let lastFrame=performance.now(),lastUI=0,frames=0;
 function step(deltaTime){
- if(peek){time+=deltaTime;return} time+=deltaTime;dt=deltaTime;toastTime-=dt;if(!human.stage)comboTime-=dt;shake*=Math.exp(-11*dt);flash=max(0,flash-dt*6);hitTime-=dt;fireWait-=dt;
+ if(peek){time+=deltaTime;return} time+=deltaTime;dt=deltaTime;toastTime-=dt;if(!mayhem56&&!human.stage)comboTime-=dt;shake*=Math.exp(-11*dt);flash=max(0,flash-dt*6);hitTime-=dt;fireWait-=dt;
  tickClock46(dt);clock43(dt);countQuake22(dt);updatePlayer(dt);if(mayhem56)step56(dt);if(typeof tickRex13==='function')tickRex13(dt);cameraStep(dt);
  if(story13){
    timeIn13+=dt;
@@ -5233,7 +5236,7 @@ function frame(now){
   lastUI=time;locked=targetIn(camera.position,camera.getWorldDirection(V()),touch?.038:.022);
   uiStep();state18();if(dirty&&time-lastSave>2.2)save()
  }
- cullRooms11();renderStreet22();frames++;
+ cullRooms11();if(mayhem56)drawCircuit57(match56);renderStreet22();frames++;
 }
 // Inside the neighborhood • Keep only the visited residence in the street's memory budget.
 // IDs 25 and 26 are fixed on Finch. A Court ID represents the lot in *this* save's plan.

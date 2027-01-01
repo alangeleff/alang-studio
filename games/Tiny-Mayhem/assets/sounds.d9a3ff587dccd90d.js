@@ -25,12 +25,34 @@
  const cues={boom:['boom',1,1,.1,.08],far:['boom',.5,.9,.14,.1],pop:['hit',1,1,.13,.04],alarm:['alert',1,1,0,.5],pad:['boing',1,1,.05,.08],dash:['jet',1,.84,.05,.08],launch:['jet',.8,.7,.05,.1],pew:['laser',.75,.8,.06,.05],quack:['quack',1,1,.12,.06],1:['laser',1,1,.05,0],2:['bubble',1,1,.1,0],3:['paint',1,1,.12,0],4:['bass',1,1,.04,0],5:['confetti',1,1,.06,0],9:['ball',1,1,.07,0],ricochet:['ball',.6,1.25,.12,.05],burst:['confetti',.8,.86,.08,.08],puppet:['puppet',1,1,0,.1],snap:['snap',1,1,.04,.05],shadow:['shadow',1,1,.04,0],arrive:['arrive',1,1,.05,0],whistle:['toot',1,1,.02,.1],splash:['splash',1,1,.05,.1],roar:['rex',1,1,.07,.12],
   6:['hookfire',1,1,.04,0],8:['freeze',1,1,.05,0],mouse:['mouse',1,1,.05,.1],shatter:['shatter',1,1.15,.08,.05],
   10:['starb',1,1,.05,0],11:['discout',1,1,.03,0],12:['starb',.7,.62,.04,0],13:['buttons',1,1,.07,0],14:['zip',1,1,.05,0],15:['mallet',1,1,.06,0],16:['katana',1,1,.07,0],17:['fan',1,1,.06,0],18:['smoke',1,1,.04,0],
-  foam55:['ball',1.3,.6,.06,.08],hook55:['latch',1.3,.8,.05,.1],discback:['discback',1.45,1,.03,0],hop:['clip',1,1,.05,.1],tailwhip:['fan',1.35,.62,.06,.1],stomp:['boom',1,.86,.06,.1],bigroar:['rex',1.5,.56,.05,.3],hopoff:['clip',.8,.84,.05,.1],bump:['bump',1,1,.09,.14],skid:['skid',1,1,.06,1.1],catch:['button',1.5,.85,.05,0],well:['well',1,1,0,.1],parry:['clonk',1.3,1.7,.08,.05]};
+  
+  // named actions from v9.0.6 on: stand-ins until each has its own recording. Anything not listed uses the game's second choice.
+  foamCannon57:['ball',1.3,.6,.06,.08],foamHit57:['hit',1,.72,.1,.05],winchHook57:['latch',1.3,.8,.05,.1],rotorBlast57:['fan',1.5,.55,.05,.2],boltPunchL57:['bump',1.25,.84,.06,.05],boltPunchR57:['bump',1.45,.64,.05,.05],boltSlam57:['boom',1.2,.72,.05,.1],
+  mayhemGo57:['toot',1,1.25,.02,.5],maxCombo57:['shield',1.3,1.3,0,.5],biterBump57:['bump',.9,1.35,.08,.15],blastBarrel57:['boom',.95,.95,.12,.07],
+  workshopPress57:['clonk',1.5,.5,.04,.2],fenceBoard57:['clip',1,.62,.05,.2],redBook57:['latch',1.2,.7,.05,.1],vault57:['bump',.9,.48,.04,.2],lookoutHoist57:['latch',1,.62,.05,.1],guestHoist57:['latch',1,.66,.05,.1],turnPlanets57:['latch',1,1.15,.06,.1],roofTelescope57:['clip',.8,1.1,.05,.1],windClock57:['latch',1.1,.9,.05,.1],
+  discback:['discback',1.45,1,.03,0],hop:['clip',1,1,.05,.1],tailwhip:['fan',1.35,.62,.06,.1],stomp:['boom',1,.86,.06,.1],bigroar:['rex',1.5,.56,.05,.3],hopoff:['clip',.8,.84,.05,.1],bump:['bump',1,1,.09,.14],skid:['skid',1,1,.06,1.1],catch:['button',1.5,.85,.05,0],well:['well',1,1,0,.1],parry:['clonk',1.3,1.7,.08,.05]};
  const held={};
  const quiet=['discback','catch','well','wellstop','parry','shatter','arrive','hopoff','bump','skid'];
  const stop=n=>{const h=held[n],c=audioCtx;if(!h||!c)return;h.v.gain.cancelScheduledValues(c.currentTime);h.v.gain.setTargetAtTime(0,c.currentTime,.012);h.s.stop(c.currentTime+.08);delete held[n]};
- const spare={foam55:'pop',hook55:'click8',hop:'button',tailwhip:'whistle',stomp:'boom',bigroar:'',ricochet:'pop',burst:'boom',puppet:'whistle',snap:'pop',shadow:'pew',wellend:'pop',far:'boom',dash:'pad',launch:'pad',zip:'pad'};
- sfx=function(id){
+ const spare={hop:'button',tailwhip:'whistle',stomp:'boom',bigroar:'',ricochet:'pop',burst:'boom',puppet:'whistle',snap:'pop',shadow:'pew',wellend:'pop',far:'boom',dash:'pad',launch:'pad',zip:'pad'};
+ // Mayhem targets: each material has a pitch, the pitch climbs with the streak, and a collapse becomes one crash plus a few pieces
+ const smash={robot57:['clonk',.95,.74],popsicle57:['snap',.8,1.25],pylon57:['bump',.75,1.25],parcel57:['hit',1,.76],plane57:['clip',.95,1.15],popcorn57:['hit',.8,1.35],turret57:['clonk',1,.66],shield57:['clonk',1.1,.56],gift57:['balloon',.8,.9],brick57:['clonk',.62,1.24],block57:['clonk',.8,.9],trashBin57:['bump',.85,.9],sodaCan57:['clonk',.7,1.95],windUpBiter57:['hit',1,1.2],bowlingPin57:['clonk',.85,1.06],domino57:['clonk',.62,1.42],pop57:['hit',.9,1]};
+ let broke=[],rumbleAt=-9;
+ function breakIt(id){
+  const c=audioCtx;if(!buf||!c||c.state!=='running')return false;const n=c.currentTime,q=smash[id];
+  broke=broke.filter(t=>n-t<.25);broke.push(n);
+  if(broke.length>7&&n-rumbleAt>.55){rumbleAt=n;play('crash',.75,vary(.1))}
+  if(broke.length>7&&Math.random()<.6)return true;   // deep in a collapse, only some pieces speak
+  const up=1+.045*(multi57(combo)-1),thin=broke.length>4?.6:1;
+  return play(q[0],q[1]*thin*vary(.14),q[2]*up*vary(.06),.03)
+ }
+ sfx=function(id,second){
+  if(second!==undefined){   // a named action: recording, then a listener, then the game's second choice
+   if(!soundOn)return;
+   if(id==='mayhemTimeUp57'&&play('toot',1,.76))return;if(id==='mayhemRecord57'&&play('win'))return; // the run has just stopped, so these two play anyway
+   if(!paused&&smash[id]&&breakIt(id))return;
+   if(!(cues[id]&&!paused&&buf)){if(!dispatchEvent(new CustomEvent('tinymayhem:sound',{detail:id,cancelable:true})))return;id=second}
+  }
   if(typeof id==='string'&&id.startsWith('chirp:'))return old(id.slice(6));
   if(id==='discback')stop('discout');if(id==='catch')stop('discback');if(id==='wellstop')stop('well');
   if(id==='wellend'&&buf)return;
@@ -165,7 +187,7 @@
   if(landingPulse>wasLand+.2&&!ride)play('land',.45+.75*landingPulse,1.12-.22*landingPulse,.12);
   if(ride?.i===4&&landingPulse>wasLand+.2)play('boom',.7,.8,.2);
   wasLand=landingPulse;
-  bridge();countdown()
+  bridge();countdown();heart()
  })();
  // Big Bolt: a heavy boot with a clank on top, timed to the planted foot
  window.tmBolt=speed=>{if(paused||!buf||ride?.i!==4)return;const s=Math.min(1,speed/24);play('land',(.95+.75*s)*vary(.1),.56*vary(.05),.1);play('clonk',.34+.2*s,.52*vary(.06),.1)};
@@ -179,6 +201,14 @@
   if(q.thunk&&!thunk){thunk=true;play('land',1.5,.5);play('bump',.7,.6)}
   if(q.bell&&!bell){bell=true;play('land',1.2,.55)}
  }
+ // a grown-up is coming: a stand-in heartbeat that races as they get closer
+ let beatAt=0,second=0;
+ function heart(){
+  const h=window.human;if(!h||h.stage!==2&&h.stage!==3){beatAt=0;return}
+  const n=Math.max(0,Math.min(1,1-(h.distance-6)/62));if(n<.12)return;const gap=60/(78+88*n),v=.35+.75*n;
+  if(second&&time>=second){second=0;play('land',v*.72,.36)}
+  if(time>=beatAt){play('land',v,.42);second=time+Math.min(.2,gap*.34);beatAt=time+gap}
+ }
  // Mayhem Mode: tick, tock for the last ten seconds
  let tock=99;
  function countdown(){
@@ -186,50 +216,124 @@
  }
 })();
 
-/* Tiny Mayhem music. Both songs share one beat grid (123.8 BPM) and play in sync; only their volumes trade.
-   Beats 0-31 are the intro, beats 31-159 loop. */
+/* Tiny Mayhem music.
+   Mayhem Mode and Classic Free Play: the main song, trading places with the toys' chase song. Both share one beat grid (123.8 BPM); beats 0-31 are the intro, 31-159 loop.
+   Story and Free Roam: quiet. Passages of the Home piece with real silence between them. The main song only returns for a dance party.
+   Everywhere: a grown-up on the hunt brings their own song, louder the closer they are. June's lullaby plays only at the music boxes and the finale. */
 (()=>{
- const BEAT=23263/48000,A=31*BEAT,B=159*BEAT,VOL=.4,VOLC=.45;
+ const BEAT=23263/48000,A=31*BEAT,B=159*BEAT,VOL=.4,VOLC=.45,VOLQ=.5,VOLH=.62,VOLL=.6;
  const dir=location.protocol==='file:'?null:'/games/Tiny-Mayhem/audio/';if(!dir)return;
+ const QUIET=story13||gameMode13==='roam',HUNTERS=!mayhem56;
  const get=n=>fetch(dir+n+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()});
- let files=null,ctx=null,house,chase,tone,out,t0=0,ready=false,hot=false,calm=0,was='';
- addEventListener('load',()=>{files=Promise.all([get('house'),get('chase')]);files.catch(()=>{})});
  const decode=(c,b)=>new Promise((y,n)=>{const p=c.decodeAudioData(b,y,n);if(p&&p.catch)p.catch(n)});
- function glide(p,v,at,tau){const n=ctx.currentTime;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.setTargetAtTime(v,Math.max(n,at),tau)}
+ const buf=n=>get(n).then(b=>decode(ctx,b));
+ let files=null,ctx=null,house=null,chase=null,tone,out,lim,t0=0,ready=false,hot=false,calm=0,was='';
+ const first=()=>files||(files=Promise.all((QUIET?['chase']:['house','chase']).map(get)));
+ addEventListener('load',()=>{first().catch(()=>{})});
+ function glide(p,v,at,tau){if(!p)return;const n=ctx.currentTime;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.setTargetAtTime(v,Math.max(n,at),tau)}
  function setup(){
-  ctx=audioCtx;const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.14;lim.connect(ctx.destination);
+  ctx=audioCtx;lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.14;lim.connect(ctx.destination);
   const fx=ctx.createGain();fx.gain.value=2.2;fx.connect(lim);ctx.tmBus=fx;ctx.tmOut=lim;
   out=ctx.createGain();out.gain.value=0;tone=ctx.createBiquadFilter();tone.type='lowpass';tone.frequency.value=20000;const dip=ctx.createGain();tone.connect(dip);dip.connect(out);out.connect(lim);
   window.tmDuck=t=>{const n=ctx.currentTime;dip.gain.cancelScheduledValues(n);dip.gain.setValueAtTime(dip.gain.value,n);dip.gain.setTargetAtTime(.4,n,.04);dip.gain.setTargetAtTime(1,n+t,.28)};
-  const load=files||(files=Promise.all([get('house'),get('chase')]));
-  load.then(b=>Promise.all(b.map(x=>decode(ctx,x)))).then(bufs=>{
+  first().then(b=>Promise.all(b.map(x=>decode(ctx,x)))).then(bufs=>{
+   files=null;
    // wait for sound to be allowed, then join the menu's song at the very same moment
    const begin=()=>{
    if(ctx.state!=='running'){setTimeout(begin,60);return}
-   const menu=window!==parent&&parent.tmMenu,at=menu?menu.pos():-1,off=at<0?0:at+.12,when=ctx.currentTime+.12;t0=when-off;
-   [house,chase]=bufs.map((b,i)=>{const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;s.loopStart=A;s.loopEnd=B;g.gain.value=i?0:VOL;s.connect(g);g.connect(tone);s.start(when,off<B?off:A+(off-A)%(B-A));return g.gain});
-   ready=true;was='';if(menu)setTimeout(()=>menu.take(),130)
+   const menu=window!==parent&&parent.tmMenu,at=menu&&!QUIET?menu.pos():-1,off=at<0?0:at+.12,when=ctx.currentTime+.12;t0=when-off;
+   if(!QUIET)house=beatSong(bufs[0],VOL);chase=beatSong(bufs[bufs.length-1],0);
+   ready=true;was='';if(menu)setTimeout(()=>menu.take(QUIET?.9:.12),QUIET?0:130);
+   if(HUNTERS)loadHunt()
    };begin()
   }).catch(e=>console.warn('Tiny Mayhem music could not load',e))
  }
+ // start a song on the shared grid, wherever that grid is right now
+ function beatSong(b,v){
+  const s=ctx.createBufferSource(),g=ctx.createGain(),when=Math.max(t0,ctx.currentTime+.05),off=when-t0;
+  s.buffer=b;s.loop=true;s.loopStart=A;s.loopEnd=B;g.gain.value=v;s.connect(g);g.connect(tone);s.start(when,off<B?off:A+(off-A)%(B-A));return g.gain
+ }
  const nextBeat=()=>t0+Math.ceil((ctx.currentTime+.04-t0)/BEAT)*BEAT;
+
+ // the hunt
+ let huntBuf=null,hunt=null,hunted=false,huntLevel=0,quietFor=0;
+ function loadHunt(){buf('hunt').then(b=>huntBuf=b).catch(e=>console.warn('Chase song could not load',e))}
+ function tickHunt(){
+  const h=window.human,s=h?.stage||0,d=Number.isFinite(h?.distance)?h.distance:80,near=Math.max(0,Math.min(1,1-(d-8)/80));
+  hunted=s===2||s===3||hunted&&s===4;
+  const v=!huntBuf?0:s===2||s===3?.62+.38*near:s===4&&hunted?.34+.16*near:s===1?.2+.14*near:0;
+  if(v>0&&!hunt){
+   const c=ctx.createBufferSource(),g=ctx.createGain();c.buffer=huntBuf;c.loop=true;c.loopStart=.5;c.loopEnd=60.5;g.gain.value=0;c.connect(g);g.connect(tone);
+   c.start(ctx.currentTime+.02,.5+[2,18,34][Math.floor(Math.random()*3)]);hunt={c,g:g.gain};huntLevel=0
+  }
+  if(!hunt)return;
+  quietFor=v>0?0:quietFor+tick;
+  if(Math.abs(v-huntLevel)>.03||v===0&&huntLevel){const up=v>huntLevel;glide(hunt.g,v*VOLH,0,up?(s>=2?.22:.9):v?.8:1.5);huntLevel=v}
+  if(quietFor>9){hunt.c.stop();hunt=null}
+ }
+
+ // Story's quiet music
+ const PARTS=['story_home_a','story_home_b','story_home_c'];
+ let bed=null,part=0,wait=1.2,loading=false,place='',partyOn=false,askedHouse=false;
+ const where=()=>home26?'h'+(home26.num??home26.name):'u'+underMode;
+ function dropBed(tau){if(!bed)return;const b=bed;bed=null;glide(b.g,0,0,tau);b.s.onended=null;b.s.stop(ctx.currentTime+tau*6)}
+ function playBed(){
+  const n=PARTS[part];part=(part+1)%PARTS.length;loading=true;
+  buf(n).then(b=>{loading=false;if(busy()){wait=6;return}
+   const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=VOLQ;s.connect(g);g.connect(tone);s.start();bed={s,g:g.gain,n};
+   s.onended=()=>{if(bed?.s===s){bed=null;wait=24+Math.random()*18}}
+  }).catch(()=>{loading=false;wait=30})
+ }
+ const busy=()=>hot||hunted||(window.human?.stage||0)>0||party>0||!!song;
+ function tickQuiet(){
+  // a dance party is the one time the big song comes out
+  if(party>0&&!partyOn){partyOn=true;dropBed(.3);if(house)glide(house,VOL,nextBeat(),.1);else if(!askedHouse){askedHouse=true;buf('house').then(b=>{house=beatSong(b,0);if(partyOn)glide(house,VOL,nextBeat(),.1)}).catch(()=>{})}}
+  if(party<=0&&partyOn){partyOn=false;glide(house,0,nextBeat(),.9);wait=10}
+  if(busy()){dropBed(hunted||hot?.25:.7);wait=Math.max(wait,9);return}
+  const w=where();if(w!==place){if(place&&!bed)wait=Math.min(wait,3.5);place=w}
+  if(bed||loading)return;
+  wait-=tick;if(wait<=0)playBed()
+ }
+
+ // June's lullaby. It ignores the pause menu, because the notes that start it open a letter on screen.
+ let song=null,asking=false;
+ window.tmLullaby=whole=>{
+  if(!ctx||!soundOn||song||asking)return;asking=true;
+  buf('lullaby').then(b=>{
+   asking=false;const s=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime+(whole?1.3:.25),len=whole?b.duration:36.4;
+   s.buffer=b;g.gain.setValueAtTime(VOLL,t);if(!whole){g.gain.setValueAtTime(VOLL,t+len-4);g.gain.setTargetAtTime(0,t+len-4,1.1)}
+   s.connect(g);g.connect(lim);s.start(t,0,len+1);song={s,g:g.gain,whole};s.onended=()=>{song=null;wait=Math.max(wait,16)}
+  }).catch(()=>asking=false)
+ };
+ function tickSong(){
+  const on=soundOn&&!(window.human?.stage>=2);
+  if(song&&!on){const s=song;song=null;s.g.cancelScheduledValues(ctx.currentTime);s.g.setTargetAtTime(0,ctx.currentTime,.15);s.s.stop(ctx.currentTime+1)}
+  const hush=!!song;if(hush!==hushed){hushed=hush;if(house&&!QUIET&&!hot)glide(house,hush?.03:VOL,0,hush?.25:1.2)}
+ }
+ let hushed=false,step=0,tick=.1,lastRun=performance.now();
+
  setInterval(()=>{
   if(!ctx){if(audioCtx)setup();return}
   if(!ready||ctx.state!=='running')return;
   // menu open: tuck the music behind the panel. Sound off: silence.
   const mode=!soundOn?'off':paused?'menu':'play';
   if(mode!==was){was=mode;const n=ctx.currentTime;glide(out.gain,mode==='off'?0:mode==='menu'?.5:1,n,mode==='off'?.05:.16);glide(tone.frequency,mode==='menu'?850:20000,n,.12)}
+  const rn=performance.now();tick=Math.min(.6,(rn-lastRun)/1000);lastRun=rn;
+  tickSong();
   if(paused)return;
-  // a human running after him (or reaching) gets the chase song too; a search keeps it going only if it was already on
-  const human=window.human?.stage||0,hunted=human===2||human===3||hot&&human===4;
+  if(HUNTERS)tickHunt();
   const tag=['sniff','stalk','coil','jump','recover','bark'].includes(home26?.pet47?.state); // Inky the cat and Pip the dog, only once they are really after him
   const rush=mayhem56&&match56.running&&run13.left<=30; // the last half minute of a Mayhem run
-  const guardian=hunted||tag||rush||alarm.mode&&!!(underMode===5?wildFocus11:underMode===6?null:bossHere()),want=guardian||alarm.mode&&alarm.level>0&&!active&&alarm.truce<=0;
-  calm=want?0:calm+.1;
-  if(want&&!hot){hot=true;const b=nextBeat();glide(chase,VOLC,b,.13);glide(house,0,b,.24)}
-  else if(!want&&hot&&(calm>(underMode?1.8:1)||alarm.truce>0||active)){hot=false;const b=nextBeat();glide(house,VOL,b,.75);glide(chase,0,b,1.15)}
+  const guardian=tag||rush||alarm.mode&&!!(underMode===5?wildFocus11:underMode===6?null:bossHere()),want=!hunted&&(guardian||alarm.mode&&alarm.level>0&&!active&&alarm.truce<=0);
+  calm=want?0:calm+tick;
+  if(want&&!hot){hot=true;const b=nextBeat();glide(chase,VOLC,b,.13);if(!QUIET||partyOn)glide(house,0,b,.24)}
+  else if(!want&&hot&&(hunted||calm>(underMode?1.8:1)||alarm.truce>0||active)){hot=false;const b=nextBeat();if(!QUIET&&!hunted)glide(house,VOL,b,.75);glide(chase,0,b,hunted?.2:1.15)}
+  const now=hunted?2:huntLevel>.15?1:0;
+  if(!QUIET&&!hot&&now!==step)glide(house,now===2?0:now?.14:VOL,0,now?.3:1.6);
+  step=now;
+  if(QUIET)tickQuiet()
  },100);
  document.addEventListener('visibilitychange',()=>{if(ctx){if(document.hidden)ctx.suspend().catch(()=>{});else if(soundOn)ctx.resume().catch(()=>{})}});
  for(const e of ['pointerup','touchend','keydown'])addEventListener(e,()=>{if(ctx&&soundOn&&!document.hidden&&ctx.state!=='running')ctx.resume().catch(()=>{})},true);
- window.tmMusic=()=>({ready,hot,state:ctx?.state,house:house?.value,chase:chase?.value,out:out?.gain.value,tone:tone?.frequency.value,t0,now:ctx?.currentTime,beat:BEAT})
+ window.tmMusic=()=>({ready,hot,quiet:QUIET,bed:bed?.n||'',wait:+wait.toFixed(1),hunted,hunt:hunt?+hunt.g.value.toFixed(2):0,song:song?(song.whole?'whole':'part'):'',state:ctx?.state,house:house?.value,chase:chase?.value,out:out?.gain.value,tone:tone?.frequency.value,t0,now:ctx?.currentTime,beat:BEAT})
 })();

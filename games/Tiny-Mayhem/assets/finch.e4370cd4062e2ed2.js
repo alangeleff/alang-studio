@@ -1415,7 +1415,7 @@ function popUp17(){
         scatter(fx,x,y+cy*size,z,y,d);spark(b.center,6,color,4.2);
         sfx(kind==='clock'?'petal.pop':kind==='juice'?'drip8':'pop');
         point(kind==='clock'||kind==='caps'?70:55);
-        if(race13)run13.hits++;if(typeof g==='number')setStat('gun'+g,1)
+        if(typeof g==='number')setStat('gun'+g,1)
       }};
     b.obj.position.set(x,y,z);
     laneTargets17.push(b);targets.push({b,x,y,z,size,rot,m,r,kind,setRim})
@@ -3713,7 +3713,7 @@ function* glass17(lot){
  yield;const flutter=V();
  yield;const capID='acornPearl17',dewID='dewPearl17',pinID='pinPearl17';
  yield;const awake=()=>!!stats.pearlBloom17,knows=()=>!!stats.metPearl17;
- yield;const nowPlaying=()=>{concert=time;wind.visible=true;sfx('chirp:whistle');spark(lot.world(8,2.33,120),24,0xffdf70,5)};
+ yield;const nowPlaying=()=>{concert=time;wind.visible=true;window.tmLullaby?.();spark(lot.world(8,2.33,120),24,0xffdf70,5)};
  yield;lot.hint=()=>{
   if(done('story'))return done('secret')?['Pearl’s duet','Pearl will play her duet again if you ask.',8,120]:['A little night light','The mice have a piano of their own. Listen beneath the potting bench.',47,226];
   if(has16(pinID))return ['The last note','That golden feather looks like a winding key. Show it to Pearl on the saucer.',8,120];
