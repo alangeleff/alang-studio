@@ -1415,7 +1415,7 @@ function popUp17(){
         scatter(fx,x,y+cy*size,z,y,d);spark(b.center,6,color,4.2);
         sfx(kind==='clock'?'petal.pop':kind==='juice'?'drip8':'pop');
         point(kind==='clock'||kind==='caps'?70:55);
-        if(race13)run13.hits++;if(typeof g==='number')setStat('gun'+g,1)
+        if(typeof g==='number')setStat('gun'+g,1)
       }};
     b.obj.position.set(x,y,z);
     laneTargets17.push(b);targets.push({b,x,y,z,size,rot,m,r,kind,setRim})
@@ -1960,7 +1960,7 @@ function* homeLot17(l){
  yield;shade(0,0,184,218,36,.54);yield;shade(0,.165,192,65,26,.55);
  yield;for(let s of [-1,1]){yield;elm17(g,125*s,151,1.21,s<0?0:1,true,box);yield;shade(s*30,.16,167,13,9)}
  // The mailbird's outpost at the garden gate. A pull-cord reaches the grass.
- yield;lawnBox17(g,l,-21.5,105,27,0xd74338);if(!race13)letter49(l);
+ yield;lawnBox17(g,l,-21.5,105,27,0xd74338);letter49(l);
  yield;let cord=group(g,-21.5,0,105);
  yield;rod12(cord,[1.96,18,-6.66],[2.86,2.65,-5.96],.113,0xe94938);yield;ring(cord,2.86,1.86,-5.96,.91,.18,0xffcb35);
  yield;let note=group(live,-18.81,3.11,101.22),letter=new T.Group();
@@ -3588,8 +3588,9 @@ function* glass17(lot){
    B(x+s*6.39,11.2,151.7,1.5,.94,11.13,cream,true)
   }
  }
+ yield;glassGate51(lot);
  // Arching hedge enclaves. Cluster the flower heads so they read from the kerb.
- yield;for(let [x,z] of [[-132,181],[-119,111],[-80,106],[-15,142],[6,138],[48,140],[106,119],[134,154],[136,209]]){
+ yield;for(let [x,z] of [[-152,181],[-116,111],[-80,106],[-15,142],[6,138],[48,140],[106,119],[134,154],[136,209]]){
    yield;shade(x,0,z,42,23,.45);yield;box(x,2.34,z,15.1,4.69,8);
    yield;for(let j=0;j<7;j++){
     yield;let a=x+(j-3)*2.4,b=z+sin(j)*1.72,u=2.48+rand()*1.41;
@@ -3603,7 +3604,7 @@ function* glass17(lot){
  }
  yield;for(let j=0;j<133;j++){
    yield;let x=rand()*277-139,z=99+66*rand();
-   yield;if(abs(x-23)<6&&z>149||z>144&&x>29&&x<122||x<89&&x>-57&&z<116||
+   yield;if(x< -124||abs(x-23)<6&&z>149||z>144&&x>29&&x<122||x<89&&x>-57&&z<116||
     abs(x+44)<13||abs(x-76)<13||x< -20&&x> -71&&z>151||
     x>-92&&x< -55&&abs(z-123)<7||abs(x-8)<8&&z<129)continue;
    yield;for(let a=0;a<4;a++)leaf(g,x,.05,z,a*1.61+j,.55+rand()*.7,.17+rand()*.27,.67+rand()*1.07,a%2?0x539337:0xbada42);

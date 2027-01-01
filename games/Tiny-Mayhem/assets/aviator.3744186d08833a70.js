@@ -1,4 +1,6 @@
 'use strict';
+const airTop57=scale30.cm(scale30.worktop),airQuilt57=scale30.cm(58.5);
+const airKey57=scale30.cm(72),airAtlas57=52+airTop57+2.82,airBeacon57=52+airTop57+1.84;
 function* sunday34(h){
  const {g,live}=h,N=0x183354,B=0x2c6183,D=0x422a30,L=0x92472b,O=0xca7641,J=0x398886,
  G=0xefad44,C=0xffefc4,W=0xfff6e4,R=0xdf3d32,S=0x92c9d2,I=0x192438;
@@ -270,9 +272,9 @@ function* sunday34(h){
   ['amfuse',[62,28.1,109],'Recover the spare fuse above the Dispatch sorting boxes.'],
   ['amradio',[-92,9.2,103.5],'Fit the fuse to the radio in the departure lounge.'],
   ['amtea',[-110,17,-106],'Open the red tea caddy by the kitchen sink.'],
-  ['amlibrary',[-107,69.8,-72],'Take the tea to Quill on the atlas in the flight library.'],
+  ['amlibrary',[-107,airAtlas57,-72],'Take the tea to Quill on the atlas in the flight library.'],
   ['amlens',[-127,53.8,91],'Use the brass bookmark on the drawer under the bed.'],
-  ['amvega',[101,68.8,-51],'Fit the lens to the weather room beacon.'],
+  ['amvega',[101,airBeacon57,-51],'Fit the lens to the weather room beacon.'],
   ['amflight',[96,55.38,27],'Wind the red biplane at the end of the hangar runway.']
  ];
  const lead=i=>{
@@ -704,6 +706,7 @@ function* shellPilot37(h){
  function floor(x0,x1,z0,z1,y,solid=true,material=floorMat){
   let x=(x0+x1)*.5,z=(z0+z1)*.5,w=x1-x0,d=z1-z0;
   if(solid){b(x,y-1.1,z,w,1.8,d,cream);h.box(x,y-1,z,w,2,d)}
+  if(y===0&&x0===-150&&z0===-13&&z1===13)return splitFloor50(sheet,x0,x1,z0,z1);
   sheet(x,y+.017,z,w,d,0,material,true,0,min(1,w/108),0,min(1,d/110))
  }
 
@@ -1717,7 +1720,7 @@ function* airRooms26(h){
    const q=mesh(g,new T.TorusGeometry(.46,.105,6,16),k,...pt(x+.788,y+h*.51,z));q.scale.y=1.21;
    collide(x,y+h/2,z,r*1.68,h,r*1.68)
   }
-  function book(x,y,z,k,w=6,d=8){
+  function book(x,y,z,k,w=scale30.cm(15),d=scale30.cm(23)){
    b(x,y+.35,z,w,.63,d,k);b(x,y+.35,z-.06,w-.3,.44,d,C);
    b(x-w*.5+.14,y+.35,z,.31,.69,d,k)
   }
@@ -1735,8 +1738,9 @@ function* airRooms26(h){
    c(x,y+8.16,z,2.97,4.2,k,16,4.31);c(x,y+6.01,z,3.92,.17,flat(0xfff3ad),16);
    c(x,y+10.34,z,.65,.34,G,8)
   }
-  function mail(x,y,z,k=4,w=6){
-   b(x,y+.069,z,w,.14,w*.68,C);print(k,x,y+.16,z,w,w*.68,1)
+  function mail(x,y,z,k=4){
+   const w=scale30.cm(23),d=scale30.cm(11);
+   b(x,y+.069,z,w,.14,d,C);print(k,x,y+.16,z,w,d,1)
   }
   function parcel(x,z,k=O,y=0){
    b(x,y+2.11,z,7.85,4.22,6.68,k,true);b(x,y+2.13,z,1.42,4.33,6.74,C);b(x,y+2.15,z,7.91,4.33,.84,C);
@@ -2228,38 +2232,41 @@ function* airRooms26(h){
   casebox(21,88,12,8,4,N);casebox(21,98,10,9,7,O);pad(62,84,30);pot(94,0,91);
   // The travel piano. Step on three broad ivory keys to bring the clockwork birds out.
   shade(29,19,35,28);b(29,10,12.93,29,20,21.14,D,true,.47);b(29,20.48,12.93,30,1.1,21.88,O,true,.33);
-  b(29,12.9,24,23,10,1.61,B);b(29,7.21,27,28,1.2,8,D,true);print(9,29,14,25,8.5,6,4);
+  const keyTop=airKey57;
+  b(29,16.15,24,23,7.4,1.61,B);b(29,keyTop-1.06,27,28,1.2,8,D,true);
+  print(9,29,16.32,25,8.5,5.6,4);
   for(let x of [16.91,41.09]){
-   b(x,3.44,29,1.37,6.9,1.39,B,true);
+   b(x,(keyTop-1.6)*.5,29,1.37,keyTop-1.6,1.39,B,true);
    b(x,1.22,29,1.86,2.44,1.96,G);
-   line(x,6.68,29,x,2.61,23,.36,O);
-   b(x,13.99,23.58,1.82,10.9,1.13,O,true,.22)
+   line(x,keyTop-1.59,29,x,2.61,23,.36,O);
+   b(x,16.31,23.58,1.82,7.27,1.13,O,true,.22)
   }
   for(let j=-1;j<=1;j++){
    line(29+j*.89,.51,23.52,29+j*.95,.73,27.57,.23,G);
    b(29+j*.95,.81,27.77,.69,.32,1.28,G)
   }
   // Four short wind-up perches echo the strips on the receiver.
-  for(let s of both)for(let j=0;j<5;j++)b(29+s*(5.75+j*1.31),14,24.99,.32,5.42,.39,G);
+  for(let s of both)for(let j=0;j<5;j++)b(29+s*(5.75+j*1.31),16.32,24.99,.32,5.42,.39,G);
   for(let j=0;j<14;j++){
-   b(16+2*j,8,28,1.91,.54,6.84,W);
-   if([0,1,3,4,5].includes(j%7))b(16.98+2*j,8.61,26,.92,.96,4,K)
+   b(16+2*j,keyTop-.27,28,1.91,.54,6.84,W);
+   if([0,1,3,4,5].includes(j%7))b(16.98+2*j,keyTop+.34,26,.92,.96,4,K)
   }
-  collide(29,8.12,28,28,.65,7);casebox(9,24,11,7,4,R);pad(48,24,28);
+  collide(29,keyTop-.24,28,28,.65,7);
+  casebox(9,24,11,7,4,R);casebox(11.1,24,6.4,6.5,4.23,N,4);pad(48,24,30);
   let songbirds=[];
   for(let j=0;j<3;j++){
    const x=18+j*11,k=[G,R,J][j];
-   c(x,8.39,29.54,.79,.18,k);
+   c(x,keyTop+.11,29.54,.79,.18,k);
    let q=new T.Group();ball(q,0,1,0,1.26,k);ball(q,0,2.44,.39,.97,k);
    for(let s of both)ball(q,.4*s,2.56,1.22,.17,N);
    cyl(q,0,2.27,1.79,.02,.93,G,6,.42).rotation.x=pi/2;
    const bird=pack(q,x,20.9,18);bird.visible=!!won('bird'+j);songbirds.push(bird)
   }
-  task('birds','Birds on the keys','Find the piano and jump across all three inset jewels on the white keys.',29,9,29);
+  task('birds','Birds on the keys','Find the piano and jump across all three inset jewels on the white keys.',29,keyTop+.69,29);
   run((dt,t,x,y,z)=>{
    for(let j=0;j<3;j++){
     let bird=songbirds[j];
-    if(!bird.visible&&abs(x-18-j*11)<1.57&&abs(z-29.54)<2.27&&abs(y-8.44)<.42){
+    if(!bird.visible&&abs(x-18-j*11)<1.57&&abs(z-29.54)<2.27&&abs(y-keyTop-.085)<.42){
      bird.visible=true;tag('bird'+j);
      if(songbirds.every(o=>o.visible))win('birds','Birds on the keys',460);else h.toast('A new voice','Another tiny bird popped out!')
     }
@@ -2274,7 +2281,7 @@ function* airRooms26(h){
    if(express>time){express=0;win('express','Last connection',620)}
    else h.say('Porter','“I cannot miss the last flight! My package is still at the blue trolley in the dispatch office across the hall.”')
   },5);
-  br(36,8.1,27,'can',R);br(52,7.57,50,'can',J);br(19.5,0,52,'gift',G);br(96,0,66,'balloon',G);br(97,0,62,'balloon',P)
+  br(36,keyTop+.03,30,'can',R);br(52,7.57,50,'can',J);br(19.5,0,52,'gift',G);br(96,0,66,'balloon',G);br(97,0,62,'balloon',P)
  }
  yield;
  // The sorting den. A long writing bureau, stamp collection and working belt.
@@ -2320,7 +2327,7 @@ function* airRooms26(h){
    const a=j*.407;line(45+sin(a)*2.37,7.96+cos(a)*2.37,100.68,45+sin(a)*3.06,7.96+cos(a)*3.06,100.68,.109,K)
   }
   line(45,7.96,100.55,46.34,10.08,100.55,.172,R);e(45,7.96,100.41,.34,.34,.26,G);
-  for(let j=0;j<3;j++)mail(45,6.24+.17*j,97.7,4,4.7);
+  for(let j=0;j<3;j++)mail(45,6.24+.17*j,97.7,4);
   pad(21,84,41);
   // Fuse resting in a hinged brass case.
   b(22,27.49,97,6.41,.76,4.9,N);b(22,29.24,99.32,6.41,4.12,.44,N);
@@ -2334,7 +2341,7 @@ function* airRooms26(h){
   table(72,68,9.7,8.98,seatY-.76,N);
   b(72,seatY+3.3,64.08,9.54,8.83,1.35,M,true,.48);
   b(72,seatY-.38,68,9.54,.76,8.56,M,true,.29);
-  lamp(86, paperY+.04,86,J);cup(59,paperY+.03,80,M);mail(64,paperY+.05,84,9,5.1);
+  lamp(86, paperY+.04,86,J);cup(59,paperY+.03,80,M);mail(64,paperY+.05,84,9);
   // A portable typewriter with a red carriage return and a carbon copy.
   b(73,paperY+.65,82,7.24,1.24,6.21,N,true,.25);
   b(73,paperY+2.28,83.62,7.24,2.02,2.9,M,true,.23);
@@ -2362,7 +2369,7 @@ function* airRooms26(h){
    b(78,4.9,23+s*6.48,39.67,.5,.42,C);
    for(let j=-5;j<=5;j++)c(78+j*3.54,5.95,23+s*5.19,.281,.44,G,9).rotation.x=pi/2
   }
-  pad(47,82,33);mail(77,.08,68);mail(81,.09,60,4,4.1);
+  pad(47,82,33);mail(77,.08,68);mail(81,.09,60,4);
   act(73,paperY+2,80,'Trace the address',()=>h.trace34(),4.1,()=>!!h.get('nib34')&&!h.get('ink34'));
   act(73,paperY+2,80,'Read the carbon copy',()=>h.say('From the desk of W. Finch','“The little plane keeps flying after the spring runs down. I have seen it change direction to follow a voice. If I tell anyone, they will take it away.”'),4.1,()=>!h.get('nib34')||!!h.get('ink34'));
   // Motorized routing table with a delivery cart waiting at its end.
@@ -2414,7 +2421,7 @@ function* airRooms26(h){
    else if(left!==last&&(left===14||left===7||left===3))h.toast(left+' seconds left','Porter waits by the red trunk.');
    last=left
   });
-  for(let j=0;j<3;j++){parcel(13+8*j,13,tones[j]);parcel(13+8*j,21,O);mail(13+8*j,4.24,21,4,4)}
+  for(let j=0;j<3;j++){parcel(13+8*j,13,tones[j]);parcel(13+8*j,21,O);mail(13+8*j,4.24,21,4)}
   parcel(17,17,C,4.22);parcel(25,17,J,4.22);
   for(let j=0;j<4;j++){br(90+j*3.6,0,48,'can',tones[j]);br(10+j*3.91,0,68,'block',tones[3-j])}
   br(36,0,71,'balloon',R);br(37,0,69,'balloon',G);pot(95,0,96)
@@ -2531,15 +2538,15 @@ function* airRooms26(h){
   }
   shelf(19,104,28,5);shelf(91,104,29,5);shelf(21,7.22,24,3);
   art(21,35,2.17,2,21,15,true);art(91,28,2.19,8,19,19,true);
-  rug(59,58,67,51,0);table(62,62,42,22,15);lamp(78,15,66,M);cup(47,15,68);
-  b(61,15.61,62,21,1.18,14,B,true,.31);
-  for(let j of both)b(61+4.98*j,16.37,62,9.89,.89,13.29,C,true);
-  chart(0,61,16.88,62,19.4,12.81,1);
-  b(61,16.93,62,.22,.09,13.16,B);b(57,17,57,.74,.19,7.61,R);
-  const quill=tiny(67,16.9,59,J);
-  run((dt,t)=>{if(still41(h,quill))return;quill.rotation.y=-.31+.28*sin(t*1.8);quill.position.y=68.92+abs(sin(t*3))*.07});
-  task('library','Tea for Quill',()=>won('tea')?'Deliver lemon tea to Quill on the large atlas in the upstairs library.':'Look in the red caddy by the sink downstairs. Take the tea to Quill, keeper of the big atlas.',67,18,59);
-  act(67,17.82,59,'Talk to Quill',()=>{
+  rug(59,58,67,51,0);table(62,62,42,22,airTop57);lamp(78,airTop57+.04,66,M);cup(47,airTop57+.04,68);
+  b(61,airTop57+.63,62,21,1.18,14,B,true,.31);
+  for(let j of both)b(61+4.98*j,airTop57+1.37,62,9.89,.89,13.29,C,true);
+  chart(0,61,airTop57+1.88,62,19.4,12.81,1);
+  b(61,airTop57+1.93,62,.22,.09,13.16,B);b(57,airTop57+2,57,.74,.19,7.61,R);
+  const quill=tiny(67,airTop57+1.9,59,J);
+  run((dt,t)=>{if(still41(h,quill))return;quill.rotation.y=-.31+.28*sin(t*1.8);quill.position.y=52+airTop57+1.92+abs(sin(t*3))*.07});
+  task('library','Tea for Quill',()=>won('tea')?'Deliver lemon tea to Quill on the large atlas in the upstairs library.':'Look in the red caddy by the sink downstairs. Take the tea to Quill, keeper of the big atlas.',67,airTop57+2.82,59);
+  act(67,airTop57+2.82,59,'Talk to Quill',()=>{
    if(won('library'))return h.say('Quill','“The bookmark fits the drawer under the bed. Ever noticed the tiny mail tubes behind the big books?”');
    if(!won('tea'))return h.say('Quill','“You can borrow my brass bookmark. First, would you bring my lemon tea from the red tin on the kitchen counter?”');
    win('library','Tea for Quill',490);h.say('Quill','“Thank you! Take my brass bookmark. The blue drawer in the Cloud bedroom is stuck, but the bookmark will slip into the catch.”')
@@ -2574,10 +2581,10 @@ function* airRooms26(h){
   chart(0,70.46,13.27,81.5,4.33,3.6,1);
   // The pilot left his reading glasses on the table by his cold tea.
   for(let u of both){
-    let t=mesh(g,new T.TorusGeometry(.51,.054,6,22),D,...pt(49.32+u*.66,15.14,63));t.rotation.x=pi/2;
-    line(49.32+u*1.17,15.14,63,49.32+u*1.29,15.32,65.37,.058,B)
+    let t=mesh(g,new T.TorusGeometry(.51,.054,6,22),D,...pt(49.32+u*.66,airTop57+.14,63));t.rotation.x=pi/2;
+    line(49.32+u*1.17,airTop57+.14,63,49.32+u*1.29,airTop57+.32,65.37,.058,B)
   }
-  b(49.32,15.18,63,.5,.078,.068,G);
+  b(49.32,airTop57+.18,63,.5,.078,.068,G);
   pad(63,45,34);pad(21,91,47);
   for(let j of both){book(84,0,36+9*j,M);book(84,.69,36+9*j,N);book(84,1.4,36+9*j,P)}
   pot(94,0,79);casebox(88,20,15,8,6,J);
@@ -2597,7 +2604,7 @@ function* airRooms26(h){
   line(54,4.95,109.96,54,4.95,110.94,2.11,D,20);
   print(4,54,4.7,99.8,3.86,2.44);
   act(54,3.5,100,'Ride the book return',()=>h.jump(113,53.1,62,pi),4.5,()=>!!won('library'));
-  br(54,16.95,65,'can',G);br(94,0,50,'block',P);br(41,0,91,'gift',M);br(44,0,93,'gift',J);
+  br(54,airTop57+1.89,65,'can',G);br(94,0,50,'block',P);br(41,0,91,'gift',M);br(44,0,93,'gift',J);
   br(11,35.97,100,'balloon',R);br(29,35.97,100,'gift',G)
  }
  yield;
@@ -2659,15 +2666,15 @@ function* airRooms26(h){
   act(70.3,23.1,68,'Turn the crank',()=>{tag('spin');h.toast('Still stuck','Unclip the little wind cups across the walkway.')},4.3,()=>!won('spin'));
   act(46.52,23,68,'Free the wind cups',()=>{win('wind','Test pilot',530)},4.65,()=>!!won('spin')&&!won('wind'));
   run((dt,t)=>{rotor.rotation.y+=dt*(won('wind')?4.1:won('spin')?1.9*sin(t*9):0)});
-  table(52,35,31,16,15,B);print(5,48,15.06,36,13,11,1);
-  b(61,15.32,38,8.1,.62,8.1,N);c(61,16.04,38,2.26,.88,R);
-  collide(61,15.31,38,8.06,.62,8.06);
+  table(52,35,31,16,airTop57,B);print(5,48,airTop57+.06,36,13,11,1);
+  b(61,airTop57+.36,38,8.1,.62,8.1,N);c(61,airTop57+1.08,38,2.26,.88,R);
+  collide(61,airTop57+.36,38,8.06,.62,8.06);
   // Main feed and exposed ceramic terminals climb the side of the control tower.
   for(let k=0;k<6;k++){
-   b(59.6+k*.58,15.76,34.88,.33,.28,.37,k<3?J:G)
+   b(59.6+k*.58,airTop57+.8,34.88,.33,.28,.37,k<3?J:G)
   }
   for(let s of both){
-    line(59+s*.45,15.05,42,59+s*.45,.13,43,.12,s>0?K:R);
+    line(59+s*.45,airTop57+.07,42,59+s*.45,.13,43,.12,s>0?K:R);
     line(59+s*.45,.13,43,59+s*.45,.13,56.7,.12,s>0?K:R)
   }
   const stage=new T.Group();
@@ -2681,12 +2688,12 @@ function* airRooms26(h){
   }
   const beacon=pack(stage,x,36.67,z);
   run((dt,t)=>{beacon.visible=!!won('vega');if(beacon.visible)beacon.rotation.y=t*1.23});
-  act(61,16.84,38,'Focus the beacon',()=>{
+  act(61,airTop57+1.84,38,'Focus the beacon',()=>{
     if(!won('radio'))return h.say('A silent receiver','The dial barely flickers. The aerial wire runs downstairs to the lounge radio.');
     if(!won('lens'))return h.say('Missing lens','A note from Quill says the lens rolled into a locked drawer under the bed. Quill keeps a brass bookmark that opens it.');
     win('vega','Bring them home',620);h.say('The signal returns','“The storm passed! Is that my red biplane?” Our model plane in the hangar can fly again.')
   },4.3);
-  task('vega','Bring them home',()=>!won('radio')?'Repair the downstairs radio first.':!won('lens')?'Borrow a bookmark from Quill to open the blue drawer in the Cloud bedroom.':'Focus the beacon at the red button below the control tower.',61,16.8,38);
+  task('vega','Bring them home',()=>!won('radio')?'Repair the downstairs radio first.':!won('lens')?'Borrow a bookmark from Quill to open the blue drawer in the Cloud bedroom.':'Focus the beacon at the red button below the control tower.',61,airTop57+1.84,38);
   pad(47,21,34);casebox(28,41,11,8,4,R);casebox(28,32,9,8,7,B);
   desk(33,100.15,41,15.3,14,M);lamp(18,14,97,G);print(5,39,14.08,99,14,10,1);
   // Barograph and a rack of pressure charts. A mechanical trace begins
@@ -2759,7 +2766,7 @@ function* airRooms26(h){
   shade(58,80,54,53);b(58,10.61,105.36,34.7,21.22,9.3,M,true,.8);
   for(let j=-3;j<=3;j++)b(58+5*j,15.1,100.33,4.64,9.68,.84,A,false,.39);
   for(let s of both)for(let d of both){
-   b(58+s*13.2,4.42,81.5+d*16.63,2.6,8.84,2.68,O,true);
+   b(58+s*13.2,3.34,81.5+d*16.63,2.6,6.68,2.68,O,true);
    if(d===1){c(58+s*16.66,12,102,1.54,24,C);e(58+s*16.66,24.19,102,2,2,2,G)}
   }
   // Jules drew what she could see from the plane. Hold the corners with four
@@ -2768,24 +2775,28 @@ function* airRooms26(h){
   chart(2,57,33.9,110.12,27.38,14.03,2);
   for(let s of both)for(let j of both)pod(57+s*13.1,33.9+j*6.64,110,.19,.19,.21,j<0?G:R);
   const duvet=scale30.cm(171);
-  b(58,6.82,81.5,duvet,2.12,37.4,M,true,.41);b(58,9.36,81.5,duvet-.15,3.2,37.21,W,true,1.13);
-  b(58,11.46,76.11,duvet+.3,1.44,26.22,M,true,.6);
+  const quilt=airQuilt57;
+  // A single solid under the quilt prevents snagging the narrow mattress lip.
+  collide(58,quilt-2.45,81.5,duvet,4.9,37.4);
+  b(58,quilt-4.1,81.5,duvet,1.62,37.4,M,false,.41);
+  b(58,quilt-2.18,81.5,duvet-.15,2.36,37.21,W,false,.94);
+  b(58,quilt-.55,76.11,duvet+.3,1.1,26.22,M,false,.49);
   for(let j=-3;j<4;j++)for(let k=0;k<5;k++){
    const x=58+4.2*j,z=65.77+k*5.16;
-   b(x,12.23,z,4.17,.21,5.12,[A,M,S,P,J][(j+7+k*3)%5]);
-   if(!((j+k)%4))print(6,x,12.39,z,4.02,4.92,1);
-   else if((j+k)%2)for(let v of both)b(x+v*.52,12.36,z,.18,.035,1.22,C).rotation.y=.82*v
+   b(x,quilt+.05,z,4.17,.21,5.12,[A,M,S,P,J][(j+7+k*3)%5]);
+   if(!((j+k)%4))print(6,x,quilt+.21,z,4.02,4.92,1);
+   else if((j+k)%2)for(let v of both)b(x+v*.52,quilt+.18,z,.18,.035,1.22,C).rotation.y=.82*v
   }
   for(let j of both){
-   b(58+j*7.31,12.04,94.52,13.65,3.52,8.6,C,true,1.56);
-   b(58+j*14.76,9.62,76.21,.69,4.93,25.65,M,true,.3);
-   b(58+j*14.76,7.36,76.21,.75,.35,25.71,G);
-   for(let a=0;a<11;a++)b(58+j*15.13,8.31,64.8+a*2.27,.09,.69,.64,C).rotation.x=pi*.25
+   b(58+j*7.31,quilt-.14,94.52,13.65,3.52,8.6,C,true,1.56);
+   b(58+j*14.76,quilt-2.11,76.21,.69,4.09,25.65,M,true,.3);
+   b(58+j*14.76,quilt-3.94,76.21,.75,.35,25.71,G);
+   for(let a=0;a<11;a++)b(58+j*15.13,quilt-3.04,64.8+a*2.27,.09,.69,.64,C).rotation.x=pi*.25
   }
-  b(58,12.42,88.3,29.74,.76,2.73,W,true,.31);
-  b(58,12.82,87.36,29.49,.063,.33,P);
+  b(58,quilt+.24,88.3,29.74,.76,2.73,W,true,.31);
+  b(58,quilt+.64,87.36,29.49,.063,.33,P);
   // A stuffed cloud drifts across the nearest pillow.
-  for(let i=-2;i<=2;i++)pod(50+i*1.63,14.34+(2-abs(i))*.55,93.81,1.57,1.52,1.55,W);
+  for(let i=-2;i<=2;i++)pod(50+i*1.63,quilt+2.16+(2-abs(i))*.55,93.81,1.57,1.52,1.55,W);
   // Storage drawer pulled partway out from the side.
   b(79,2.37,78,14.06,4.74,19,A,true,.29);
   b(85.39,2.43,78,1.02,4.86,19.33,M,true);b(86.18,2.66,78,.92,.72,4.7,G);
@@ -2808,7 +2819,7 @@ function* airRooms26(h){
   }
   collide(33,11.48,100,2.42,2.96,1.06);
   book(20,0,72,N);book(20,.71,72,C);book(20,1.4,72,R);
-  const bunny=tiny(58,12.45,67,G);
+  const bunny=tiny(58,quilt+.27,67,G);
   // Brass-framed goggles, round leather ear covers and a real wing badge
   // that stays on the bear after the under-bed search.
   const flightKit=new T.Group();
@@ -2824,12 +2835,12 @@ function* airRooms26(h){
   cyl(badge,0,.71,.84,.245,.091,G,16).rotation.x=pi/2;
   const wings=batch(badge);bunny.add(wings);wings.visible=!!won('bear');
   run((dt,t)=>{if(!still41(h,bunny))bunny.rotation.y=pi+.29*sin(t*1.61);wings.visible=!!won('bear')});
-  act(58,13.43,67,'Talk to Pipkin',()=>{
+  act(58,quilt+1.25,67,'Talk to Pipkin',()=>{
    if(won('bear'))return h.say('Pipkin','“Watch closely when the propeller turns. A little red plane flying all by itself!”');
    if(won('pin')){win('bear','Wings for Pipkin',470);h.say('Pipkin','“For me? Wings at last. I promise to send you postcards from every cloud!”');return}
    h.say('Pipkin','“I had a pair of gold pilot wings. I last saw them inside a golden present. Could be under the bed, by the tent, or in the wardrobe.”')
   });
-  task('bear','Wings for Pipkin',()=>won('pin')?'Take the gold wings to Pipkin on the quilt.':'A golden package in the Cloud bedroom holds a pair of wings for Pipkin. Check beneath the furniture.',58,13.4,67);
+  task('bear','Wings for Pipkin',()=>won('pin')?'Take the gold wings to Pipkin on the quilt.':'A golden package in the Cloud bedroom holds a pair of wings for Pipkin. Check beneath the furniture.',58,quilt+1.25,67);
   // Low, playable crawl space under the bed, open from the foot.
   for(let [x,z] of [[57,86],[16,28],[94,11]])br(x,0,z,'gift',G,()=>{
    if(won('pin'))return;
@@ -2881,7 +2892,7 @@ function* airRooms26(h){
    for(let s of both)b(x+s*.79,15,13.73,.98,1.49,.22,[C,N,C,N,R][j+2],false,.11)
   }
   casebox(98.4,52,14,9,4,J);casebox(87.5,52,7.13,8,7,P);casebox(78.6,52,9,9,9.6,N);
-  pad(44,48,36);pad(99,24,44);
+  pad(46,51,36);pad(99,24,44);
   for(let j=0;j<3;j++)br(87.1+6.9*j,31.35,15.2,'balloon',tones[j]);
   // Ceiling weather balloon with wicker basket.
   const ballo=new T.Group();
@@ -2943,7 +2954,7 @@ function* airRooms26(h){
   }
   const lit=pack(lamps,56,0,59);lit.visible=!!won('flight');
   table(21,80,29,19,14,B);print(7,20,14.061,80,16,13,1);lamp(10,14,84,R);cup(33,14.03,81,M);
-  mail(29,14.04,75,9,7);act(29,15.1,75,'The unsent letter',()=>{
+  mail(29,14.04,75,9);act(29,15.1,75,'The unsent letter',()=>{
    tag('note');h.say('The unsent letter','“Dear Maisie, I finally finished the little red plane. You were right. With a paperclip on its nose, it flew right out of the window.” A tiny key falls out of the fold.')
   },4.64);
   pad(27,63,32);
@@ -3113,9 +3124,9 @@ function* airRooms26(h){
  const aim={
    noteTent:[-57,54.17,48],pulley:[-134,84.6,23],basket:[-81,54,38],
    crank:[110.3,75.1,-81],rotor:[86.52,75,-81],
-   fuse:[62,28.1,109],radio:[-92,9.2,103.5],tea:[-110,17,-106],library:[-107,69.8,-72],
-   lens:[-127,53.8,91],vega:[101,68.8,-51],note:[69,67.1,88],flight:[96,55.38,27],
-   cart:[82,2.44,40],porter:[-54,2,74.9],bear:[-98,65.43,80],crumbs:[-96,52.2,68],
+   fuse:[62,28.1,109],radio:[-92,9.2,103.5],tea:[-110,17,-106],library:[-107,airAtlas57,-72],
+   lens:[-127,53.8,91],vega:[101,airBeacon57,-51],note:[69,67.1,88],flight:[96,55.38,27],
+   cart:[82,2.44,40],porter:[-54,2,74.9],bear:[-98,52+airQuilt57+1.25,80],crumbs:[-96,52.2,68],
    pot:[68,1.35,-55],bench:[98,14.35,-105],swing:[135,9.77,-46]
  };
  const radio=()=>won('fuse')?'radio':'fuse',library=()=>won('tea')?'library':'tea',

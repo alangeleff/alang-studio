@@ -25,12 +25,34 @@
  const cues={boom:['boom',1,1,.1,.08],far:['boom',.5,.9,.14,.1],pop:['hit',1,1,.13,.04],alarm:['alert',1,1,0,.5],pad:['boing',1,1,.05,.08],dash:['jet',1,.84,.05,.08],launch:['jet',.8,.7,.05,.1],pew:['laser',.75,.8,.06,.05],quack:['quack',1,1,.12,.06],1:['laser',1,1,.05,0],2:['bubble',1,1,.1,0],3:['paint',1,1,.12,0],4:['bass',1,1,.04,0],5:['confetti',1,1,.06,0],9:['ball',1,1,.07,0],ricochet:['ball',.6,1.25,.12,.05],burst:['confetti',.8,.86,.08,.08],puppet:['puppet',1,1,0,.1],snap:['snap',1,1,.04,.05],shadow:['shadow',1,1,.04,0],arrive:['arrive',1,1,.05,0],whistle:['toot',1,1,.02,.1],splash:['splash',1,1,.05,.1],roar:['rex',1,1,.07,.12],
   6:['hookfire',1,1,.04,0],8:['freeze',1,1,.05,0],mouse:['mouse',1,1,.05,.1],shatter:['shatter',1,1.15,.08,.05],
   10:['starb',1,1,.05,0],11:['discout',1,1,.03,0],12:['starb',.7,.62,.04,0],13:['buttons',1,1,.07,0],14:['zip',1,1,.05,0],15:['mallet',1,1,.06,0],16:['katana',1,1,.07,0],17:['fan',1,1,.06,0],18:['smoke',1,1,.04,0],
+  
+  // named actions from v9.0.6 on: stand-ins until each has its own recording. Anything not listed uses the game's second choice.
+  foamCannon57:['ball',1.3,.6,.06,.08],foamHit57:['hit',1,.72,.1,.05],winchHook57:['latch',1.3,.8,.05,.1],rotorBlast57:['fan',1.5,.55,.05,.2],boltPunchL57:['bump',1.25,.84,.06,.05],boltPunchR57:['bump',1.45,.64,.05,.05],boltSlam57:['boom',1.2,.72,.05,.1],
+  mayhemGo57:['toot',1,1.25,.02,.5],maxCombo57:['shield',1.3,1.3,0,.5],biterBump57:['bump',.9,1.35,.08,.15],blastBarrel57:['boom',.95,.95,.12,.07],
+  workshopPress57:['clonk',1.5,.5,.04,.2],fenceBoard57:['clip',1,.62,.05,.2],redBook57:['latch',1.2,.7,.05,.1],vault57:['bump',.9,.48,.04,.2],lookoutHoist57:['latch',1,.62,.05,.1],guestHoist57:['latch',1,.66,.05,.1],turnPlanets57:['latch',1,1.15,.06,.1],roofTelescope57:['clip',.8,1.1,.05,.1],windClock57:['latch',1.1,.9,.05,.1],
   discback:['discback',1.45,1,.03,0],hop:['clip',1,1,.05,.1],tailwhip:['fan',1.35,.62,.06,.1],stomp:['boom',1,.86,.06,.1],bigroar:['rex',1.5,.56,.05,.3],hopoff:['clip',.8,.84,.05,.1],bump:['bump',1,1,.09,.14],skid:['skid',1,1,.06,1.1],catch:['button',1.5,.85,.05,0],well:['well',1,1,0,.1],parry:['clonk',1.3,1.7,.08,.05]};
  const held={};
  const quiet=['discback','catch','well','wellstop','parry','shatter','arrive','hopoff','bump','skid'];
  const stop=n=>{const h=held[n],c=audioCtx;if(!h||!c)return;h.v.gain.cancelScheduledValues(c.currentTime);h.v.gain.setTargetAtTime(0,c.currentTime,.012);h.s.stop(c.currentTime+.08);delete held[n]};
  const spare={hop:'button',tailwhip:'whistle',stomp:'boom',bigroar:'',ricochet:'pop',burst:'boom',puppet:'whistle',snap:'pop',shadow:'pew',wellend:'pop',far:'boom',dash:'pad',launch:'pad',zip:'pad'};
- sfx=function(id){
+ // Mayhem targets: each material has a pitch, the pitch climbs with the streak, and a collapse becomes one crash plus a few pieces
+ const smash={robot57:['clonk',.95,.74],popsicle57:['snap',.8,1.25],pylon57:['bump',.75,1.25],parcel57:['hit',1,.76],plane57:['clip',.95,1.15],popcorn57:['hit',.8,1.35],turret57:['clonk',1,.66],shield57:['clonk',1.1,.56],gift57:['balloon',.8,.9],brick57:['clonk',.62,1.24],block57:['clonk',.8,.9],trashBin57:['bump',.85,.9],sodaCan57:['clonk',.7,1.95],windUpBiter57:['hit',1,1.2],bowlingPin57:['clonk',.85,1.06],domino57:['clonk',.62,1.42],pop57:['hit',.9,1]};
+ let broke=[],rumbleAt=-9;
+ function breakIt(id){
+  const c=audioCtx;if(!buf||!c||c.state!=='running')return false;const n=c.currentTime,q=smash[id];
+  broke=broke.filter(t=>n-t<.25);broke.push(n);
+  if(broke.length>7&&n-rumbleAt>.55){rumbleAt=n;play('crash',.75,vary(.1))}
+  if(broke.length>7&&Math.random()<.6)return true;   // deep in a collapse, only some pieces speak
+  const up=1+.045*(multi57(combo)-1),thin=broke.length>4?.6:1;
+  return play(q[0],q[1]*thin*vary(.14),q[2]*up*vary(.06),.03)
+ }
+ sfx=function(id,second){
+  if(second!==undefined){   // a named action: recording, then a listener, then the game's second choice
+   if(!soundOn)return;
+   if(id==='mayhemTimeUp57'&&play('toot',1,.76))return;if(id==='mayhemRecord57'&&play('win'))return; // the run has just stopped, so these two play anyway
+   if(!paused&&smash[id]&&breakIt(id))return;
+   if(!(cues[id]&&!paused&&buf)){if(!dispatchEvent(new CustomEvent('tinymayhem:sound',{detail:id,cancelable:true})))return;id=second}
+  }
   if(typeof id==='string'&&id.startsWith('chirp:'))return old(id.slice(6));
   if(id==='discback')stop('discout');if(id==='catch')stop('discback');if(id==='wellstop')stop('well');
   if(id==='wellend'&&buf)return;
@@ -101,15 +123,19 @@
  }
  // vehicles: one steady engine loop each, bent by what the ride is really doing
  // [clip, idle pitch, top pitch, idle volume, idle brightness Hz, full brightness Hz, seconds to answer the throttle]
- const engines=[['plane',.78,1.22,.5,1500,7000,.16],['car',.62,1.42,.34,1500,9000,.07],['hover',.8,1.3,.5,900,6500,.12]];
+ const engines=[['plane',.78,1.22,.5,1500,7000,.16],['car',.62,1.42,.34,1500,9000,.07],['hover',.8,1.3,.5,900,6500,.12],null,
+  ['hover',.46,.66,.22,500,1900,.14],['plane',.6,.84,.72,1100,4200,.2],['car',.34,.66,.62,650,2600,.13],['car',.46,1,.46,1000,5200,.1]]; // mech hum, rotor, tank, tow truck
+ const fleetPace=()=>pace53(...[[24,26,36,55],[30,33,50,86],[25,28,39,61],[31,36,46,76]][ride.i-4]);
  let eng=null,turned=false,blocked=false,wasAccel=0,wasTime=0,hardFor=0;
  function startEngine(i){
   const c=audioCtx,q=engines[i],[at,len,g]=MAP[q[0]][0],s=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain(),t=c.currentTime;
   s.buffer=buf;s.loop=true;s.loopStart=at;s.loopEnd=at+len;s.playbackRate.value=q[1]*.35;f.type='lowpass';f.frequency.value=q[4];f.Q.value=.5;v.gain.value=0;
-  s.connect(f);f.connect(v);v.connect(c.tmOut||c.destination);s.start(t,at+Math.random()*len*.8);eng={i,s,f,v,g,born:t};log[q[0]]=(log[q[0]]||0)+1;turned=blocked=false;wasAccel=hardFor=0
+  s.connect(f);let chop=null;
+  if(i===5){const a=c.createGain();chop=c.createOscillator();const d=c.createGain();a.gain.value=.62;d.gain.value=.38;chop.frequency.value=9;chop.connect(d);d.connect(a.gain);f.connect(a);a.connect(v);chop.start(t)}else f.connect(v); // rotor blades beat the air
+  v.connect(c.tmOut||c.destination);s.start(t,at+Math.random()*len*.8);eng={i,s,f,v,g,chop,born:t};log[q[0]]=(log[q[0]]||0)+1;turned=blocked=false;wasAccel=hardFor=0
  }
  function stopEngine(){   // winds down instead of cutting off
-  const t=audioCtx.currentTime,e=eng;eng=null;e.s.playbackRate.cancelScheduledValues(t);e.s.playbackRate.setTargetAtTime(engines[e.i][1]*.3,t,.22);e.v.gain.cancelScheduledValues(t);e.v.gain.setTargetAtTime(0,t,.16);e.s.stop(t+1.1)
+  const t=audioCtx.currentTime,e=eng;eng=null;e.s.playbackRate.cancelScheduledValues(t);e.s.playbackRate.setTargetAtTime(engines[e.i][1]*.3,t,.22);e.v.gain.cancelScheduledValues(t);e.v.gain.setTargetAtTime(0,t,.16);e.s.stop(t+1.1);e.chop?.stop(t+1.1)
  }
  function drive(){
   const c=audioCtx;if(!buf||!c||c.state!=='running')return;
@@ -119,6 +145,9 @@
   if(off){eng.v.gain.setTargetAtTime(0,t,.03);return}
   const boost=bonusTime>0,flat=Math.hypot(vel.x,vel.z);let p,load=0,turn=Math.min(1,Math.abs(ride.steer||0));
   if(eng.i===0){p=(accel-1)/20;load=Math.max(0,vel.y)/12*.3+turn*.12;p=Math.max(0,p-vel.y/12*.16)}
+  else if(eng.i>3){p=flat/fleetPace();load=turn*p*.1;
+   if(eng.i===5){p=Math.max(.3,p)+Math.max(-.12,Math.min(.25,vel.y/50));eng.chop.frequency.setTargetAtTime(9+6*Math.min(1,p),t,.25)}
+   if(home26?.load55?.attached)load+=.15}
   else if(eng.i===1){p=Math.abs(accel)/17;load=grounded?turn*p*.1:.12;if(!grounded)p+=.15}
   else{p=flat/(home26?18:underMode===6?45:15.7);load=(jet?.3:0)+(grounded?0:.06);if(jet)p+=.25}
   if(boost)p+=.22;p=Math.max(0,Math.min(1.35,p));
@@ -156,8 +185,27 @@
    if(landingPulse>wasLand+.2)play('boom',.55,.95,.2)
   }
   if(landingPulse>wasLand+.2&&!ride)play('land',.45+.75*landingPulse,1.12-.22*landingPulse,.12);
-  wasLand=landingPulse
- })()
+  if(ride?.i===4&&landingPulse>wasLand+.2)play('boom',.7,.8,.2);
+  wasLand=landingPulse;
+  bridge();countdown()
+ })();
+ // Big Bolt: a heavy boot with a clank on top, timed to the planted foot
+ window.tmBolt=speed=>{if(paused||!buf||ride?.i!==4)return;const s=Math.min(1,speed/24);play('land',(.95+.75*s)*vary(.1),.56*vary(.05),.1);play('clonk',.34+.2*s,.52*vary(.06),.1)};
+ // the castle drawbridge: chain clacks while it moves, a wooden thud when it lands or shuts
+ let clack=0,thunk=false,bell=false,span=null;
+ function bridge(){
+  const q=home26?.roll50;if(!q){span=null;return}
+  if(span!==q){span=q;thunk=!!q.thunk;bell=!!q.bell}
+  const from=q.return55?q.opening:.13,moving=q.age>from&&!q.thunk||q.return55&&q.age>q.end+.12&&!q.bell;
+  if(moving&&time-clack>.085){clack=time;play('latch',.5*vary(.2),.55*vary(.08))}
+  if(q.thunk&&!thunk){thunk=true;play('land',1.5,.5);play('bump',.7,.6)}
+  if(q.bell&&!bell){bell=true;play('land',1.2,.55)}
+ }
+ // Mayhem Mode: tick, tock for the last ten seconds
+ let tock=99;
+ function countdown(){
+  if(!mayhem56||!match56.running)return;const n=Math.ceil(run13.left);if(n===tock)return;tock=n;if(n>0&&n<=10)play('clonk',.9+.07*(10-n),n%2?1.9:1.5)
+ }
 })();
 
 /* Tiny Mayhem music. Both songs share one beat grid (123.8 BPM) and play in sync; only their volumes trade.
@@ -197,7 +245,8 @@
   // a human running after him (or reaching) gets the chase song too; a search keeps it going only if it was already on
   const human=window.human?.stage||0,hunted=human===2||human===3||hot&&human===4;
   const tag=['sniff','stalk','coil','jump','recover','bark'].includes(home26?.pet47?.state); // Inky the cat and Pip the dog, only once they are really after him
-  const guardian=hunted||tag||alarm.mode&&!!(underMode===5?wildFocus11:underMode===6?null:bossHere()),want=guardian||alarm.mode&&alarm.level>0&&!active&&alarm.truce<=0;
+  const rush=mayhem56&&match56.running&&run13.left<=30; // the last half minute of a Mayhem run
+  const guardian=hunted||tag||rush||alarm.mode&&!!(underMode===5?wildFocus11:underMode===6?null:bossHere()),want=guardian||alarm.mode&&alarm.level>0&&!active&&alarm.truce<=0;
   calm=want?0:calm+.1;
   if(want&&!hot){hot=true;const b=nextBeat();glide(chase,VOLC,b,.13);glide(house,0,b,.24)}
   else if(!want&&hot&&(calm>(underMode?1.8:1)||alarm.truce>0||active)){hot=false;const b=nextBeat();glide(house,VOL,b,.75);glide(chase,0,b,1.15)}

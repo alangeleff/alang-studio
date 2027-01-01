@@ -4773,9 +4773,9 @@ function* resident39(h){
    ['mail',101,0,82.5,101,scale30.cm(76)+.06,90.7,6.2,true],
    ['mail',64,52,77.25,64,66.1,85.72,5.65],
    ['inspect',84,52,62,97,56,94,3.5],
-   ['chart',87,52,-61.7,87,67.13,-53.52,8.25],
+   ['chart',87,52,-61.7,87,52+scale30.cm(scale30.worktop)+.13,-53.52,8.25],
    ['glass',-2,52,22,-2,75,118,5.85],
-   ['inspect',-100,52,-58.3,-101,69,-75,4.44],
+   ['inspect',-100,52,-58.3,-101,52+scale30.cm(scale30.worktop)+2,-75,4.44],
    ['glass',97,0,-57,99,23,-120,5.86]
  ].map(([job,x,y,z,u,v,w,duration,pick])=>({job,at:V(x,y,z),face:V(u,v,w),duration,pick}));
 
@@ -6334,8 +6334,8 @@ function* resident39(h){
 
 
 function* bakeHome26(h){
- if(h.society){
-    yield* secret49(h);
+ if(h.society||h.castle50){
+    if(h.castle50)yield* build50(h);else yield* secret49(h);if(h.castle50)yield* faces37(h);
     for(let part of h.parts){
       yield;
       const geo=yield* batch18(part.g,false,32);
@@ -6387,7 +6387,7 @@ function* bakeHome26(h){
    h.action(h.backX,1,-133,'Back inside',()=>h.jump(h.backX,.14,-114,pi),7.6,()=>player.z<5874);
    planSetup37(h);
    yield* faces37(h)
-   if(!race13){h.room(-7,"The Underpost");surface49(h);yield}
+   h.room(-7,"The Underpost");surface49(h);yield
  }
  for(let part of h.parts){
    yield;
@@ -6411,7 +6411,7 @@ function* bakeHome26(h){
 }
 function insideTick26(dt){
  let h=home26,p=h.pos();
- if(p.y< -15||p.y>(h.velvet36?159:115)||abs(p.x)>(h.velvet36&&p.x>149&&p.y>48&&p.y<103&&abs(p.z)<14?170:153)||p.z>(h.velvet36?147:128)||p.z<(h.court?-128:-297)){if(!h.court&&p.z< -126)h.jump(h.backX,.22,-143,0);else h.jump(...h.spawn);p=h.pos()}
+ if(h.castle50){if(abs(p.x)>(h.yard50?156:141)||abs(p.z)>(h.yard50?166:38)||p.y< -2||p.y>(h.yard50?128:78)){h.jump(...h.spawn);p=h.pos()}}else if(p.y< -15||p.y>(h.velvet36?159:115)||abs(p.x)>(h.velvet36&&p.x>149&&p.y>48&&p.y<103&&abs(p.z)<14?170:153)||p.z>(h.velvet36?147:128)||p.z<(h.court?-128:-297)){if(!h.court&&p.z< -126)h.jump(h.backX,.22,-143,0);else h.jump(...h.spawn);p=h.pos()}
  for(let cb of h.ticks)cb(dt,time,p);
  for(let o of h.targets){
    if(!o.alive&&time>o.until){o.state=0;o.alive=true}
@@ -6419,6 +6419,7 @@ function insideTick26(dt){
  }
 }
 function insideFrame26(){
+ if(home26.castle50)return light50(home26);
  const h=home26,p=h.pos();
  if(h.society){
    scene.fog.color.setHex(0x44305f);scene.fog.density=.0121;renderer.setClearColor(0x241931);
@@ -6458,8 +6459,12 @@ function insideFrame26(){
 }
 function pin26(h,id){h.pin=id;h.set('_pin',id||0)}
 function current26(h){
+ if(h.castle50)return guide50(h);
  if(h.society)return target49(h);
- if(h.back49&&!h.pin&&h.roomPin==null){const [x,z]=drops49[h.num];return {title:'The Underpost',text:'Find the blue seal in the entrance hall.',p:L17(x,1,z-2)}}
+ if(h.back49&&!h.pin&&h.roomPin==null){
+   const {guide:[x,z],clue}=ports50[h.num],area=L17(x,1,z);
+   return {title:'The Underpost',text:clue,p:player.distanceToSquared(area)>22*22?area:null}
+ }
  if(h.roomPin!=null){let i=h.roomPin;
  if(h.places37&&i!==address26(h,player)){
    let [f,x,z]=h.places37[i];return {title:h.names[i],text:i===8?'Through the back door':h.labels37[f],p:L17(x,52*f+1,z)}
@@ -6569,7 +6574,7 @@ function* faces37(h){
    let list=[];part.g.traverse(m=>{if(m.isMesh)list.push(m)});
    for(const m of list){
      const geo=m.geometry,mat=m.material,plane=geo.type==='PlaneGeometry';
-     if((!plane&&geo.type!=='BoxGeometry')||mat.transparent||mat.opacity<1)continue;
+     const cap52=h.castle50&&geo.type==='CylinderGeometry';if((!plane&&!cap52&&geo.type!=='BoxGeometry')||mat.transparent||mat.opacity<1)continue;
      if(!(++tested%240))yield;
      const a=m.matrixWorld.elements;
      // Cardinal walls and decals only. Curved and skewed joinery is authored by hand.
@@ -6578,7 +6583,7 @@ function* faces37(h){
      q.copy(geo.boundingBox).applyMatrix4(m.matrixWorld);
      if(plane)normal.set(0,0,1).transformDirection(m.matrixWorld);
      for(let i=0;i<3;i++){
-       const n=axes[i],u=axes[(i+1)%3],v=axes[(i+2)%3];
+       const n=axes[i],u=axes[(i+1)%3],v=axes[(i+2)%3];if(cap52&&abs(a[4+i])<.0001)continue;
        const x=q.min[u],z=q.min[v],X=q.max[u],Z=q.max[v];
        if(X-x<.038||Z-z<.038)continue;
        for(let d of [-1,1]){
@@ -6615,7 +6620,7 @@ function* faces37(h){
  }
  h.surfacePass37={tested,lifted}
 }
-function visible26(h){
+function visible26(h){if(h.castle50){if(h.keep50)showLevels52(h);return}
  if(h.society)return;
  if(!h.court){
   const out=player.z<5874;
@@ -6755,7 +6760,7 @@ function room37(h,p){
     if(x>=-39&&x<=33&&z< -70)return 9;
     if(x>33&&z<=-13)return 1;
     if(x< -39&&z>=13)return 2;
-    if(x>33&&z>=13)return 3;
+    if(x>33&&z>=13&&!(x<38.3&&z>=111))return 3;
     if(x<-114&&abs(z)<13)return 13
   }
   return -1
@@ -6805,6 +6810,7 @@ function plan37(h){
  return '<article class="atlas26 chart37">'+tag26(h,true)+'<footer>'+safe16(roomName26(h,player))+' &nbsp; • &nbsp; Tap a room for directions</footer><main>'+h.labels37.map(level).join('')+'</main></article>'
 }
 function atlas26(h){
+ if(h.castle50)return atlas50(h);
  if(h.society)return atlas49(h);
  if(h.places37)return plan37(h);
  const here=address26(h,player),target=h.pin?current26(h).p:null,at=target?address26(h,target):h.roomPin,
@@ -6817,6 +6823,7 @@ function atlas26(h){
  return '<article class="atlas26">'+tag26(h,true)+'<main>'+level(0)+level(4)+'</main><footer>Tap a room for directions &nbsp; • &nbsp; '+safe16(roomName26(h,player))+'</footer></article>'
 }
 function journal26(h){
+ if(h.castle50)return journal50(h);
  if(h.society)return book49(h);
  let items=h.tasks.map((a,j)=>({a,j,done:h.get(a.id),unlocked:a.available(),pin:h.pin===a.id}));
  const rank=b=>b.done?4:b.pin?0:!b.unlocked?3:address26(h,b.a.p)===address26(h,player)?1:2;
@@ -6826,6 +6833,7 @@ function journal26(h){
  }).join('')+'</div></article>'
 }
 function visitAction26(a){
+ if(home26?.castle50&&action50(home26,a))return true;
  if(!a.startsWith('visit')){
   if(porchRoute26&&/^(laneGo|laneOff|laneFly|courtHint|courtWalk|courtOff|laneHome)/.test(a))porchRoute26=0;
   return false
